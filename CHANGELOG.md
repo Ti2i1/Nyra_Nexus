@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.2.0 Operator console
+
+- Added the local console, project setup, task controls, logs, model discovery and budgeted escalation flows.
+- Added Linux and Windows launchers and a native portable build workflow. Linux retains the existing isolation boundary for development.
+- Recorded the runtime decision and added tests for console authorization and managed worker lifecycle.
+
+## 0.1.0 Research preview
+
+First private source release under the Nyra_Nexus name.
+
+- Persistent local worker with task dependencies, recovery, bounded retries and deterministic reference fixtures.
+- Classic and exact-edit repair workflows, sandboxed checks, review gates and Git integration.
+- Loopback and WSL2 NAT local transport, optional Codex CLI reviews and a native Windows/Linux llama.cpp hardware benchmark.
+- Hybrid broker for operator-previewed Claude and Gemini requests, durable budget reservations, checked patch adoption and verified lesson retrieval.
+- Research fixtures, independently audited local results and negative team, solo and mentor outcomes with machine-readable evidence.
+- Installation, target-hardware notes, an automated Linux CI workflow and project policies.
+
+The Python package and console names carry forward from development. Live provider authentication and billing, the target RTX 2060 Super and WSL2 deployment still require verification. [Verification record](docs/verification.md) · [Research](research/README.md)

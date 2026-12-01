@@ -1,0 +1,45 @@
+[project]
+# All paths are relative to the location of this file.
+repo = "repo"
+state = "state"
+checks = "checks"
+base_ref = "main"
+writable = ["src"]
+test_command = ["/usr/bin/python3", "-m", "unittest", "discover", "-v", "-s", "/checks"]
+
+[model]
+provider = "llama.cpp"
+base_url = "http://127.0.0.1:8080/v1"
+connection = "loopback"
+name = "nexus-local"
+json_mode = false
+# Enable both JSON modes with a server that supports constrained response schemas.
+schema_mode = false
+
+# WSL2 NAT resolves the Windows adapter from the guest's default gateway.
+# connection = "wsl2-nat"
+# api_key_env = "NEXUS_WSL_API_KEY"
+
+# Optional model IDs supplied by the same configured endpoint.
+# [model.roles]
+# reviewer = "nexus-reviewer"
+
+[limits]
+attempts = 3
+test_seconds = 20
+memory_mib = 384
+model_seconds = 120
+max_tokens = 2048
+context_chars = 14000
+
+[scheduling]
+poll_seconds = 5
+# Set to 0 to disable proposals.
+proposal_seconds = 3600
+
+[workflow]
+# repair queries the model after a failing baseline and accepts exact edits to existing source.
+mode = "classic"
+
+[supervisor]
+enabled = false

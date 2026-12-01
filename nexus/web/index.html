@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nyra_Nexus · Local console</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="navigation" aria-label="Workspace navigation">
+      <a class="brand" href="#" id="home"><img src="/mark.svg" alt="" width="43" height="43"><span><strong>Nyra<span class="mint">_</span>Nexus</strong><small>Development console</small></span></a>
+      <p class="nav-caption">Workspace</p>
+      <nav id="nav" class="nav-links"></nav>
+      <div class="project-menu">
+        <p class="nav-caption">Projects</p>
+        <div id="project-menu"></div>
+      </div>
+      <div class="nav-foot">
+        <div class="foot-status"><span class="signal" id="session-signal"></span><span id="session-text">Connecting</span></div>
+        <button class="quiet" id="shutdown" type="button">Shut down console</button>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <div id="breadcrumb" class="breadcrumb">Workspace / Overview</div>
+        <div class="top-actions">
+          <button class="quiet" id="refresh" type="button">Refresh</button>
+          <button class="button primary" id="add-project" type="button">Add project</button>
+        </div>
+      </header>
+      <main id="content" class="content" aria-busy="true">
+        <section class="card waiting"><h1>Connecting to Nyra_Nexus</h1><p>Open the local session URL printed by the launcher.</p></section>
+      </main>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="modal">
+    <div class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button class="icon-button" type="button" id="close-modal" aria-label="Close dialog">×</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </dialog>
+</body>
+</html>

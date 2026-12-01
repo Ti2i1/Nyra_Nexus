@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "datasets": [
+    {
+      "file": "early-4b.json",
+      "study": "Real inference, early parser and availability experiments",
+      "source_sha256": "453e399ae8cbf3a477fdcc9db56f3bc0f500019b49b86d5d11240cf478a49435",
+      "release_sha256": "453e399ae8cbf3a477fdcc9db56f3bc0f500019b49b86d5d11240cf478a49435",
+      "host_paths_rewritten": false
+    },
+    {
+      "file": "model-comparison.json",
+      "study": "Real inference, small model and workflow comparison",
+      "source_sha256": "4bdcfdebc6ef1db4f63e75191e8feb2f738710142c1aaa5c60dd4bf53fc27ee9",
+      "release_sha256": "4bdcfdebc6ef1db4f63e75191e8feb2f738710142c1aaa5c60dd4bf53fc27ee9",
+      "host_paths_rewritten": false
+    },
+    {
+      "file": "inventory-application.json",
+      "study": "Real inference, application and staged attempts",
+      "source_sha256": "110086bd1157c4b60010fc120783f5915a5139b746810abfc2a87e348b8a0edc",
+      "release_sha256": "110086bd1157c4b60010fc120783f5915a5139b746810abfc2a87e348b8a0edc",
+      "host_paths_rewritten": false
+    },
+    {
+      "file": "hardware-and-throughput.json",
+      "study": "Real Linux CPU measurements and paired repair trials",
+      "source_sha256": "fdde8af87f66b42c6623ede37095cd0f2d0945667a33befc5426e6466fa74455",
+      "release_sha256": "27eb0430d93a2a5f788968d9a7382bf15c6cd8651c3a2a1fde5837925dddf0e6",
+      "host_paths_rewritten": true
+    },
+    {
+      "file": "collaboration-checkpoint.json",
+      "study": "Partial journal snapshot during the collaboration pilot",
+      "source_sha256": "b1e55221d9b854904de45872771810aef29b568adc71ccdba0e41812ec8ef3f2",
+      "release_sha256": "b1e55221d9b854904de45872771810aef29b568adc71ccdba0e41812ec8ef3f2",
+      "host_paths_rewritten": false
+    },
+    {
+      "file": "collaboration.json",
+      "study": "Real inference, team versus solo and stopped attempts",
+      "source_sha256": "770e7c4a40a0eb8c958f2e7fc405778cdb1030e817b33ac505443d9ab7273229",
+      "release_sha256": "770e7c4a40a0eb8c958f2e7fc405778cdb1030e817b33ac505443d9ab7273229",
+      "host_paths_rewritten": false
+    },
+    {
+      "file": "local-mentor.json",
+      "study": "Real 4B and 9B inference, checked continuation epoch",
+      "source_sha256": "0f2d58323680137878a8d5a2dd09912e8abf272cfd4e61dd52cfc104411ac53b",
+      "release_sha256": "0f2d58323680137878a8d5a2dd09912e8abf272cfd4e61dd52cfc104411ac53b",
+      "host_paths_rewritten": false
+    },
+    {
+      "file": "console-runtime.json",
+      "study": "Linux portable idle profile and real 4B project runs",
+      "source_sha256": "155979b167cd0d77880407ecc8e7df9f01374d73bc138a831b08680531910093",
+      "release_sha256": "155979b167cd0d77880407ecc8e7df9f01374d73bc138a831b08680531910093",
+      "host_paths_rewritten": false
+    }
+  ]
+}

@@ -1,0 +1,649 @@
+{
+  "model": "Qwen3-4B-Instruct-2507 Q4_K_M",
+  "model_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "llama_cpp": "b12870 (c2d2fc6a1)",
+  "platform": "native Linux CPU, 2 threads, 8192 context tokens, one slot",
+  "timing_note": "Some runs shared the slot. Elapsed time can include queue delay.",
+  "runs": {
+    "availability_initial_feedback": {
+      "observation": "All three candidates failed acceptance tests.",
+      "experiment": "availability-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "nexus-qwen-4b",
+        "developer": "nexus-qwen-4b",
+        "reviewer": "nexus-qwen-4b",
+        "proposer": "nexus-qwen-4b"
+      },
+      "connection": "loopback",
+      "json_mode": true,
+      "attempt_limit": 3,
+      "completion_token_limit": 2048,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "246ac51508618cd2c7c6e0b9b4528ef86b463c51070cb4500392fd8c29b0e225",
+      "initial_commit": "5112515446b7c24b9eb840e9ae01295e4d56ebec",
+      "status": "failed",
+      "attempts": 3,
+      "integration_commit": null,
+      "elapsed_seconds": 597.809,
+      "events": [
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "nexus-qwen-4b",
+          "count": 3,
+          "seconds": 442.08,
+          "reported_tokens": 5782,
+          "prompt_tokens": 3177,
+          "completion_tokens": 2605
+        },
+        {
+          "kind": "model",
+          "role": "planner",
+          "model": "nexus-qwen-4b",
+          "count": 3,
+          "seconds": 152.466,
+          "reported_tokens": 3105,
+          "prompt_tokens": 2217,
+          "completion_tokens": 888
+        },
+        {
+          "kind": "plan",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "retry",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": 0.139,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "availability_expanded_feedback": {
+      "observation": "All three candidates repeated the boundary errors.",
+      "experiment": "availability-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "nexus-qwen-4b",
+        "developer": "nexus-qwen-4b",
+        "reviewer": "nexus-qwen-4b",
+        "proposer": "nexus-qwen-4b"
+      },
+      "connection": "loopback",
+      "json_mode": true,
+      "attempt_limit": 3,
+      "completion_token_limit": 2048,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "246ac51508618cd2c7c6e0b9b4528ef86b463c51070cb4500392fd8c29b0e225",
+      "initial_commit": "5112515446b7c24b9eb840e9ae01295e4d56ebec",
+      "status": "failed",
+      "attempts": 3,
+      "integration_commit": null,
+      "elapsed_seconds": 666.906,
+      "events": [
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "nexus-qwen-4b",
+          "count": 3,
+          "seconds": 548.5,
+          "reported_tokens": 7251,
+          "prompt_tokens": 4763,
+          "completion_tokens": 2488
+        },
+        {
+          "kind": "model",
+          "role": "planner",
+          "model": "nexus-qwen-4b",
+          "count": 3,
+          "seconds": 115.046,
+          "reported_tokens": 2902,
+          "prompt_tokens": 2367,
+          "completion_tokens": 535
+        },
+        {
+          "kind": "plan",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "retry",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": 0.139,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "duration_initial_specification": {
+      "observation": "All three candidates accepted 0s.",
+      "experiment": "duration-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "nexus-qwen-4b",
+        "developer": "nexus-qwen-4b",
+        "reviewer": "nexus-qwen-4b",
+        "proposer": "nexus-qwen-4b"
+      },
+      "connection": "loopback",
+      "json_mode": true,
+      "attempt_limit": 3,
+      "completion_token_limit": 2048,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "18473a4bcfabf2c20345f989847db452c6cd1dc43360881487881d2c1d9599ab",
+      "task_sha256": "16eebcc4666503b0dd297acfd258a64d21bda4479bb7d1208c4881154fe90920",
+      "initial_commit": "f79098ddc8063f9ec05976293420aee801102537",
+      "status": "failed",
+      "attempts": 3,
+      "integration_commit": null,
+      "elapsed_seconds": 609.102,
+      "events": [
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "nexus-qwen-4b",
+          "count": 3,
+          "seconds": 516.462,
+          "reported_tokens": 4819,
+          "prompt_tokens": 3208,
+          "completion_tokens": 1611
+        },
+        {
+          "kind": "model",
+          "role": "planner",
+          "model": "nexus-qwen-4b",
+          "count": 3,
+          "seconds": 89.318,
+          "reported_tokens": 1875,
+          "prompt_tokens": 1392,
+          "completion_tokens": 483
+        },
+        {
+          "kind": "plan",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "retry",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": 0.157,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "duration_explicit_specification": {
+      "observation": "Integrated after the original tests and model review. Additional tests subsequently exposed non-ASCII input handling.",
+      "experiment": "duration-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "nexus-qwen-4b",
+        "developer": "nexus-qwen-4b",
+        "reviewer": "nexus-qwen-4b",
+        "proposer": "nexus-qwen-4b"
+      },
+      "connection": "loopback",
+      "json_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 2048,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "18473a4bcfabf2c20345f989847db452c6cd1dc43360881487881d2c1d9599ab",
+      "task_sha256": "15d2315d1dd7c0ec1fbf9f249edf8fda36c3b7aafbc3636f78641efa2c845b5b",
+      "initial_commit": "f79098ddc8063f9ec05976293420aee801102537",
+      "status": "completed",
+      "attempts": 1,
+      "integration_commit": "11ff5baa47a5959089667e2c3f89f0bc68754e6a",
+      "elapsed_seconds": 258.799,
+      "events": [
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "completed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "nexus-qwen-4b",
+          "count": 1,
+          "seconds": 86.12,
+          "reported_tokens": 1196,
+          "prompt_tokens": 597,
+          "completion_tokens": 599
+        },
+        {
+          "kind": "model",
+          "role": "planner",
+          "model": "nexus-qwen-4b",
+          "count": 1,
+          "seconds": 119.921,
+          "reported_tokens": 562,
+          "prompt_tokens": 367,
+          "completion_tokens": 195
+        },
+        {
+          "kind": "model",
+          "role": "reviewer",
+          "model": "nexus-qwen-4b",
+          "count": 1,
+          "seconds": 52.638,
+          "reported_tokens": 1447,
+          "prompt_tokens": 1339,
+          "completion_tokens": 108
+        },
+        {
+          "kind": "plan",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "prepared",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "review_approved",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_passed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.041,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "duration_final_suite": {
+      "observation": "One candidate failed before review on two non-ASCII examples and a ten-digit value.",
+      "experiment": "duration-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "nexus-qwen-4b",
+        "developer": "nexus-qwen-4b",
+        "reviewer": "nexus-qwen-4b",
+        "proposer": "nexus-qwen-4b"
+      },
+      "connection": "loopback",
+      "json_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 2048,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+      "task_sha256": "5eb6d59f9e8b3aef99a4dd6842d5cbb5e6d93b4b70417495985797918c442495",
+      "initial_commit": "f79098ddc8063f9ec05976293420aee801102537",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 115.411,
+      "events": [
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "nexus-qwen-4b",
+          "count": 1,
+          "seconds": 86.362,
+          "reported_tokens": 1220,
+          "prompt_tokens": 593,
+          "completion_tokens": 627
+        },
+        {
+          "kind": "model",
+          "role": "planner",
+          "model": "nexus-qwen-4b",
+          "count": 1,
+          "seconds": 28.925,
+          "reported_tokens": 558,
+          "prompt_tokens": 399,
+          "completion_tokens": 159
+        },
+        {
+          "kind": "plan",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.047,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    }
+  }
+}

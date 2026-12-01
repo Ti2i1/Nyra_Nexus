@@ -1,0 +1,51 @@
+# Python build, caches and local interpreters
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+.venv*/
+venv/
+build/
+dist/
+
+# Workspaces, experiment output and durable operator state
+.nexus-demo/
+.nexus-state/
+nexus-runs/
+nexus.toml
+hybrid.toml
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.log
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Model weights and generated distribution artifacts
+*.gguf
+*.safetensors
+*.onnx
+*.whl
+*.zip
+*.bundle
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*~

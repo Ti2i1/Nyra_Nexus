@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "measured_on": "2026-12-01",
+  "platform": "Linux x86_64 Cloud, Debian 13-built portable package",
+  "idle_profile": {
+    "method": "Linux portable executable, deterministic reference provider, overview polls only",
+    "seconds": 10.002,
+    "polls": 4,
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cgroup": {
+      "cpu.max": "200000 100000",
+      "memory.max": "8589934592",
+      "cpuset.cpus.effective": "0-2"
+    },
+    "processes": {
+      "console": {
+        "rss_kib": 34276,
+        "cpu_seconds": 0.01
+      },
+      "worker": {
+        "rss_kib": 30024,
+        "cpu_seconds": 0.0
+      }
+    }
+  },
+  "ui_model_trials": {
+    "engine": "llama.cpp b12870",
+    "model": "Qwen3.5-4B Q4_K_M",
+    "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "model_revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+    "gpu_layers": 0,
+    "threads": 2,
+    "context": 8192,
+    "slots": 1,
+    "thinking_budget": 256,
+    "workflow": "repair with constrained response schemas",
+    "fixture": "duration-repair",
+    "scope": "Two separate Linux browser-led runs. Task measurements exclude the idle proposer.",
+    "results": [
+      {
+        "goal": "fixture-goal",
+        "outcome": "failed",
+        "attempts": 3,
+        "integration_commit": null,
+        "task_wall_seconds": 214.174,
+        "audit": null,
+        "task_model_calls": [
+          {
+            "role": "developer",
+            "model": "local-4b",
+            "seconds": 76.382,
+            "tokens": 1031,
+            "prompt_tokens": 532,
+            "completion_tokens": 499
+          },
+          {
+            "role": "developer",
+            "model": "local-4b",
+            "seconds": 61.566,
+            "tokens": 1265,
+            "prompt_tokens": 870,
+            "completion_tokens": 395
+          },
+          {
+            "role": "developer",
+            "model": "local-4b",
+            "seconds": 65.655,
+            "tokens": 1308,
+            "prompt_tokens": 892,
+            "completion_tokens": 416
+          }
+        ]
+      },
+      {
+        "goal": "explicit-ascii-grammar",
+        "outcome": "completed",
+        "attempts": 2,
+        "integration_commit": "0db695edc3397bf330756064ba7c4ab27bf990c8",
+        "task_wall_seconds": 247.621,
+        "audit": {
+          "passed": true,
+          "checks_sha256": "01d64501266d5cb5e2159eb5ae079462a9ef4feae149e3af64fcfc52fe343094"
+        },
+        "task_model_calls": [
+          {
+            "role": "developer",
+            "model": "local-4b",
+            "seconds": 86.334,
+            "tokens": 1153,
+            "prompt_tokens": 581,
+            "completion_tokens": 572
+          },
+          {
+            "role": "developer",
+            "model": "local-4b",
+            "seconds": 92.229,
+            "tokens": 1678,
+            "prompt_tokens": 1102,
+            "completion_tokens": 576
+          },
+          {
+            "role": "reviewer",
+            "model": "local-4b",
+            "seconds": 63.442,
+            "tokens": 1030,
+            "prompt_tokens": 680,
+            "completion_tokens": 350
+          }
+        ]
+      }
+    ]
+  }
+}

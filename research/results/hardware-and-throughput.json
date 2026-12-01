@@ -1,0 +1,2775 @@
+{
+  "schema": 1,
+  "environment": "codex-cloud-linux-cpu",
+  "hardware_target_measurements": null,
+  "llama_cpp_build": "b12870 (c2d2fc6a1)",
+  "campaign_order": [
+    "9b",
+    "4b-q4",
+    "4b-q3"
+  ],
+  "developer_and_reviewer_share_one_preloaded_model": true,
+  "models": {
+    "9b": {
+      "name": "Qwen3.5-9B Q4_K_M",
+      "gguf_repository": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "server_command": [
+        "llama-server",
+        "--model",
+        "models/Qwen3.5-9B-Q4_K_M.gguf",
+        "--alias",
+        "model",
+        "--ctx-size",
+        "8192",
+        "--n-gpu-layers",
+        "0",
+        "--threads",
+        "2",
+        "--threads-batch",
+        "2",
+        "--parallel",
+        "1",
+        "--no-repack",
+        "--batch-size",
+        "256",
+        "--ubatch-size",
+        "128",
+        "--reasoning",
+        "on",
+        "--reasoning-format",
+        "deepseek",
+        "--reasoning-budget",
+        "256",
+        "--no-webui",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18127"
+      ],
+      "hardware_benchmark": {
+        "schema": 1,
+        "environment_label": "cloud",
+        "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "architecture": "x86_64",
+        "logical_cpus": 3,
+        "processor": null,
+        "cgroup_v2": {
+          "cpu.max": "200000 100000",
+          "memory.max": "8589934592",
+          "cpuset.cpus.effective": "0-2"
+        },
+        "model_files": [
+          {
+            "name": "qwen35-9b.gguf",
+            "bytes": 5680522464,
+            "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+          }
+        ],
+        "devices": [],
+        "sample_interval_requested_seconds": 0.25,
+        "profiles": [
+          {
+            "command": [
+              "llama-bench",
+              "-m",
+              "models/Qwen3.5-9B-Q4_K_M.gguf",
+              "--offline",
+              "--repack",
+              "0",
+              "-b",
+              "256",
+              "-ub",
+              "128",
+              "-ngl",
+              "0",
+              "-ncmoe",
+              "0",
+              "-t",
+              "1",
+              "-d",
+              "0",
+              "-p",
+              "128",
+              "-n",
+              "16",
+              "-r",
+              "2",
+              "-o",
+              "json",
+              "--verbose"
+            ],
+            "requested_gpu_layers": 0,
+            "cpu_moe_layers": 0,
+            "threads": 1,
+            "depth_tokens": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 34.439,
+            "memory_samples": 138,
+            "process_peak_resident_kib": 5728244,
+            "host_total_ram_kib": 10207456,
+            "host_available_baseline_kib": 8966572,
+            "host_available_min_kib": 8766368,
+            "devices": [],
+            "offloaded_and_total_layers": [
+              [
+                0,
+                33
+              ]
+            ],
+            "raw_llama_bench": [
+              {
+                "build_commit": "c2d2fc6a1",
+                "build_number": 12870,
+                "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+                "gpu_info": "",
+                "backends": "CPU",
+                "model_filename": "models/Qwen3.5-9B-Q4_K_M.gguf",
+                "model_type": "qwen35 9B Q4_K - Medium",
+                "model_size": 5669554176,
+                "model_n_params": 8953803264,
+                "n_batch": 256,
+                "n_ubatch": 128,
+                "n_threads": 1,
+                "cpu_mask": "0x0",
+                "cpu_strict": false,
+                "poll": 50,
+                "type_k": "f16",
+                "type_v": "f16",
+                "n_gpu_layers": 0,
+                "n_cpu_moe": 0,
+                "split_mode": "layer",
+                "main_gpu": 0,
+                "no_kv_offload": false,
+                "flash_attn": -1,
+                "devices": "auto",
+                "tensor_split": "0.00",
+                "tensor_buft_overrides": "none",
+                "load_mode": "auto",
+                "lazy_mode": "auto",
+                "embeddings": false,
+                "no_op_offload": 0,
+                "no_host": false,
+                "repack": false,
+                "fit_target": 0,
+                "fit_min_ctx": 0,
+                "n_prompt": 128,
+                "n_gen": 0,
+                "n_depth": 0,
+                "test_time": "2026-12-01T09:48:47Z",
+                "avg_ns": 7981058316,
+                "stddev_ns": 124735494,
+                "avg_ts": 16.039932,
+                "stddev_ts": 0.250687,
+                "samples_ns": [
+                  7892857002,
+                  8069259630
+                ],
+                "samples_ts": [
+                  16.2172,
+                  15.8627
+                ]
+              },
+              {
+                "build_commit": "c2d2fc6a1",
+                "build_number": 12870,
+                "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+                "gpu_info": "",
+                "backends": "CPU",
+                "model_filename": "models/Qwen3.5-9B-Q4_K_M.gguf",
+                "model_type": "qwen35 9B Q4_K - Medium",
+                "model_size": 5669554176,
+                "model_n_params": 8953803264,
+                "n_batch": 256,
+                "n_ubatch": 128,
+                "n_threads": 1,
+                "cpu_mask": "0x0",
+                "cpu_strict": false,
+                "poll": 50,
+                "type_k": "f16",
+                "type_v": "f16",
+                "n_gpu_layers": 0,
+                "n_cpu_moe": 0,
+                "split_mode": "layer",
+                "main_gpu": 0,
+                "no_kv_offload": false,
+                "flash_attn": -1,
+                "devices": "auto",
+                "tensor_split": "0.00",
+                "tensor_buft_overrides": "none",
+                "load_mode": "auto",
+                "lazy_mode": "auto",
+                "embeddings": false,
+                "no_op_offload": 0,
+                "no_host": false,
+                "repack": false,
+                "fit_target": 0,
+                "fit_min_ctx": 0,
+                "n_prompt": 0,
+                "n_gen": 16,
+                "n_depth": 0,
+                "test_time": "2026-12-01T09:49:10Z",
+                "avg_ns": 4937480258,
+                "stddev_ns": 35003263,
+                "avg_ts": 3.240601,
+                "stddev_ts": 0.022974,
+                "samples_ns": [
+                  4962231303,
+                  4912729213
+                ],
+                "samples_ts": [
+                  3.22436,
+                  3.25685
+                ]
+              }
+            ],
+            "prompt_processing": {
+              "median_tokens_per_second": 16.039949999999997,
+              "average_tokens_per_second": 16.039932,
+              "stddev_tokens_per_second": 0.250687
+            },
+            "generation": {
+              "median_tokens_per_second": 3.240605,
+              "average_tokens_per_second": 3.240601,
+              "stddev_tokens_per_second": 0.022974
+            },
+            "status": "measured"
+          },
+          {
+            "command": [
+              "llama-bench",
+              "-m",
+              "models/Qwen3.5-9B-Q4_K_M.gguf",
+              "--offline",
+              "--repack",
+              "0",
+              "-b",
+              "256",
+              "-ub",
+              "128",
+              "-ngl",
+              "0",
+              "-ncmoe",
+              "0",
+              "-t",
+              "2",
+              "-d",
+              "0",
+              "-p",
+              "128",
+              "-n",
+              "16",
+              "-r",
+              "2",
+              "-o",
+              "json",
+              "--verbose"
+            ],
+            "requested_gpu_layers": 0,
+            "cpu_moe_layers": 0,
+            "threads": 2,
+            "depth_tokens": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 19.863,
+            "memory_samples": 80,
+            "process_peak_resident_kib": 5728548,
+            "host_total_ram_kib": 10207456,
+            "host_available_baseline_kib": 8968436,
+            "host_available_min_kib": 8776156,
+            "devices": [],
+            "offloaded_and_total_layers": [
+              [
+                0,
+                33
+              ]
+            ],
+            "raw_llama_bench": [
+              {
+                "build_commit": "c2d2fc6a1",
+                "build_number": 12870,
+                "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+                "gpu_info": "",
+                "backends": "CPU",
+                "model_filename": "models/Qwen3.5-9B-Q4_K_M.gguf",
+                "model_type": "qwen35 9B Q4_K - Medium",
+                "model_size": 5669554176,
+                "model_n_params": 8953803264,
+                "n_batch": 256,
+                "n_ubatch": 128,
+                "n_threads": 2,
+                "cpu_mask": "0x0",
+                "cpu_strict": false,
+                "poll": 50,
+                "type_k": "f16",
+                "type_v": "f16",
+                "n_gpu_layers": 0,
+                "n_cpu_moe": 0,
+                "split_mode": "layer",
+                "main_gpu": 0,
+                "no_kv_offload": false,
+                "flash_attn": -1,
+                "devices": "auto",
+                "tensor_split": "0.00",
+                "tensor_buft_overrides": "none",
+                "load_mode": "auto",
+                "lazy_mode": "auto",
+                "embeddings": false,
+                "no_op_offload": 0,
+                "no_host": false,
+                "repack": false,
+                "fit_target": 0,
+                "fit_min_ctx": 0,
+                "n_prompt": 128,
+                "n_gen": 0,
+                "n_depth": 0,
+                "test_time": "2026-12-01T09:49:21Z",
+                "avg_ns": 4348674191,
+                "stddev_ns": 406407946,
+                "avg_ts": 29.563361,
+                "stddev_ts": 2.762862,
+                "samples_ns": [
+                  4061300376,
+                  4636048006
+                ],
+                "samples_ts": [
+                  31.517,
+                  27.6097
+                ]
+              },
+              {
+                "build_commit": "c2d2fc6a1",
+                "build_number": 12870,
+                "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+                "gpu_info": "",
+                "backends": "CPU",
+                "model_filename": "models/Qwen3.5-9B-Q4_K_M.gguf",
+                "model_type": "qwen35 9B Q4_K - Medium",
+                "model_size": 5669554176,
+                "model_n_params": 8953803264,
+                "n_batch": 256,
+                "n_ubatch": 128,
+                "n_threads": 2,
+                "cpu_mask": "0x0",
+                "cpu_strict": false,
+                "poll": 50,
+                "type_k": "f16",
+                "type_v": "f16",
+                "n_gpu_layers": 0,
+                "n_cpu_moe": 0,
+                "split_mode": "layer",
+                "main_gpu": 0,
+                "no_kv_offload": false,
+                "flash_attn": -1,
+                "devices": "auto",
+                "tensor_split": "0.00",
+                "tensor_buft_overrides": "none",
+                "load_mode": "auto",
+                "lazy_mode": "auto",
+                "embeddings": false,
+                "no_op_offload": 0,
+                "no_host": false,
+                "repack": false,
+                "fit_target": 0,
+                "fit_min_ctx": 0,
+                "n_prompt": 0,
+                "n_gen": 16,
+                "n_depth": 0,
+                "test_time": "2026-12-01T09:49:34Z",
+                "avg_ns": 3182676880,
+                "stddev_ns": 377915761,
+                "avg_ts": 5.062907,
+                "stddev_ts": 0.601177,
+                "samples_ns": [
+                  3449903672,
+                  2915450089
+                ],
+                "samples_ts": [
+                  4.63781,
+                  5.488
+                ]
+              }
+            ],
+            "prompt_processing": {
+              "median_tokens_per_second": 29.56335,
+              "average_tokens_per_second": 29.563361,
+              "stddev_tokens_per_second": 2.762862
+            },
+            "generation": {
+              "median_tokens_per_second": 5.062905000000001,
+              "average_tokens_per_second": 5.062907,
+              "stddev_tokens_per_second": 0.601177
+            },
+            "status": "measured"
+          }
+        ]
+      },
+      "development_campaign": {
+        "schema": 1,
+        "model": "model",
+        "model_server_preloaded": true,
+        "suite": [
+          "duration-repair",
+          "availability-repair"
+        ],
+        "trials": [
+          {
+            "fixture": "duration-repair",
+            "directory": "001-duration-repair",
+            "counted": true,
+            "within_budget": true,
+            "completed_at_seconds": 216.975,
+            "wall_seconds": 216.975,
+            "development": {
+              "experiment": "duration-repair-v1",
+              "provider": "llama.cpp",
+              "role_models": {
+                "planner": "model",
+                "developer": "model",
+                "reviewer": "model",
+                "proposer": "model"
+              },
+              "connection": "loopback",
+              "workflow": "repair",
+              "json_mode": true,
+              "schema_mode": true,
+              "attempt_limit": 1,
+              "completion_token_limit": 3072,
+              "context_chars": 18000,
+              "model_seconds_limit": 450,
+              "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+              "check_files_sha256": {
+                "test_duration.py": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e"
+              },
+              "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+              "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+              "status": "completed",
+              "attempts": 1,
+              "integration_commit": "3c4062609b201f927f3faedba77cfc92ef0f0828",
+              "elapsed_seconds": 216.848,
+              "events": [
+                {
+                  "kind": "baseline_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.043,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "candidate",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "completed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "model",
+                  "role": "developer",
+                  "model": "model",
+                  "count": 1,
+                  "seconds": 128.033,
+                  "reported_tokens": 1015,
+                  "prompt_tokens": 524,
+                  "completion_tokens": 491
+                },
+                {
+                  "kind": "model",
+                  "role": "reviewer",
+                  "model": "model",
+                  "count": 1,
+                  "seconds": 88.68,
+                  "reported_tokens": 908,
+                  "prompt_tokens": 593,
+                  "completion_tokens": 315
+                },
+                {
+                  "kind": "prepared",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "queued",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "resources",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "review_approved",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "started",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "test_passed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.043,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                }
+              ]
+            },
+            "independent_audit": {
+              "commit": "3c4062609b201f927f3faedba77cfc92ef0f0828",
+              "checks_sha256": "01d64501266d5cb5e2159eb5ae079462a9ef4feae149e3af64fcfc52fe343094",
+              "passed": true,
+              "exit_code": 0,
+              "reason": "",
+              "output": "test_reference_grammar (__main__.Audit.test_reference_grammar) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nOK\nNEXUS AUDIT PASSED: 1\n"
+            },
+            "events": [
+              {
+                "id": 11,
+                "time": 1796118837.858831,
+                "task": 1,
+                "attempt": 1,
+                "kind": "completed",
+                "detail": "Repair duration validation [3c4062609b201f927f3faedba77cfc92ef0f0828]",
+                "data": {}
+              },
+              {
+                "id": 10,
+                "time": 1796118837.8484871,
+                "task": 1,
+                "attempt": 1,
+                "kind": "prepared",
+                "detail": "3c4062609b201f927f3faedba77cfc92ef0f0828",
+                "data": {}
+              },
+              {
+                "id": 9,
+                "time": 1796118837.8479812,
+                "task": 1,
+                "attempt": 1,
+                "kind": "review_approved",
+                "detail": "The diff correctly adds ASCII validation and leading zero rejection to the duration parsing logic. All four test cases pass, confirming the fix handles invalid inputs like 0s, 01s, and non-ASCII digits while maintaining valid behavior.",
+                "data": {
+                  "commit": "3c4062609b201f927f3faedba77cfc92ef0f0828"
+                }
+              },
+              {
+                "id": 8,
+                "time": 1796118837.847171,
+                "task": 1,
+                "attempt": 1,
+                "kind": "model",
+                "detail": "reviewer",
+                "data": {
+                  "role": "reviewer",
+                  "model": "model",
+                  "seconds": 88.68,
+                  "tokens": 908,
+                  "prompt_tokens": 593,
+                  "completion_tokens": 315
+                }
+              },
+              {
+                "id": 7,
+                "time": 1796118749.1637926,
+                "task": 1,
+                "attempt": 1,
+                "kind": "test_passed",
+                "detail": "test_hours (test_duration.DurationTests.test_hours) ... ok\ntest_invalid_input (test_duration.DurationTests.test_invalid_input) ... ok\ntest_multidigit_input (test_duration.DurationTests.test_multidigit_input) ... ok\ntest_seconds_and_minutes (test_duration.DurationTests.test_seconds_and_minutes) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+                "data": {
+                  "seconds": 0.043,
+                  "code": 0,
+                  "reason": "",
+                  "commit": "3c4062609b201f927f3faedba77cfc92ef0f0828"
+                }
+              },
+              {
+                "id": 6,
+                "time": 1796118749.1189744,
+                "task": 1,
+                "attempt": 1,
+                "kind": "candidate",
+                "detail": "Fix parse_duration to validate ASCII digits only and reject leading zeros",
+                "data": {
+                  "commit": "3c4062609b201f927f3faedba77cfc92ef0f0828",
+                  "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+                }
+              },
+              {
+                "id": 5,
+                "time": 1796118749.0978506,
+                "task": 1,
+                "attempt": 1,
+                "kind": "model",
+                "detail": "developer",
+                "data": {
+                  "role": "developer",
+                  "model": "model",
+                  "seconds": 128.033,
+                  "tokens": 1015,
+                  "prompt_tokens": 524,
+                  "completion_tokens": 491
+                }
+              },
+              {
+                "id": 4,
+                "time": 1796118621.0640032,
+                "task": 1,
+                "attempt": 1,
+                "kind": "baseline_failed",
+                "detail": "test_hours (test_duration.DurationTests.test_hours) ... ok\ntest_invalid_input (test_duration.DurationTests.test_invalid_input) ... \n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='١s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='1١m') ... FAIL\ntest_multidigit_input (test_duration.DurationTests.test_multidigit_input) ... ok\ntest_seconds_and_minutes (test_duration.DurationTests.test_seconds_and_minutes) ... ok\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='١s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='1١m')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=4)\n",
+                "data": {
+                  "base": "052533d0972e705546ebed09238d97f6526b5d9c",
+                  "seconds": 0.043,
+                  "code": 1,
+                  "reason": ""
+                }
+              },
+              {
+                "id": 3,
+                "time": 1796118621.0121458,
+                "task": 1,
+                "attempt": 1,
+                "kind": "resources",
+                "detail": "Worker and host sample",
+                "data": {
+                  "worker_rss_kib": 18028,
+                  "host_load_1m": 0.51953125
+                }
+              },
+              {
+                "id": 2,
+                "time": 1796118621.0106993,
+                "task": 1,
+                "attempt": 1,
+                "kind": "started",
+                "detail": "Repair duration validation",
+                "data": {
+                  "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+                }
+              },
+              {
+                "id": 1,
+                "time": 1796118620.9659035,
+                "task": 1,
+                "attempt": null,
+                "kind": "queued",
+                "detail": "Repair duration validation",
+                "data": {
+                  "after": []
+                }
+              }
+            ],
+            "integration_diff": "diff --git a/src/duration.py b/src/duration.py\nindex 77c9c7f..64ef5e0 100644\n--- a/src/duration.py\n+++ b/src/duration.py\n@@ -6,6 +6,6 @@ _FACTORS = {\"s\": 1, \"m\": 60, \"h\": 3600}\n def parse_duration(value):\n     \"\"\"Parse a positive integer of at most nine digits followed by s, m or h.\"\"\"\n     digits, suffix = value[:-1], value[-1:]\n-    if suffix not in _FACTORS or not 1 <= len(digits) <= 9 or not digits.isdigit():\n+    if suffix not in _FACTORS or not 1 <= len(digits) <= 9 or not digits.isascii() or not digits.isdigit() or digits[0] == '0':\n         raise ValueError(\"invalid duration\")\n     return int(digits) * _FACTORS[suffix]\n"
+          },
+          {
+            "fixture": "availability-repair",
+            "directory": "002-availability-repair",
+            "counted": false,
+            "within_budget": true,
+            "completed_at_seconds": 337.249,
+            "wall_seconds": 120.274,
+            "development": {
+              "experiment": "availability-repair-v1",
+              "provider": "llama.cpp",
+              "role_models": {
+                "planner": "model",
+                "developer": "model",
+                "reviewer": "model",
+                "proposer": "model"
+              },
+              "connection": "loopback",
+              "workflow": "repair",
+              "json_mode": true,
+              "schema_mode": true,
+              "attempt_limit": 1,
+              "completion_token_limit": 3072,
+              "context_chars": 18000,
+              "model_seconds_limit": 450,
+              "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+              "check_files_sha256": {
+                "test_availability.py": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef"
+              },
+              "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+              "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+              "status": "failed",
+              "attempts": 1,
+              "integration_commit": null,
+              "elapsed_seconds": 120.201,
+              "events": [
+                {
+                  "kind": "baseline_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.045,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "candidate",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "model",
+                  "role": "developer",
+                  "model": "model",
+                  "count": 1,
+                  "seconds": 120.071,
+                  "reported_tokens": 1343,
+                  "prompt_tokens": 885,
+                  "completion_tokens": 458
+                },
+                {
+                  "kind": "queued",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "resources",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "started",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "test_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.047,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                }
+              ]
+            },
+            "independent_audit": null,
+            "events": [
+              {
+                "id": 8,
+                "time": 1796118958.1885996,
+                "task": 1,
+                "attempt": 1,
+                "kind": "failed",
+                "detail": "Candidate failed the test command",
+                "data": {}
+              },
+              {
+                "id": 7,
+                "time": 1796118958.1870444,
+                "task": 1,
+                "attempt": 1,
+                "kind": "test_failed",
+                "detail": "test_does_not_mutate_input (test_availability.AvailabilityTests.test_does_not_mutate_input) ... ok\ntest_free_slots_clips_to_window (test_availability.AvailabilityTests.test_free_slots_clips_to_window) ... ok\ntest_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered) ... ok\ntest_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals) ... ok\ntest_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals) ... FAIL\ntest_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching) ... FAIL\ntest_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window) ... FAIL\n\n======================================================================\nFAIL: test_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 11, in test_merge_unsorted_intervals\n    self.assertEqual(merge_busy([(7, 9), (3, 5), (1, 4), (5, 6), (8, 10)]),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     [(1, 6), (7, 10)])\n                     ^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(1, 5), (5, 6), (7, 10)] != [(1, 6), (7, 10)]\n\nFirst differing element 0:\n(1, 5)\n(1, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(7, 10)\n\n- [(1, 5), (5, 6), (7, 10)]\n?      --------\n\n+ [(1, 6), (7, 10)]\n\n======================================================================\nFAIL: test_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 19, in test_negative_endpoints_and_touching\n    self.assertEqual(merge_busy([(-3, -1), (-1, 2), (-10, -5)]), [(-10, -5), (-3, 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-10, -5), (-3, -1), (-1, 2)] != [(-10, -5), (-3, 2)]\n\nFirst differing element 1:\n(-3, -1)\n(-3, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 2)\n\n- [(-10, -5), (-3, -1), (-1, 2)]\n?                  ----------\n\n+ [(-10, -5), (-3, 2)]\n\n======================================================================\nFAIL: test_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 39, in test_validates_every_interval_and_window\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=3)\n",
+                "data": {
+                  "seconds": 0.047,
+                  "code": 1,
+                  "reason": "",
+                  "commit": "c1ac593bff784b69d077cc1a88ff70f4c48284af"
+                }
+              },
+              {
+                "id": 6,
+                "time": 1796118958.136132,
+                "task": 1,
+                "attempt": 1,
+                "kind": "candidate",
+                "detail": "Fix merge_busy to ignore zero-length intervals instead of rejecting them, and fix free_slots to properly handle zero-length intervals in the busy list",
+                "data": {
+                  "commit": "c1ac593bff784b69d077cc1a88ff70f4c48284af",
+                  "base": "6fbec95176f361287086a71c47ef7f74f037a965"
+                }
+              },
+              {
+                "id": 5,
+                "time": 1796118958.1159809,
+                "task": 1,
+                "attempt": 1,
+                "kind": "model",
+                "detail": "developer",
+                "data": {
+                  "role": "developer",
+                  "model": "model",
+                  "seconds": 120.071,
+                  "tokens": 1343,
+                  "prompt_tokens": 885,
+                  "completion_tokens": 458
+                }
+              },
+              {
+                "id": 4,
+                "time": 1796118838.0429542,
+                "task": 1,
+                "attempt": 1,
+                "kind": "baseline_failed",
+                "detail": "test_does_not_mutate_input (test_availability.AvailabilityTests.test_does_not_mutate_input) ... ok\ntest_free_slots_clips_to_window (test_availability.AvailabilityTests.test_free_slots_clips_to_window) ... ok\ntest_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered) ... ERROR\ntest_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals) ... ERROR\ntest_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals) ... FAIL\ntest_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching) ... FAIL\ntest_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window) ... ok\n\n======================================================================\nERROR: test_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 29, in test_free_slots_empty_and_fully_covered\n    self.assertEqual(free_slots((2, 6), [(1, 2), (4, 4), (6, 8)]), [(2, 6)])\n                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/availability.py\", line 23, in free_slots\n    for start, stop in merge_busy(intervals):\n                       ~~~~~~~~~~^^^^^^^^^^^\n  File \"/project/src/availability.py\", line 9, in merge_busy\n    raise ValueError(\"reversed interval\")\nValueError: reversed interval\n\n======================================================================\nERROR: test_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 15, in test_merge_nested_empty_and_duplicate_intervals\n    self.assertEqual(merge_busy([(1, 10), (4, 6), (0, 0), (1, 10)]), [(1, 10)])\n                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/availability.py\", line 9, in merge_busy\n    raise ValueError(\"reversed interval\")\nValueError: reversed interval\n\n======================================================================\nFAIL: test_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 11, in test_merge_unsorted_intervals\n    self.assertEqual(merge_busy([(7, 9), (3, 5), (1, 4), (5, 6), (8, 10)]),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     [(1, 6), (7, 10)])\n                     ^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(1, 5), (5, 6), (7, 10)] != [(1, 6), (7, 10)]\n\nFirst differing element 0:\n(1, 5)\n(1, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(7, 10)\n\n- [(1, 5), (5, 6), (7, 10)]\n?      --------\n\n+ [(1, 6), (7, 10)]\n\n======================================================================\nFAIL: test_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 19, in test_negative_endpoints_and_touching\n    self.assertEqual(merge_busy([(-3, -1), (-1, 2), (-10, -5)]), [(-10, -5), (-3, 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-10, -5), (-3, -1), (-1, 2)] != [(-10, -5), (-3, 2)]\n\nFirst differing element 1:\n(-3, -1)\n(-3, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 2)\n\n- [(-10, -5), (-3, -1), (-1, 2)]\n?                  ----------\n\n+ [(-10, -5), (-3, 2)]\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nFAILED (failures=2, errors=2)\n",
+                "data": {
+                  "base": "6fbec95176f361287086a71c47ef7f74f037a965",
+                  "seconds": 0.045,
+                  "code": 1,
+                  "reason": ""
+                }
+              },
+              {
+                "id": 3,
+                "time": 1796118837.9890804,
+                "task": 1,
+                "attempt": 1,
+                "kind": "resources",
+                "detail": "Worker and host sample",
+                "data": {
+                  "worker_rss_kib": 18288,
+                  "host_load_1m": 2.01171875
+                }
+              },
+              {
+                "id": 2,
+                "time": 1796118837.9879386,
+                "task": 1,
+                "attempt": 1,
+                "kind": "started",
+                "detail": "Repair half-open interval boundaries",
+                "data": {
+                  "base": "6fbec95176f361287086a71c47ef7f74f037a965"
+                }
+              },
+              {
+                "id": 1,
+                "time": 1796118837.940898,
+                "task": 1,
+                "attempt": null,
+                "kind": "queued",
+                "detail": "Repair half-open interval boundaries",
+                "data": {
+                  "after": []
+                }
+              }
+            ]
+          }
+        ],
+        "metrics": {
+          "wall_seconds": 337.249,
+          "budget_seconds": 900,
+          "tasks_planned": 2,
+          "tasks_started": 2,
+          "tasks_not_started": 0,
+          "tasks_finished_after_budget": 0,
+          "verified_within_budget": 1,
+          "verified_tasks_per_wall_hour": 10.675
+        }
+      }
+    },
+    "4b-q4": {
+      "name": "Qwen3.5-4B Q4_K_M",
+      "gguf_repository": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "server_command": [
+        "llama-server",
+        "--model",
+        "models/Qwen3.5-4B-Q4_K_M.gguf",
+        "--alias",
+        "model",
+        "--ctx-size",
+        "8192",
+        "--n-gpu-layers",
+        "0",
+        "--threads",
+        "2",
+        "--threads-batch",
+        "2",
+        "--parallel",
+        "1",
+        "--no-repack",
+        "--batch-size",
+        "256",
+        "--ubatch-size",
+        "128",
+        "--reasoning",
+        "on",
+        "--reasoning-format",
+        "deepseek",
+        "--reasoning-budget",
+        "256",
+        "--no-webui",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18127"
+      ],
+      "hardware_benchmark": {
+        "schema": 1,
+        "environment_label": "cloud",
+        "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "started_utc": "2026-12-01T09:58:19.273353+00:00",
+        "architecture": "x86_64",
+        "logical_cpus": 3,
+        "processor": null,
+        "cgroup_v2": {
+          "cpu.max": "200000 100000",
+          "memory.max": "8589934592",
+          "cpuset.cpus.effective": "0-2"
+        },
+        "model_files": [
+          {
+            "name": "Qwen3.5-4B-Q4_K_M.gguf",
+            "bytes": 2740937888,
+            "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+          }
+        ],
+        "devices": [],
+        "nvidia_smi_sampling": false,
+        "sample_interval_requested_seconds": 0.25,
+        "profiles": [
+          {
+            "command": [
+              "llama-bench",
+              "-m",
+              "models/Qwen3.5-4B-Q4_K_M.gguf",
+              "--offline",
+              "--repack",
+              "0",
+              "-b",
+              "256",
+              "-ub",
+              "128",
+              "-ngl",
+              "0",
+              "-ncmoe",
+              "0",
+              "-t",
+              "2",
+              "-d",
+              "0",
+              "-p",
+              "128",
+              "-n",
+              "16",
+              "-r",
+              "2",
+              "-o",
+              "json",
+              "--verbose"
+            ],
+            "requested_gpu_layers": 0,
+            "cpu_moe_layers": 0,
+            "threads": 2,
+            "depth_tokens": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 12.998,
+            "memory_samples": 52,
+            "process_peak_resident_kib": 2850552,
+            "host_total_ram_kib": 10207456,
+            "host_available_baseline_kib": 6259820,
+            "host_available_min_kib": 6027332,
+            "cgroup_baseline_bytes": 8589815808,
+            "cgroup_sampled_peak_bytes": 8589914112,
+            "devices": [],
+            "offloaded_and_total_layers": [
+              [
+                0,
+                33
+              ]
+            ],
+            "raw_llama_bench": [
+              {
+                "build_commit": "c2d2fc6a1",
+                "build_number": 12870,
+                "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+                "gpu_info": "",
+                "backends": "CPU",
+                "model_filename": "models/Qwen3.5-4B-Q4_K_M.gguf",
+                "model_type": "qwen35 4B Q4_K - Medium",
+                "model_size": 2729969664,
+                "model_n_params": 4205751296,
+                "n_batch": 256,
+                "n_ubatch": 128,
+                "n_threads": 2,
+                "cpu_mask": "0x0",
+                "cpu_strict": false,
+                "poll": 50,
+                "type_k": "f16",
+                "type_v": "f16",
+                "n_gpu_layers": 0,
+                "n_cpu_moe": 0,
+                "split_mode": "layer",
+                "main_gpu": 0,
+                "no_kv_offload": false,
+                "flash_attn": -1,
+                "devices": "auto",
+                "tensor_split": "0.00",
+                "tensor_buft_overrides": "none",
+                "load_mode": "auto",
+                "lazy_mode": "auto",
+                "embeddings": false,
+                "no_op_offload": 0,
+                "no_host": false,
+                "repack": false,
+                "fit_target": 0,
+                "fit_min_ctx": 0,
+                "n_prompt": 128,
+                "n_gen": 0,
+                "n_depth": 0,
+                "test_time": "2026-12-01T09:58:21Z",
+                "avg_ns": 2715248833,
+                "stddev_ns": 164386972,
+                "avg_ts": 47.227721,
+                "stddev_ts": 2.859267,
+                "samples_ns": [
+                  2599009690,
+                  2831487976
+                ],
+                "samples_ts": [
+                  49.2495,
+                  45.2059
+                ]
+              },
+              {
+                "build_commit": "c2d2fc6a1",
+                "build_number": 12870,
+                "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+                "gpu_info": "",
+                "backends": "CPU",
+                "model_filename": "models/Qwen3.5-4B-Q4_K_M.gguf",
+                "model_type": "qwen35 4B Q4_K - Medium",
+                "model_size": 2729969664,
+                "model_n_params": 4205751296,
+                "n_batch": 256,
+                "n_ubatch": 128,
+                "n_threads": 2,
+                "cpu_mask": "0x0",
+                "cpu_strict": false,
+                "poll": 50,
+                "type_k": "f16",
+                "type_v": "f16",
+                "n_gpu_layers": 0,
+                "n_cpu_moe": 0,
+                "split_mode": "layer",
+                "main_gpu": 0,
+                "no_kv_offload": false,
+                "flash_attn": -1,
+                "devices": "auto",
+                "tensor_split": "0.00",
+                "tensor_buft_overrides": "none",
+                "load_mode": "auto",
+                "lazy_mode": "auto",
+                "embeddings": false,
+                "no_op_offload": 0,
+                "no_host": false,
+                "repack": false,
+                "fit_target": 0,
+                "fit_min_ctx": 0,
+                "n_prompt": 0,
+                "n_gen": 16,
+                "n_depth": 0,
+                "test_time": "2026-12-01T09:58:30Z",
+                "avg_ns": 1948368035,
+                "stddev_ns": 145952331,
+                "avg_ts": 8.235107,
+                "stddev_ts": 0.616892,
+                "samples_ns": [
+                  1845164152,
+                  2051571918
+                ],
+                "samples_ts": [
+                  8.67132,
+                  7.7989
+                ]
+              }
+            ],
+            "prompt_processing": {
+              "median_tokens_per_second": 47.2277,
+              "average_tokens_per_second": 47.227721,
+              "stddev_tokens_per_second": 2.859267
+            },
+            "generation": {
+              "median_tokens_per_second": 8.235109999999999,
+              "average_tokens_per_second": 8.235107,
+              "stddev_tokens_per_second": 0.616892
+            },
+            "status": "measured"
+          }
+        ]
+      },
+      "development_campaign": {
+        "schema": 1,
+        "model": "model",
+        "model_server_preloaded": true,
+        "suite": [
+          "duration-repair",
+          "availability-repair"
+        ],
+        "trials": [
+          {
+            "fixture": "duration-repair",
+            "directory": "001-duration-repair",
+            "counted": true,
+            "within_budget": true,
+            "completed_at_seconds": 131.715,
+            "wall_seconds": 131.715,
+            "development": {
+              "experiment": "duration-repair-v1",
+              "provider": "llama.cpp",
+              "role_models": {
+                "planner": "model",
+                "developer": "model",
+                "reviewer": "model",
+                "proposer": "model"
+              },
+              "connection": "loopback",
+              "workflow": "repair",
+              "json_mode": true,
+              "schema_mode": true,
+              "attempt_limit": 1,
+              "completion_token_limit": 3072,
+              "context_chars": 18000,
+              "model_seconds_limit": 450,
+              "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+              "check_files_sha256": {
+                "test_duration.py": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e"
+              },
+              "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+              "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+              "status": "completed",
+              "attempts": 1,
+              "integration_commit": "f3625f3765cfd55902fad07e3a892aaef2b81581",
+              "elapsed_seconds": 131.575,
+              "events": [
+                {
+                  "kind": "baseline_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.05,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "candidate",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "completed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "model",
+                  "role": "developer",
+                  "model": "model",
+                  "count": 1,
+                  "seconds": 79.686,
+                  "reported_tokens": 1030,
+                  "prompt_tokens": 524,
+                  "completion_tokens": 506
+                },
+                {
+                  "kind": "model",
+                  "role": "reviewer",
+                  "model": "model",
+                  "count": 1,
+                  "seconds": 51.722,
+                  "reported_tokens": 950,
+                  "prompt_tokens": 609,
+                  "completion_tokens": 341
+                },
+                {
+                  "kind": "prepared",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "queued",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "resources",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "review_approved",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "started",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "test_passed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.06,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                }
+              ]
+            },
+            "independent_audit": {
+              "commit": "f3625f3765cfd55902fad07e3a892aaef2b81581",
+              "checks_sha256": "01d64501266d5cb5e2159eb5ae079462a9ef4feae149e3af64fcfc52fe343094",
+              "passed": true,
+              "exit_code": 0,
+              "reason": "",
+              "output": "test_reference_grammar (__main__.Audit.test_reference_grammar) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK\nNEXUS AUDIT PASSED: 1\n"
+            },
+            "events": [
+              {
+                "id": 11,
+                "time": 1796119248.0003476,
+                "task": 1,
+                "attempt": 1,
+                "kind": "completed",
+                "detail": "Repair duration validation [f3625f3765cfd55902fad07e3a892aaef2b81581]",
+                "data": {}
+              },
+              {
+                "id": 10,
+                "time": 1796119247.9913847,
+                "task": 1,
+                "attempt": 1,
+                "kind": "prepared",
+                "detail": "f3625f3765cfd55902fad07e3a892aaef2b81581",
+                "data": {}
+              },
+              {
+                "id": 9,
+                "time": 1796119247.9909022,
+                "task": 1,
+                "attempt": 1,
+                "kind": "review_approved",
+                "detail": "The diff correctly adds validation for leading zeros and ASCII-only digits, rejecting invalid inputs like 0s, 01s, and 1١m. All 4 tests pass including test_invalid_input which validates the rejection of invalid duration strings. The fix maintains backward compatibility while properly enforcing the one-to-nine ASCII digit requirement with first digit 1-9.",
+                "data": {
+                  "commit": "f3625f3765cfd55902fad07e3a892aaef2b81581"
+                }
+              },
+              {
+                "id": 8,
+                "time": 1796119247.9901228,
+                "task": 1,
+                "attempt": 1,
+                "kind": "model",
+                "detail": "reviewer",
+                "data": {
+                  "role": "reviewer",
+                  "model": "model",
+                  "seconds": 51.722,
+                  "tokens": 950,
+                  "prompt_tokens": 609,
+                  "completion_tokens": 341
+                }
+              },
+              {
+                "id": 7,
+                "time": 1796119196.2633781,
+                "task": 1,
+                "attempt": 1,
+                "kind": "test_passed",
+                "detail": "test_hours (test_duration.DurationTests.test_hours) ... ok\ntest_invalid_input (test_duration.DurationTests.test_invalid_input) ... ok\ntest_multidigit_input (test_duration.DurationTests.test_multidigit_input) ... ok\ntest_seconds_and_minutes (test_duration.DurationTests.test_seconds_and_minutes) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+                "data": {
+                  "seconds": 0.06,
+                  "code": 0,
+                  "reason": "",
+                  "commit": "f3625f3765cfd55902fad07e3a892aaef2b81581"
+                }
+              },
+              {
+                "id": 6,
+                "time": 1796119196.2018392,
+                "task": 1,
+                "attempt": 1,
+                "kind": "candidate",
+                "detail": "Fixed parse_duration to properly validate ASCII digits and reject leading zeros",
+                "data": {
+                  "commit": "f3625f3765cfd55902fad07e3a892aaef2b81581",
+                  "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+                }
+              },
+              {
+                "id": 5,
+                "time": 1796119196.1775756,
+                "task": 1,
+                "attempt": 1,
+                "kind": "model",
+                "detail": "developer",
+                "data": {
+                  "role": "developer",
+                  "model": "model",
+                  "seconds": 79.686,
+                  "tokens": 1030,
+                  "prompt_tokens": 524,
+                  "completion_tokens": 506
+                }
+              },
+              {
+                "id": 4,
+                "time": 1796119116.4897263,
+                "task": 1,
+                "attempt": 1,
+                "kind": "baseline_failed",
+                "detail": "test_hours (test_duration.DurationTests.test_hours) ... ok\ntest_invalid_input (test_duration.DurationTests.test_invalid_input) ... \n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='١s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='1١m') ... FAIL\ntest_multidigit_input (test_duration.DurationTests.test_multidigit_input) ... ok\ntest_seconds_and_minutes (test_duration.DurationTests.test_seconds_and_minutes) ... ok\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='١s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='1١m')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nFAILED (failures=4)\n",
+                "data": {
+                  "base": "052533d0972e705546ebed09238d97f6526b5d9c",
+                  "seconds": 0.05,
+                  "code": 1,
+                  "reason": ""
+                }
+              },
+              {
+                "id": 3,
+                "time": 1796119116.4274454,
+                "task": 1,
+                "attempt": 1,
+                "kind": "resources",
+                "detail": "Worker and host sample",
+                "data": {
+                  "worker_rss_kib": 17964,
+                  "host_load_1m": 0.67626953125
+                }
+              },
+              {
+                "id": 2,
+                "time": 1796119116.4257975,
+                "task": 1,
+                "attempt": 1,
+                "kind": "started",
+                "detail": "Repair duration validation",
+                "data": {
+                  "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+                }
+              },
+              {
+                "id": 1,
+                "time": 1796119116.3780375,
+                "task": 1,
+                "attempt": null,
+                "kind": "queued",
+                "detail": "Repair duration validation",
+                "data": {
+                  "after": []
+                }
+              }
+            ],
+            "integration_diff": "diff --git a/src/duration.py b/src/duration.py\nindex 77c9c7f..e8b9735 100644\n--- a/src/duration.py\n+++ b/src/duration.py\n@@ -6,6 +6,6 @@ _FACTORS = {\"s\": 1, \"m\": 60, \"h\": 3600}\n def parse_duration(value):\n     \"\"\"Parse a positive integer of at most nine digits followed by s, m or h.\"\"\"\n     digits, suffix = value[:-1], value[-1:]\n-    if suffix not in _FACTORS or not 1 <= len(digits) <= 9 or not digits.isdigit():\n+    if suffix not in _FACTORS or not 1 <= len(digits) <= 9 or not digits.isdigit() or digits[0] == '0' or not all(c in '0123456789' for c in digits):\n         raise ValueError(\"invalid duration\")\n     return int(digits) * _FACTORS[suffix]\n"
+          },
+          {
+            "fixture": "availability-repair",
+            "directory": "002-availability-repair",
+            "counted": false,
+            "within_budget": true,
+            "completed_at_seconds": 243.572,
+            "wall_seconds": 111.857,
+            "development": {
+              "experiment": "availability-repair-v1",
+              "provider": "llama.cpp",
+              "role_models": {
+                "planner": "model",
+                "developer": "model",
+                "reviewer": "model",
+                "proposer": "model"
+              },
+              "connection": "loopback",
+              "workflow": "repair",
+              "json_mode": true,
+              "schema_mode": true,
+              "attempt_limit": 1,
+              "completion_token_limit": 3072,
+              "context_chars": 18000,
+              "model_seconds_limit": 450,
+              "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+              "check_files_sha256": {
+                "test_availability.py": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef"
+              },
+              "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+              "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+              "status": "failed",
+              "attempts": 1,
+              "integration_commit": null,
+              "elapsed_seconds": 111.795,
+              "events": [
+                {
+                  "kind": "baseline_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.043,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "candidate",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "model",
+                  "role": "developer",
+                  "model": "model",
+                  "count": 1,
+                  "seconds": 111.675,
+                  "reported_tokens": 1682,
+                  "prompt_tokens": 885,
+                  "completion_tokens": 797
+                },
+                {
+                  "kind": "queued",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "resources",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "started",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "test_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.044,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                }
+              ]
+            },
+            "independent_audit": null,
+            "events": [
+              {
+                "id": 8,
+                "time": 1796119359.9216282,
+                "task": 1,
+                "attempt": 1,
+                "kind": "failed",
+                "detail": "Candidate failed the test command",
+                "data": {}
+              },
+              {
+                "id": 7,
+                "time": 1796119359.9208012,
+                "task": 1,
+                "attempt": 1,
+                "kind": "test_failed",
+                "detail": "test_does_not_mutate_input (test_availability.AvailabilityTests.test_does_not_mutate_input) ... ok\ntest_free_slots_clips_to_window (test_availability.AvailabilityTests.test_free_slots_clips_to_window) ... ok\ntest_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered) ... ok\ntest_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals) ... ok\ntest_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals) ... FAIL\ntest_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching) ... FAIL\ntest_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window) ... FAIL\n\n======================================================================\nFAIL: test_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 11, in test_merge_unsorted_intervals\n    self.assertEqual(merge_busy([(7, 9), (3, 5), (1, 4), (5, 6), (8, 10)]),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     [(1, 6), (7, 10)])\n                     ^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(1, 5), (5, 6), (7, 10)] != [(1, 6), (7, 10)]\n\nFirst differing element 0:\n(1, 5)\n(1, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(7, 10)\n\n- [(1, 5), (5, 6), (7, 10)]\n?      --------\n\n+ [(1, 6), (7, 10)]\n\n======================================================================\nFAIL: test_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 19, in test_negative_endpoints_and_touching\n    self.assertEqual(merge_busy([(-3, -1), (-1, 2), (-10, -5)]), [(-10, -5), (-3, 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-10, -5), (-3, -1), (-1, 2)] != [(-10, -5), (-3, 2)]\n\nFirst differing element 1:\n(-3, -1)\n(-3, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 2)\n\n- [(-10, -5), (-3, -1), (-1, 2)]\n?                  ----------\n\n+ [(-10, -5), (-3, 2)]\n\n======================================================================\nFAIL: test_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 39, in test_validates_every_interval_and_window\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=3)\n",
+                "data": {
+                  "seconds": 0.044,
+                  "code": 1,
+                  "reason": "",
+                  "commit": "c1ac593bff784b69d077cc1a88ff70f4c48284af"
+                }
+              },
+              {
+                "id": 6,
+                "time": 1796119359.8755457,
+                "task": 1,
+                "attempt": 1,
+                "kind": "candidate",
+                "detail": "Fixed merge_busy to ignore zero-length intervals and properly merge touching intervals, and fixed free_slots to handle zero-length intervals and properly compute nonempty complement.",
+                "data": {
+                  "commit": "c1ac593bff784b69d077cc1a88ff70f4c48284af",
+                  "base": "6fbec95176f361287086a71c47ef7f74f037a965"
+                }
+              },
+              {
+                "id": 5,
+                "time": 1796119359.8566325,
+                "task": 1,
+                "attempt": 1,
+                "kind": "model",
+                "detail": "developer",
+                "data": {
+                  "role": "developer",
+                  "model": "model",
+                  "seconds": 111.675,
+                  "tokens": 1682,
+                  "prompt_tokens": 885,
+                  "completion_tokens": 797
+                }
+              },
+              {
+                "id": 4,
+                "time": 1796119248.1801438,
+                "task": 1,
+                "attempt": 1,
+                "kind": "baseline_failed",
+                "detail": "test_does_not_mutate_input (test_availability.AvailabilityTests.test_does_not_mutate_input) ... ok\ntest_free_slots_clips_to_window (test_availability.AvailabilityTests.test_free_slots_clips_to_window) ... ok\ntest_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered) ... ERROR\ntest_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals) ... ERROR\ntest_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals) ... FAIL\ntest_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching) ... FAIL\ntest_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window) ... ok\n\n======================================================================\nERROR: test_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 29, in test_free_slots_empty_and_fully_covered\n    self.assertEqual(free_slots((2, 6), [(1, 2), (4, 4), (6, 8)]), [(2, 6)])\n                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/availability.py\", line 23, in free_slots\n    for start, stop in merge_busy(intervals):\n                       ~~~~~~~~~~^^^^^^^^^^^\n  File \"/project/src/availability.py\", line 9, in merge_busy\n    raise ValueError(\"reversed interval\")\nValueError: reversed interval\n\n======================================================================\nERROR: test_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 15, in test_merge_nested_empty_and_duplicate_intervals\n    self.assertEqual(merge_busy([(1, 10), (4, 6), (0, 0), (1, 10)]), [(1, 10)])\n                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/availability.py\", line 9, in merge_busy\n    raise ValueError(\"reversed interval\")\nValueError: reversed interval\n\n======================================================================\nFAIL: test_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 11, in test_merge_unsorted_intervals\n    self.assertEqual(merge_busy([(7, 9), (3, 5), (1, 4), (5, 6), (8, 10)]),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     [(1, 6), (7, 10)])\n                     ^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(1, 5), (5, 6), (7, 10)] != [(1, 6), (7, 10)]\n\nFirst differing element 0:\n(1, 5)\n(1, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(7, 10)\n\n- [(1, 5), (5, 6), (7, 10)]\n?      --------\n\n+ [(1, 6), (7, 10)]\n\n======================================================================\nFAIL: test_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 19, in test_negative_endpoints_and_touching\n    self.assertEqual(merge_busy([(-3, -1), (-1, 2), (-10, -5)]), [(-10, -5), (-3, 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-10, -5), (-3, -1), (-1, 2)] != [(-10, -5), (-3, 2)]\n\nFirst differing element 1:\n(-3, -1)\n(-3, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 2)\n\n- [(-10, -5), (-3, -1), (-1, 2)]\n?                  ----------\n\n+ [(-10, -5), (-3, 2)]\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nFAILED (failures=2, errors=2)\n",
+                "data": {
+                  "base": "6fbec95176f361287086a71c47ef7f74f037a965",
+                  "seconds": 0.043,
+                  "code": 1,
+                  "reason": ""
+                }
+              },
+              {
+                "id": 3,
+                "time": 1796119248.1276557,
+                "task": 1,
+                "attempt": 1,
+                "kind": "resources",
+                "detail": "Worker and host sample",
+                "data": {
+                  "worker_rss_kib": 18236,
+                  "host_load_1m": 2.07861328125
+                }
+              },
+              {
+                "id": 2,
+                "time": 1796119248.1263592,
+                "task": 1,
+                "attempt": 1,
+                "kind": "started",
+                "detail": "Repair half-open interval boundaries",
+                "data": {
+                  "base": "6fbec95176f361287086a71c47ef7f74f037a965"
+                }
+              },
+              {
+                "id": 1,
+                "time": 1796119248.0879323,
+                "task": 1,
+                "attempt": null,
+                "kind": "queued",
+                "detail": "Repair half-open interval boundaries",
+                "data": {
+                  "after": []
+                }
+              }
+            ]
+          }
+        ],
+        "metrics": {
+          "wall_seconds": 243.572,
+          "budget_seconds": 900,
+          "tasks_planned": 2,
+          "tasks_started": 2,
+          "tasks_not_started": 0,
+          "tasks_finished_after_budget": 0,
+          "verified_within_budget": 1,
+          "verified_tasks_per_wall_hour": 14.78
+        }
+      }
+    },
+    "4b-q3": {
+      "name": "Qwen3.5-4B Q3_K_M",
+      "gguf_repository": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "server_command": [
+        "llama-server",
+        "--model",
+        "models/Qwen3.5-4B-Q3_K_M.gguf",
+        "--alias",
+        "model",
+        "--ctx-size",
+        "8192",
+        "--n-gpu-layers",
+        "0",
+        "--threads",
+        "2",
+        "--threads-batch",
+        "2",
+        "--parallel",
+        "1",
+        "--no-repack",
+        "--batch-size",
+        "256",
+        "--ubatch-size",
+        "128",
+        "--reasoning",
+        "on",
+        "--reasoning-format",
+        "deepseek",
+        "--reasoning-budget",
+        "256",
+        "--no-webui",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18127"
+      ],
+      "hardware_benchmark": {
+        "schema": 1,
+        "environment_label": "cloud",
+        "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "started_utc": "2026-12-01T10:04:41.734192+00:00",
+        "architecture": "x86_64",
+        "logical_cpus": 3,
+        "processor": "AMD EPYC 9V74 80-Core Processor",
+        "cgroup_v2": {
+          "cpu.max": "200000 100000",
+          "memory.max": "8589934592",
+          "cpuset.cpus.effective": "0-2"
+        },
+        "model_files": [
+          {
+            "name": "Qwen3.5-4B-Q3_K_M.gguf",
+            "bytes": 2293388448,
+            "sha256": "d6981ab4d77ba712b48ef69d69042d75b5e39b9dce5fb5a5b054fd08e06afb95"
+          }
+        ],
+        "devices": [],
+        "nvidia_smi_sampling": false,
+        "sample_interval_requested_seconds": 0.25,
+        "profiles": [
+          {
+            "command": [
+              "llama-bench",
+              "-m",
+              "models/Qwen3.5-4B-Q3_K_M.gguf",
+              "--offline",
+              "--repack",
+              "0",
+              "-b",
+              "256",
+              "-ub",
+              "128",
+              "-ngl",
+              "0",
+              "-ncmoe",
+              "0",
+              "-t",
+              "2",
+              "-d",
+              "0",
+              "-p",
+              "128",
+              "-n",
+              "16",
+              "-r",
+              "2",
+              "-o",
+              "json",
+              "--verbose"
+            ],
+            "requested_gpu_layers": 0,
+            "cpu_moe_layers": 0,
+            "threads": 2,
+            "depth_tokens": 0,
+            "exit_code": 0,
+            "elapsed_seconds": 11.777,
+            "memory_samples": 47,
+            "process_peak_resident_kib": 2413460,
+            "host_total_ram_kib": 10207456,
+            "host_available_baseline_kib": 6942464,
+            "host_available_min_kib": 6766820,
+            "cgroup_baseline_bytes": 4717289472,
+            "cgroup_sampled_peak_bytes": 4907737088,
+            "devices": [],
+            "offloaded_and_total_layers": [
+              [
+                0,
+                33
+              ]
+            ],
+            "raw_llama_bench": [
+              {
+                "build_commit": "c2d2fc6a1",
+                "build_number": 12870,
+                "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+                "gpu_info": "",
+                "backends": "CPU",
+                "model_filename": "models/Qwen3.5-4B-Q3_K_M.gguf",
+                "model_type": "qwen35 4B Q3_K - Medium",
+                "model_size": 2282420224,
+                "model_n_params": 4205751296,
+                "n_batch": 256,
+                "n_ubatch": 128,
+                "n_threads": 2,
+                "cpu_mask": "0x0",
+                "cpu_strict": false,
+                "poll": 50,
+                "type_k": "f16",
+                "type_v": "f16",
+                "n_gpu_layers": 0,
+                "n_cpu_moe": 0,
+                "split_mode": "layer",
+                "main_gpu": 0,
+                "no_kv_offload": false,
+                "flash_attn": -1,
+                "devices": "auto",
+                "tensor_split": "0.00",
+                "tensor_buft_overrides": "none",
+                "load_mode": "auto",
+                "lazy_mode": "auto",
+                "embeddings": false,
+                "no_op_offload": 0,
+                "no_host": false,
+                "repack": false,
+                "fit_target": 0,
+                "fit_min_ctx": 0,
+                "n_prompt": 128,
+                "n_gen": 0,
+                "n_depth": 0,
+                "test_time": "2026-12-01T10:04:43Z",
+                "avg_ns": 2440529444,
+                "stddev_ns": 31732307,
+                "avg_ts": 52.45207,
+                "stddev_ts": 0.681992,
+                "samples_ns": [
+                  2462967520,
+                  2418091369
+                ],
+                "samples_ts": [
+                  51.9698,
+                  52.9343
+                ]
+              },
+              {
+                "build_commit": "c2d2fc6a1",
+                "build_number": 12870,
+                "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+                "gpu_info": "",
+                "backends": "CPU",
+                "model_filename": "models/Qwen3.5-4B-Q3_K_M.gguf",
+                "model_type": "qwen35 4B Q3_K - Medium",
+                "model_size": 2282420224,
+                "model_n_params": 4205751296,
+                "n_batch": 256,
+                "n_ubatch": 128,
+                "n_threads": 2,
+                "cpu_mask": "0x0",
+                "cpu_strict": false,
+                "poll": 50,
+                "type_k": "f16",
+                "type_v": "f16",
+                "n_gpu_layers": 0,
+                "n_cpu_moe": 0,
+                "split_mode": "layer",
+                "main_gpu": 0,
+                "no_kv_offload": false,
+                "flash_attn": -1,
+                "devices": "auto",
+                "tensor_split": "0.00",
+                "tensor_buft_overrides": "none",
+                "load_mode": "auto",
+                "lazy_mode": "auto",
+                "embeddings": false,
+                "no_op_offload": 0,
+                "no_host": false,
+                "repack": false,
+                "fit_target": 0,
+                "fit_min_ctx": 0,
+                "n_prompt": 0,
+                "n_gen": 16,
+                "n_depth": 0,
+                "test_time": "2026-12-01T10:04:51Z",
+                "avg_ns": 1905793180,
+                "stddev_ns": 83701196,
+                "avg_ts": 8.403559,
+                "stddev_ts": 0.369079,
+                "samples_ns": [
+                  1964978848,
+                  1846607513
+                ],
+                "samples_ts": [
+                  8.14258,
+                  8.66454
+                ]
+              }
+            ],
+            "prompt_processing": {
+              "median_tokens_per_second": 52.45205,
+              "average_tokens_per_second": 52.45207,
+              "stddev_tokens_per_second": 0.681992
+            },
+            "generation": {
+              "median_tokens_per_second": 8.40356,
+              "average_tokens_per_second": 8.403559,
+              "stddev_tokens_per_second": 0.369079
+            },
+            "status": "measured"
+          }
+        ]
+      },
+      "development_campaign": {
+        "schema": 1,
+        "model": "model",
+        "model_server_preloaded": true,
+        "suite": [
+          "duration-repair",
+          "availability-repair"
+        ],
+        "trials": [
+          {
+            "fixture": "duration-repair",
+            "directory": "001-duration-repair",
+            "counted": false,
+            "within_budget": true,
+            "completed_at_seconds": 63.565,
+            "wall_seconds": 63.565,
+            "development": {
+              "experiment": "duration-repair-v1",
+              "provider": "llama.cpp",
+              "role_models": {
+                "planner": "model",
+                "developer": "model",
+                "reviewer": "model",
+                "proposer": "model"
+              },
+              "connection": "loopback",
+              "workflow": "repair",
+              "json_mode": true,
+              "schema_mode": true,
+              "attempt_limit": 1,
+              "completion_token_limit": 3072,
+              "context_chars": 18000,
+              "model_seconds_limit": 450,
+              "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+              "check_files_sha256": {
+                "test_duration.py": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e"
+              },
+              "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+              "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+              "status": "failed",
+              "attempts": 1,
+              "integration_commit": null,
+              "elapsed_seconds": 63.495,
+              "events": [
+                {
+                  "kind": "baseline_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.045,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "candidate",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "model",
+                  "role": "developer",
+                  "model": "model",
+                  "count": 1,
+                  "seconds": 63.373,
+                  "reported_tokens": 962,
+                  "prompt_tokens": 524,
+                  "completion_tokens": 438
+                },
+                {
+                  "kind": "queued",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "resources",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "started",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "test_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.041,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                }
+              ]
+            },
+            "independent_audit": null,
+            "events": [
+              {
+                "id": 8,
+                "time": 1796119560.8313105,
+                "task": 1,
+                "attempt": 1,
+                "kind": "failed",
+                "detail": "Candidate failed the test command",
+                "data": {}
+              },
+              {
+                "id": 7,
+                "time": 1796119560.830458,
+                "task": 1,
+                "attempt": 1,
+                "kind": "test_failed",
+                "detail": "test_hours (test_duration.DurationTests.test_hours) ... ok\ntest_invalid_input (test_duration.DurationTests.test_invalid_input) ... \n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s') ... FAIL\ntest_multidigit_input (test_duration.DurationTests.test_multidigit_input) ... ok\ntest_seconds_and_minutes (test_duration.DurationTests.test_seconds_and_minutes) ... ok\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=2)\n",
+                "data": {
+                  "seconds": 0.041,
+                  "code": 1,
+                  "reason": "",
+                  "commit": "15b15547f19212951efc02edbc934a4059cdb54b"
+                }
+              },
+              {
+                "id": 6,
+                "time": 1796119560.7887757,
+                "task": 1,
+                "attempt": 1,
+                "kind": "candidate",
+                "detail": "Fix parse_duration to properly reject Arabic numerals and leading zeros by checking for ASCII digits only",
+                "data": {
+                  "commit": "15b15547f19212951efc02edbc934a4059cdb54b",
+                  "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+                }
+              },
+              {
+                "id": 5,
+                "time": 1796119560.7702641,
+                "task": 1,
+                "attempt": 1,
+                "kind": "model",
+                "detail": "developer",
+                "data": {
+                  "role": "developer",
+                  "model": "model",
+                  "seconds": 63.373,
+                  "tokens": 962,
+                  "prompt_tokens": 524,
+                  "completion_tokens": 438
+                }
+              },
+              {
+                "id": 4,
+                "time": 1796119497.3959002,
+                "task": 1,
+                "attempt": 1,
+                "kind": "baseline_failed",
+                "detail": "test_hours (test_duration.DurationTests.test_hours) ... ok\ntest_invalid_input (test_duration.DurationTests.test_invalid_input) ... \n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='١s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='1١m') ... FAIL\ntest_multidigit_input (test_duration.DurationTests.test_multidigit_input) ... ok\ntest_seconds_and_minutes (test_duration.DurationTests.test_seconds_and_minutes) ... ok\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='١s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='1١m')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 29, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nFAILED (failures=4)\n",
+                "data": {
+                  "base": "052533d0972e705546ebed09238d97f6526b5d9c",
+                  "seconds": 0.045,
+                  "code": 1,
+                  "reason": ""
+                }
+              },
+              {
+                "id": 3,
+                "time": 1796119497.3380098,
+                "task": 1,
+                "attempt": 1,
+                "kind": "resources",
+                "detail": "Worker and host sample",
+                "data": {
+                  "worker_rss_kib": 17968,
+                  "host_load_1m": 0.61328125
+                }
+              },
+              {
+                "id": 2,
+                "time": 1796119497.3367448,
+                "task": 1,
+                "attempt": 1,
+                "kind": "started",
+                "detail": "Repair duration validation",
+                "data": {
+                  "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+                }
+              },
+              {
+                "id": 1,
+                "time": 1796119497.2930393,
+                "task": 1,
+                "attempt": null,
+                "kind": "queued",
+                "detail": "Repair duration validation",
+                "data": {
+                  "after": []
+                }
+              }
+            ]
+          },
+          {
+            "fixture": "availability-repair",
+            "directory": "002-availability-repair",
+            "counted": false,
+            "within_budget": true,
+            "completed_at_seconds": 142.308,
+            "wall_seconds": 78.743,
+            "development": {
+              "experiment": "availability-repair-v1",
+              "provider": "llama.cpp",
+              "role_models": {
+                "planner": "model",
+                "developer": "model",
+                "reviewer": "model",
+                "proposer": "model"
+              },
+              "connection": "loopback",
+              "workflow": "repair",
+              "json_mode": true,
+              "schema_mode": true,
+              "attempt_limit": 1,
+              "completion_token_limit": 3072,
+              "context_chars": 18000,
+              "model_seconds_limit": 450,
+              "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+              "check_files_sha256": {
+                "test_availability.py": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef"
+              },
+              "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+              "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+              "status": "failed",
+              "attempts": 1,
+              "integration_commit": null,
+              "elapsed_seconds": 78.68,
+              "events": [
+                {
+                  "kind": "baseline_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.043,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "candidate",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "model",
+                  "role": "developer",
+                  "model": "model",
+                  "count": 1,
+                  "seconds": 78.557,
+                  "reported_tokens": 1414,
+                  "prompt_tokens": 885,
+                  "completion_tokens": 529
+                },
+                {
+                  "kind": "queued",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "resources",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "started",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": null,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                },
+                {
+                  "kind": "test_failed",
+                  "role": null,
+                  "model": null,
+                  "count": 1,
+                  "seconds": 0.047,
+                  "reported_tokens": null,
+                  "prompt_tokens": null,
+                  "completion_tokens": null
+                }
+              ]
+            },
+            "independent_audit": null,
+            "events": [
+              {
+                "id": 8,
+                "time": 1796119639.5747118,
+                "task": 1,
+                "attempt": 1,
+                "kind": "failed",
+                "detail": "Candidate failed the test command",
+                "data": {}
+              },
+              {
+                "id": 7,
+                "time": 1796119639.5740242,
+                "task": 1,
+                "attempt": 1,
+                "kind": "test_failed",
+                "detail": "test_does_not_mutate_input (test_availability.AvailabilityTests.test_does_not_mutate_input) ... ok\ntest_free_slots_clips_to_window (test_availability.AvailabilityTests.test_free_slots_clips_to_window) ... ok\ntest_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered) ... ok\ntest_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals) ... ok\ntest_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals) ... FAIL\ntest_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching) ... FAIL\ntest_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window) ... ok\n\n======================================================================\nFAIL: test_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 11, in test_merge_unsorted_intervals\n    self.assertEqual(merge_busy([(7, 9), (3, 5), (1, 4), (5, 6), (8, 10)]),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     [(1, 6), (7, 10)])\n                     ^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(1, 5), (5, 6), (7, 10)] != [(1, 6), (7, 10)]\n\nFirst differing element 0:\n(1, 5)\n(1, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(7, 10)\n\n- [(1, 5), (5, 6), (7, 10)]\n?      --------\n\n+ [(1, 6), (7, 10)]\n\n======================================================================\nFAIL: test_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 19, in test_negative_endpoints_and_touching\n    self.assertEqual(merge_busy([(-3, -1), (-1, 2), (-10, -5)]), [(-10, -5), (-3, 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-10, -5), (-3, -1), (-1, 2)] != [(-10, -5), (-3, 2)]\n\nFirst differing element 1:\n(-3, -1)\n(-3, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 2)\n\n- [(-10, -5), (-3, -1), (-1, 2)]\n?                  ----------\n\n+ [(-10, -5), (-3, 2)]\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=2)\n",
+                "data": {
+                  "seconds": 0.047,
+                  "code": 1,
+                  "reason": "",
+                  "commit": "7a296b3c39bf7eae3c9cf03966e80baac58e2b7b"
+                }
+              },
+              {
+                "id": 6,
+                "time": 1796119639.5264463,
+                "task": 1,
+                "attempt": 1,
+                "kind": "candidate",
+                "detail": "Fix merge_busy to ignore zero-length intervals and free_slots to validate inputs properly",
+                "data": {
+                  "commit": "7a296b3c39bf7eae3c9cf03966e80baac58e2b7b",
+                  "base": "6fbec95176f361287086a71c47ef7f74f037a965"
+                }
+              },
+              {
+                "id": 5,
+                "time": 1796119639.5056825,
+                "task": 1,
+                "attempt": 1,
+                "kind": "model",
+                "detail": "developer",
+                "data": {
+                  "role": "developer",
+                  "model": "model",
+                  "seconds": 78.557,
+                  "tokens": 1414,
+                  "prompt_tokens": 885,
+                  "completion_tokens": 529
+                }
+              },
+              {
+                "id": 4,
+                "time": 1796119560.948084,
+                "task": 1,
+                "attempt": 1,
+                "kind": "baseline_failed",
+                "detail": "test_does_not_mutate_input (test_availability.AvailabilityTests.test_does_not_mutate_input) ... ok\ntest_free_slots_clips_to_window (test_availability.AvailabilityTests.test_free_slots_clips_to_window) ... ok\ntest_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered) ... ERROR\ntest_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals) ... ERROR\ntest_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals) ... FAIL\ntest_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching) ... FAIL\ntest_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window) ... ok\n\n======================================================================\nERROR: test_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 29, in test_free_slots_empty_and_fully_covered\n    self.assertEqual(free_slots((2, 6), [(1, 2), (4, 4), (6, 8)]), [(2, 6)])\n                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/availability.py\", line 23, in free_slots\n    for start, stop in merge_busy(intervals):\n                       ~~~~~~~~~~^^^^^^^^^^^\n  File \"/project/src/availability.py\", line 9, in merge_busy\n    raise ValueError(\"reversed interval\")\nValueError: reversed interval\n\n======================================================================\nERROR: test_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 15, in test_merge_nested_empty_and_duplicate_intervals\n    self.assertEqual(merge_busy([(1, 10), (4, 6), (0, 0), (1, 10)]), [(1, 10)])\n                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/availability.py\", line 9, in merge_busy\n    raise ValueError(\"reversed interval\")\nValueError: reversed interval\n\n======================================================================\nFAIL: test_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 11, in test_merge_unsorted_intervals\n    self.assertEqual(merge_busy([(7, 9), (3, 5), (1, 4), (5, 6), (8, 10)]),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     [(1, 6), (7, 10)])\n                     ^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(1, 5), (5, 6), (7, 10)] != [(1, 6), (7, 10)]\n\nFirst differing element 0:\n(1, 5)\n(1, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(7, 10)\n\n- [(1, 5), (5, 6), (7, 10)]\n?      --------\n\n+ [(1, 6), (7, 10)]\n\n======================================================================\nFAIL: test_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 19, in test_negative_endpoints_and_touching\n    self.assertEqual(merge_busy([(-3, -1), (-1, 2), (-10, -5)]), [(-10, -5), (-3, 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-10, -5), (-3, -1), (-1, 2)] != [(-10, -5), (-3, 2)]\n\nFirst differing element 1:\n(-3, -1)\n(-3, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 2)\n\n- [(-10, -5), (-3, -1), (-1, 2)]\n?                  ----------\n\n+ [(-10, -5), (-3, 2)]\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nFAILED (failures=2, errors=2)\n",
+                "data": {
+                  "base": "6fbec95176f361287086a71c47ef7f74f037a965",
+                  "seconds": 0.043,
+                  "code": 1,
+                  "reason": ""
+                }
+              },
+              {
+                "id": 3,
+                "time": 1796119560.8965747,
+                "task": 1,
+                "attempt": 1,
+                "kind": "resources",
+                "detail": "Worker and host sample",
+                "data": {
+                  "worker_rss_kib": 18212,
+                  "host_load_1m": 1.53369140625
+                }
+              },
+              {
+                "id": 2,
+                "time": 1796119560.8951645,
+                "task": 1,
+                "attempt": 1,
+                "kind": "started",
+                "detail": "Repair half-open interval boundaries",
+                "data": {
+                  "base": "6fbec95176f361287086a71c47ef7f74f037a965"
+                }
+              },
+              {
+                "id": 1,
+                "time": 1796119560.854478,
+                "task": 1,
+                "attempt": null,
+                "kind": "queued",
+                "detail": "Repair half-open interval boundaries",
+                "data": {
+                  "after": []
+                }
+              }
+            ]
+          }
+        ],
+        "metrics": {
+          "wall_seconds": 142.308,
+          "budget_seconds": 900,
+          "tasks_planned": 2,
+          "tasks_started": 2,
+          "tasks_not_started": 0,
+          "tasks_finished_after_budget": 0,
+          "verified_within_budget": 0,
+          "verified_tasks_per_wall_hour": 0.0
+        }
+      }
+    }
+  },
+  "offload_and_depth_probe": {
+    "schema": 1,
+    "environment_label": "cloud",
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "started_utc": "2026-12-01T10:31:13.219588+00:00",
+    "architecture": "x86_64",
+    "logical_cpus": 3,
+    "processor": "AMD EPYC 9V74 80-Core Processor",
+    "cgroup_v2": {
+      "cpu.max": "200000 100000",
+      "memory.max": "8589934592",
+      "cpuset.cpus.effective": "0-2"
+    },
+    "model_files": [
+      {
+        "name": "qwen35-9b.gguf",
+        "bytes": 5680522464,
+        "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+      }
+    ],
+    "devices": [],
+    "nvidia_smi_sampling": false,
+    "sample_interval_requested_seconds": 0.25,
+    "profiles": [
+      {
+        "command": [
+          "llama-bench",
+          "-m",
+          "models/Qwen3.5-9B-Q4_K_M.gguf",
+          "--offline",
+          "--repack",
+          "0",
+          "-b",
+          "256",
+          "-ub",
+          "128",
+          "-ngl",
+          "0",
+          "-ncmoe",
+          "0",
+          "-t",
+          "2",
+          "-d",
+          "64",
+          "-p",
+          "64",
+          "-n",
+          "8",
+          "-r",
+          "2",
+          "-o",
+          "json",
+          "--verbose"
+        ],
+        "requested_gpu_layers": 0,
+        "cpu_moe_layers": 0,
+        "threads": 2,
+        "depth_tokens": 64,
+        "exit_code": 0,
+        "elapsed_seconds": 15.036,
+        "memory_samples": 60,
+        "process_peak_resident_kib": 5770392,
+        "host_total_ram_kib": 10207456,
+        "host_available_baseline_kib": 9200144,
+        "host_available_min_kib": 8963340,
+        "cgroup_baseline_bytes": 6105948160,
+        "cgroup_sampled_peak_bytes": 6391754752,
+        "devices": [],
+        "offloaded_and_total_layers": [
+          [
+            0,
+            33
+          ]
+        ],
+        "raw_llama_bench": [
+          {
+            "build_commit": "c2d2fc6a1",
+            "build_number": 12870,
+            "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+            "gpu_info": "",
+            "backends": "CPU",
+            "model_filename": "models/Qwen3.5-9B-Q4_K_M.gguf",
+            "model_type": "qwen35 9B Q4_K - Medium",
+            "model_size": 5669554176,
+            "model_n_params": 8953803264,
+            "n_batch": 256,
+            "n_ubatch": 128,
+            "n_threads": 2,
+            "cpu_mask": "0x0",
+            "cpu_strict": false,
+            "poll": 50,
+            "type_k": "f16",
+            "type_v": "f16",
+            "n_gpu_layers": 0,
+            "n_cpu_moe": 0,
+            "split_mode": "layer",
+            "main_gpu": 0,
+            "no_kv_offload": false,
+            "flash_attn": -1,
+            "devices": "auto",
+            "tensor_split": "0.00",
+            "tensor_buft_overrides": "none",
+            "load_mode": "auto",
+            "lazy_mode": "auto",
+            "embeddings": false,
+            "no_op_offload": 0,
+            "no_host": false,
+            "repack": false,
+            "fit_target": 0,
+            "fit_min_ctx": 0,
+            "n_prompt": 64,
+            "n_gen": 0,
+            "n_depth": 64,
+            "test_time": "2026-12-01T10:31:18Z",
+            "avg_ns": 2221552026,
+            "stddev_ns": 69402024,
+            "avg_ts": 28.822753,
+            "stddev_ts": 0.900432,
+            "samples_ns": [
+              2270626646,
+              2172477407
+            ],
+            "samples_ts": [
+              28.1861,
+              29.4595
+            ]
+          },
+          {
+            "build_commit": "c2d2fc6a1",
+            "build_number": 12870,
+            "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+            "gpu_info": "",
+            "backends": "CPU",
+            "model_filename": "models/Qwen3.5-9B-Q4_K_M.gguf",
+            "model_type": "qwen35 9B Q4_K - Medium",
+            "model_size": 5669554176,
+            "model_n_params": 8953803264,
+            "n_batch": 256,
+            "n_ubatch": 128,
+            "n_threads": 2,
+            "cpu_mask": "0x0",
+            "cpu_strict": false,
+            "poll": 50,
+            "type_k": "f16",
+            "type_v": "f16",
+            "n_gpu_layers": 0,
+            "n_cpu_moe": 0,
+            "split_mode": "layer",
+            "main_gpu": 0,
+            "no_kv_offload": false,
+            "flash_attn": -1,
+            "devices": "auto",
+            "tensor_split": "0.00",
+            "tensor_buft_overrides": "none",
+            "load_mode": "auto",
+            "lazy_mode": "auto",
+            "embeddings": false,
+            "no_op_offload": 0,
+            "no_host": false,
+            "repack": false,
+            "fit_target": 0,
+            "fit_min_ctx": 0,
+            "n_prompt": 0,
+            "n_gen": 8,
+            "n_depth": 64,
+            "test_time": "2026-12-01T10:31:29Z",
+            "avg_ns": 1563436417,
+            "stddev_ns": 135179398,
+            "avg_ts": 5.136132,
+            "stddev_ts": 0.444085,
+            "samples_ns": [
+              1467850156,
+              1659022679
+            ],
+            "samples_ts": [
+              5.45015,
+              4.82212
+            ]
+          }
+        ],
+        "prompt_processing": {
+          "median_tokens_per_second": 28.8228,
+          "average_tokens_per_second": 28.822753,
+          "stddev_tokens_per_second": 0.900432
+        },
+        "generation": {
+          "median_tokens_per_second": 5.1361349999999995,
+          "average_tokens_per_second": 5.136132,
+          "stddev_tokens_per_second": 0.444085
+        },
+        "assigned_layers_by_device": {
+          "CPU": 33
+        },
+        "gpu_offload_confirmed": false,
+        "status": "measured"
+      },
+      {
+        "command": [
+          "llama-bench",
+          "-m",
+          "models/Qwen3.5-9B-Q4_K_M.gguf",
+          "--offline",
+          "--repack",
+          "0",
+          "-b",
+          "256",
+          "-ub",
+          "128",
+          "-ngl",
+          "1",
+          "-ncmoe",
+          "0",
+          "-t",
+          "2",
+          "-d",
+          "64",
+          "-p",
+          "64",
+          "-n",
+          "8",
+          "-r",
+          "2",
+          "-o",
+          "json",
+          "--verbose"
+        ],
+        "requested_gpu_layers": 1,
+        "cpu_moe_layers": 0,
+        "threads": 2,
+        "depth_tokens": 64,
+        "exit_code": 0,
+        "elapsed_seconds": 12.798,
+        "memory_samples": 52,
+        "process_peak_resident_kib": 5770600,
+        "host_total_ram_kib": 10207456,
+        "host_available_baseline_kib": 9152952,
+        "host_available_min_kib": 8956964,
+        "cgroup_baseline_bytes": 6152982528,
+        "cgroup_sampled_peak_bytes": 6391492608,
+        "devices": [],
+        "offloaded_and_total_layers": [
+          [
+            1,
+            33
+          ]
+        ],
+        "raw_llama_bench": [
+          {
+            "build_commit": "c2d2fc6a1",
+            "build_number": 12870,
+            "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+            "gpu_info": "",
+            "backends": "CPU",
+            "model_filename": "models/Qwen3.5-9B-Q4_K_M.gguf",
+            "model_type": "qwen35 9B Q4_K - Medium",
+            "model_size": 5669554176,
+            "model_n_params": 8953803264,
+            "n_batch": 256,
+            "n_ubatch": 128,
+            "n_threads": 2,
+            "cpu_mask": "0x0",
+            "cpu_strict": false,
+            "poll": 50,
+            "type_k": "f16",
+            "type_v": "f16",
+            "n_gpu_layers": 1,
+            "n_cpu_moe": 0,
+            "split_mode": "layer",
+            "main_gpu": 0,
+            "no_kv_offload": false,
+            "flash_attn": -1,
+            "devices": "auto",
+            "tensor_split": "0.00",
+            "tensor_buft_overrides": "none",
+            "load_mode": "auto",
+            "lazy_mode": "auto",
+            "embeddings": false,
+            "no_op_offload": 0,
+            "no_host": false,
+            "repack": false,
+            "fit_target": 0,
+            "fit_min_ctx": 0,
+            "n_prompt": 64,
+            "n_gen": 0,
+            "n_depth": 64,
+            "test_time": "2026-12-01T10:31:33Z",
+            "avg_ns": 2212461382,
+            "stddev_ns": 44636246,
+            "avg_ts": 28.932947,
+            "stddev_ts": 0.583719,
+            "samples_ns": [
+              2180898825,
+              2244023940
+            ],
+            "samples_ts": [
+              29.3457,
+              28.5202
+            ]
+          },
+          {
+            "build_commit": "c2d2fc6a1",
+            "build_number": 12870,
+            "cpu_info": "AMD EPYC 9V74 80-Core Processor",
+            "gpu_info": "",
+            "backends": "CPU",
+            "model_filename": "models/Qwen3.5-9B-Q4_K_M.gguf",
+            "model_type": "qwen35 9B Q4_K - Medium",
+            "model_size": 5669554176,
+            "model_n_params": 8953803264,
+            "n_batch": 256,
+            "n_ubatch": 128,
+            "n_threads": 2,
+            "cpu_mask": "0x0",
+            "cpu_strict": false,
+            "poll": 50,
+            "type_k": "f16",
+            "type_v": "f16",
+            "n_gpu_layers": 1,
+            "n_cpu_moe": 0,
+            "split_mode": "layer",
+            "main_gpu": 0,
+            "no_kv_offload": false,
+            "flash_attn": -1,
+            "devices": "auto",
+            "tensor_split": "0.00",
+            "tensor_buft_overrides": "none",
+            "load_mode": "auto",
+            "lazy_mode": "auto",
+            "embeddings": false,
+            "no_op_offload": 0,
+            "no_host": false,
+            "repack": false,
+            "fit_target": 0,
+            "fit_min_ctx": 0,
+            "n_prompt": 0,
+            "n_gen": 8,
+            "n_depth": 64,
+            "test_time": "2026-12-01T10:31:42Z",
+            "avg_ns": 1502895065,
+            "stddev_ns": 95145184,
+            "avg_ts": 5.333748,
+            "stddev_ts": 0.337669,
+            "samples_ns": [
+              1435617260,
+              1570172870
+            ],
+            "samples_ts": [
+              5.57252,
+              5.09498
+            ]
+          }
+        ],
+        "prompt_processing": {
+          "median_tokens_per_second": 28.932949999999998,
+          "average_tokens_per_second": 28.932947,
+          "stddev_tokens_per_second": 0.583719
+        },
+        "generation": {
+          "median_tokens_per_second": 5.33375,
+          "average_tokens_per_second": 5.333748,
+          "stddev_tokens_per_second": 0.337669
+        },
+        "assigned_layers_by_device": {
+          "CPU": 33
+        },
+        "gpu_offload_confirmed": false,
+        "status": "failed",
+        "error": "GPU layer offload was requested but not confirmed by llama-bench",
+        "stderr_tail": "np_mixed_slots' [i64, ne = {     1,     1,     1,     1 }] is used by node ' (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                  inp_mixed_embd' [f32, ne = {  4096,     1,     1,     1 }] is used by node 'node_2' (DUP)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,     1,     1,     1 }] is used by node 'node_245' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,     1,     1,     1 }] is used by node 'node_500' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,     1,     1,     1 }] is used by node 'node_755' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,     1,     1,     1 }] is used by node 'node_1010' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,     1,     1,     1 }] is used by node 'node_1265' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,     1,     1,     1 }] is used by node 'node_1520' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,     1,     1,     1 }] is used by node 'node_1775' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,     1,     1,     1 }] is used by node 'node_2030' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                inp_mixed_tokens' [i32, ne = {     1,     1,     1,     1 }] is used by node 'node_1' (GET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_k_l3 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_k_l7 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_k_l11 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_k_l15 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_k_l19 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_k_l23 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_k_l27 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_k_l31 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                      inp_tokens' [i32, ne = {     1,     1,     1,     1 }] is used by node 'model.input_embed' (GET_ROWS)\ngraph_reserve: reserving a graph for ubatch with n_tokens =   72, n_seqs =  1, n_outputs =   72\nllama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {    72,     1,     1,     1 }] is used by node 'node_2037' (GET_ROWS)\nllama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {    72,     1,     1,     1 }] is used by node 'node_2038' (GET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_v_l3 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_v_l7 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_v_l11 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_v_l15 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_v_l19 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_v_l23 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_v_l27 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_v_l31 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Qcur-3' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Kcur-3' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Qcur-7' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Kcur-7' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Qcur-11' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Kcur-11' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Qcur-15' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Kcur-15' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Qcur-19' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Kcur-19' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Qcur-23' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Kcur-23' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Qcur-27' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Kcur-27' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Qcur-31' (ROPE)\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   288,     1,     1,     1 }] is used by node 'Kcur-31' (ROPE)\nllama_graph_n_input_tensors: input tensor '                       rs_s_copy' [i32, ne = {     1,     1,     1,     1 }] is used by node 'rs_s_copy (view)' (VIEW)\nllama_graph_n_input_tensors: input tensor '                 inp_mixed_slots' [i64, ne = {    72,     1,     1,     1 }] is used by node ' (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                  inp_mixed_embd' [f32, ne = {  4096,    72,     1,     1 }] is used by node 'node_2' (DUP)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,    72,     1,     1 }] is used by node 'node_245' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,    72,     1,     1 }] is used by node 'node_500' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,    72,     1,     1 }] is used by node 'node_755' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,    72,     1,     1 }] is used by node 'node_1010' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,    72,     1,     1 }] is used by node 'node_1265' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,    72,     1,     1 }] is used by node 'node_1520' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,    72,     1,     1 }] is used by node 'node_1775' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   256,    72,     1,     1 }] is used by node 'node_2030' (FLASH_ATTN_EXT)\nllama_graph_n_input_tensors: input tensor '                inp_mixed_tokens' [i32, ne = {    72,     1,     1,     1 }] is used by node 'node_1' (GET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_k_l3 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_k_l7 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_k_l11 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_k_l15 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_k_l19 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_k_l23 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_k_l27 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {    72,     1,     1,     1 }] is used by node 'cache_k_l31 (view)' (SET_ROWS)\nllama_graph_n_input_tensors: input tensor '                      inp_tokens' [i32, ne = {    72,     1,     1,     1 }] is used by node 'model.input_embed' (GET_ROWS)\nsched_reserve:        CPU compute buffer size =    73.87 MiB\nsched_reserve: graph: nodes = 2050, splits = 1, input objects = 4, input tensors = 10\nsched_reserve: reserve took 4.21 ms, sched copies = 1\nattach_threadpool: call\nset_n_threads: n_threads = 2, n_threads_batch = 2\nstate_read_meta: cell_count = 64, dest_seq_id = 0\nset_n_threads: n_threads = 2, n_threads_batch = 2\nstate_read_meta: cell_count = 64, dest_seq_id = 0\nset_n_threads: n_threads = 2, n_threads_batch = 2\nllama_perf_context_print:        load time =    9628.18 ms\nllama_perf_context_print: prompt eval time =       0.00 ms /     1 tokens (    0.00 ms per token,      inf tokens per second)\nllama_perf_context_print:        eval time =       0.00 ms /    17 runs   (    0.00 ms per token,      inf tokens per second)\nllama_perf_context_print:       total time =   12642.32 ms /    18 tokens\nllama_perf_context_print:    graphs reused =         15\nllama_perf_context_print:   graph reallocs =          0    /     0        (same size) / (changed size)\n~llama_context:        CPU compute buffer size is  73.8669 MiB, matches expectation of  73.8669 MiB\n"
+      }
+    ]
+  }
+}

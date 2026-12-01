@@ -1,0 +1,27 @@
+# Operator-owned configuration outside the managed repository and test mounts.
+# Replace placeholders with an official model ID and the account's prices and quotas before enabling.
+# 100000 micro-USD equals 0.10 USD. Set both prices to 0 only for an operator-confirmed free route.
+
+[routes.claude]
+enabled = false
+model = "YOUR_CLAUDE_API_MODEL_ID"
+key_env = "NEXUS_ANTHROPIC_API_KEY"
+priority = 2
+daily_calls = 2
+daily_tokens = 14000
+daily_micro_usd = 100000
+input_usd_per_million = 0
+output_usd_per_million = 0
+max_output = 1200
+
+[routes.gemini]
+enabled = false
+model = "YOUR_GEMINI_API_MODEL_ID"
+key_env = "NEXUS_GEMINI_API_KEY"
+priority = 1
+daily_calls = 3
+daily_tokens = 18000
+daily_micro_usd = 100000
+input_usd_per_million = 0
+output_usd_per_million = 0
+max_output = 1200

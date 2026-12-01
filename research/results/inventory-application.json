@@ -1,0 +1,1154 @@
+{
+  "purpose": "Complete a scaffolded offline SQLite inventory application",
+  "settings": {
+    "runtime": "llama.cpp b12870 c2d2fc6a1, Linux CPU, no CUDA",
+    "model_ram_limit_gib": 8,
+    "threads": 2,
+    "context_tokens": 8192,
+    "reasoning_budget": 256,
+    "max_completion_tokens": 4096,
+    "same_workflow": "Nexus repair with JSON Schema",
+    "max_model_seconds": 850,
+    "official_hosts": "weights only, inference bound to loopback"
+  },
+  "models": {
+    "qwen35-4b": {
+      "repository": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "weights": "Q4_K_M",
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+    },
+    "qwen35-9b": {
+      "repository": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "weights": "Q4_K_M",
+      "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+    }
+  },
+  "excluded_setup_attempt": "Default unittest verbosity hit the sandbox output limit before inference.",
+  "audit_suite": "\"\"\"Additional stateful cases prepared independently of model proposals.\"\"\"\n\nimport io\nimport json\nfrom pathlib import Path\nimport random\nimport sys\nimport tempfile\nimport unittest\n\nsys.path.insert(0, \"/project/src\")\nfrom catalog.cli import main\nfrom catalog.model import Asset, CatalogError\nfrom catalog.snapshot import read_snapshot, write_snapshot\nfrom catalog.store import Catalog\n\n\nclass InventoryAudit(unittest.TestCase):\n    def test_batch_matrix_against_dictionary_oracle(self):\n        randomizer = random.Random(20261201)\n        for index in range(32):\n            with self.subTest(case=index), tempfile.TemporaryDirectory() as directory:\n                db_path = Path(directory) / \"state\"\n                initial = {f\"K{k}\": Asset(f\"K{k}\", \"Old\", \"A\", k) for k in range(index % 4)}\n                ids = randomizer.sample(range(8), index % 6)\n                rows = [Asset(f\"K{k}\", f\"Neue Geräte {k}\", \"B\", k * 17) for k in ids]\n                replace, dry_run = bool(index & 1), bool(index & 2)\n                conflict = any(row.key in initial for row in rows) and not replace\n                with Catalog(db_path) as db:\n                    for current in initial.values():\n                        db.add(current)\n                    if conflict:\n                        with self.assertRaises(CatalogError):\n                            db.apply(rows, replace=replace, dry_run=dry_run)\n                    else:\n                        self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                oracle = initial.copy()\n                if not conflict and not dry_run:\n                    oracle.update((row.key, row) for row in rows)\n                with Catalog(db_path) as db:\n                    self.assertEqual(db.all(), [oracle[key] for key in sorted(oracle)])\n                    out = io.StringIO()\n                    write_snapshot(db.all(), out)\n                    self.assertEqual(read_snapshot(io.StringIO(out.getvalue())), db.all())\n\n    def test_failed_cli_import_of_invalid_tail_keeps_database(self):\n        with tempfile.TemporaryDirectory() as directory:\n            root = Path(directory)\n            path = root / \"db\"\n            import_file = root / \"incoming.json\"\n            import_file.write_text(json.dumps({\"assets\": [{\"key\": \"V\", \"label\": \"Valid\", \"site\": \"LAB\",\n                                                           \"quantity\": 0}, {\"key\": \"BROKEN\"}], \"version\": 1}),\n                                   encoding=\"utf-8\")\n            output, error = io.StringIO(), io.StringIO()\n            self.assertEqual(main([\"--db\", str(path), \"import\", str(import_file)], out=output, err=error), 2)\n            self.assertEqual(output.getvalue(), \"\")\n            self.assertIn(\"catalog:\", error.getvalue())\n            with Catalog(path) as db:\n                self.assertEqual(db.all(), [])\n\n\nunittest.main()\n",
+  "reference_calibration": "An independent implementation passed both suites. It was never provided to the models.",
+  "runs": {
+    "qwen35-4b": {
+      "experiment": "catalog-app-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen35-4b",
+        "developer": "qwen35-4b",
+        "reviewer": "qwen35-4b",
+        "proposer": "qwen35-4b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 4096,
+      "context_chars": 20000,
+      "model_seconds_limit": 850,
+      "checks_sha256": "2224cbc56fb13966faf4d493d6be982149548f0538e96a3187f6bff7ebe4d1be",
+      "check_files_sha256": {
+        "run_catalog.py": "780bdc250759f412e7317f735503b37ada48ffac2afca2a68e3e8ce4cf1ec31e",
+        "test_catalog.py": "2224cbc56fb13966faf4d493d6be982149548f0538e96a3187f6bff7ebe4d1be"
+      },
+      "task_sha256": "26ba102a2bc44b48dc0959f9bea34c3627910f09281f9e86140a0cd822811105",
+      "initial_commit": "ba25f9db9a7205e5d3795cee563df88e4ca630fa",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 301.26,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.16,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen35-4b",
+          "count": 1,
+          "seconds": 300.905,
+          "reported_tokens": 4556,
+          "prompt_tokens": 2689,
+          "completion_tokens": 1867
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.137,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ],
+      "events_detail": [
+        {
+          "id": 8,
+          "time": 1796116706.5346885,
+          "task": 1,
+          "attempt": 1,
+          "kind": "failed",
+          "detail": "Candidate failed the test command",
+          "data": {}
+        },
+        {
+          "id": 7,
+          "time": 1796116706.5336258,
+          "task": 1,
+          "attempt": 1,
+          "kind": "test_failed",
+          "detail": "PASS: test_catalog.ExistingApplicationTests.test_existing_add_list_and_summary\nPASS: test_catalog.ExistingApplicationTests.test_existing_repository_persists\nPASS: test_catalog.SnapshotTests.test_duplicate_keys_even_with_different_values\nPASS: test_catalog.SnapshotTests.test_export_is_compact_deterministic_and_unicode_preserving\nPASS: test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields\nPASS: test_catalog.SnapshotTests.test_read_valid_and_empty\nPASS: test_catalog.TransactionTests.test_conflict_after_new_asset_rolls_back\nPASS: test_catalog.TransactionTests.test_dry_run_never_persists_inserts_or_updates\nPASS: test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode\n==================================================\nFAIL: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1,\"assets\":[],\"extra\":1}')\nAssertionError: CatalogError not raised\n==================================================\nFAIL: test_dry_run_validates_conflicts (test_catalog.TransactionTests.test_dry_run_validates_conflicts)\nAssertionError: CatalogError not raised\n==================================================\nERROR: test_cli_errors_and_dry_run_leave_existing_rows (test_catalog.EndToEndTests.test_cli_errors_and_dry_run_leave_existing_rows)\nAttributeError: 'Namespace' object has no attribute 'err'\n==================================================\nERROR: test_cli_replace_and_empty_import (test_catalog.EndToEndTests.test_cli_replace_and_empty_import)\nAttributeError: 'Namespace' object has no attribute 'err'\n==================================================\nERROR: test_import_export_and_restore_via_module_entrypoint (test_catalog.EndToEndTests.test_import_export_and_restore_via_module_entrypoint)\nAttributeError: 'Namespace' object has no attribute 'err'\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8)\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n==================================================\nERROR: test_commit_and_empty_batch_count (test_catalog.TransactionTests.test_commit_and_empty_batch_count)\ncatalog.model.CatalogError: duplicate key\n==================================================\nERROR: test_replace_updates_and_adds (test_catalog.TransactionTests.test_replace_updates_and_adds)\ncatalog.model.CatalogError: duplicate key\nRan 16 tests; passed=9; failures=2; errors=6\n",
+          "data": {
+            "seconds": 0.137,
+            "code": 1,
+            "reason": "",
+            "commit": "66a5930a51e6843827401fd072b1f4dcbb9a4789"
+          }
+        },
+        {
+          "id": 6,
+          "time": 1796116706.3950932,
+          "task": 1,
+          "attempt": 1,
+          "kind": "candidate",
+          "detail": "Implement read_snapshot, write_snapshot, Catalog.apply, and snapshot_command to complete the transactional snapshot support",
+          "data": {
+            "commit": "66a5930a51e6843827401fd072b1f4dcbb9a4789",
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa"
+          }
+        },
+        {
+          "id": 5,
+          "time": 1796116706.360292,
+          "task": 1,
+          "attempt": 1,
+          "kind": "model",
+          "detail": "developer",
+          "data": {
+            "role": "developer",
+            "model": "qwen35-4b",
+            "seconds": 300.905,
+            "tokens": 4556,
+            "prompt_tokens": 2689,
+            "completion_tokens": 1867
+          }
+        },
+        {
+          "id": 4,
+          "time": 1796116405.4531338,
+          "task": 1,
+          "attempt": 1,
+          "kind": "baseline_failed",
+          "detail": "PASS: test_catalog.ExistingApplicationTests.test_existing_add_list_and_summary\nPASS: test_catalog.ExistingApplicationTests.test_existing_repository_persists\n==================================================\nERROR: test_cli_errors_and_dry_run_leave_existing_rows (test_catalog.EndToEndTests.test_cli_errors_and_dry_run_leave_existing_rows)\nNotImplementedError\n==================================================\nERROR: test_cli_replace_and_empty_import (test_catalog.EndToEndTests.test_cli_replace_and_empty_import)\nNotImplementedError\n==================================================\nERROR: test_import_export_and_restore_via_module_entrypoint (test_catalog.EndToEndTests.test_import_export_and_restore_via_module_entrypoint)\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='[]')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='null')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":true,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1.0,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":2,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1,\"assets\":{}}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1,\"assets\":[],\"extra\":1}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8)\nNotImplementedError\n==================================================\nERROR: test_duplicate_keys_even_with_different_values (test_catalog.SnapshotTests.test_duplicate_keys_even_with_different_values)\nNotImplementedError\n==================================================\nERROR: test_export_is_compact_deterministic_and_unicode_preserving (test_catalog.SnapshotTests.test_export_is_compact_deterministic_and_unicode_preserving)\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row=None)\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': 2, 'extra': 0})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': True})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': -1})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'lowercase', 'label': 'Reader', 'site': 'Hall', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': ' Lab ', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'line\\nbreak', 'site': 'Hall', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_read_valid_and_empty (test_catalog.SnapshotTests.test_read_valid_and_empty)\nNotImplementedError\n==================================================\nERROR: test_commit_and_empty_batch_count (test_catalog.TransactionTests.test_commit_and_empty_batch_count)\nNotImplementedError\n==================================================\nERROR: test_conflict_after_new_asset_rolls_back (test_catalog.TransactionTests.test_conflict_after_new_asset_rolls_back)\nNotImplementedError\n==================================================\nERROR: test_dry_run_never_persists_inserts_or_updates (test_catalog.TransactionTests.test_dry_run_never_persists_inserts_or_updates)\nNotImplementedError\n==================================================\nERROR: test_dry_run_validates_conflicts (test_catalog.TransactionTests.test_dry_run_validates_conflicts)\nNotImplementedError\n==================================================\nERROR: test_input_duplicates_rejected_by_store_in_every_mode (test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode) (replace=False, dry_run=False)\nNotImplementedError\n==================================================\nERROR: test_input_duplicates_rejected_by_store_in_every_mode (test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode) (replace=True, dry_run=False)\nNotImplementedError\n==================================================\nERROR: test_input_duplicates_rejected_by_store_in_every_mode (test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode) (replace=True, dry_run=True)\nNotImplementedError\n==================================================\nERROR: test_replace_updates_and_adds (test_catalog.TransactionTests.test_replace_updates_and_adds)\nNotImplementedError\nRan 16 tests; passed=2; failures=0; errors=31\n",
+          "data": {
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa",
+            "seconds": 0.16,
+            "code": 1,
+            "reason": ""
+          }
+        },
+        {
+          "id": 3,
+          "time": 1796116405.2767835,
+          "task": 1,
+          "attempt": 1,
+          "kind": "resources",
+          "detail": "Worker and host sample",
+          "data": {
+            "worker_rss_kib": 17896,
+            "host_load_1m": 0.02197265625
+          }
+        },
+        {
+          "id": 2,
+          "time": 1796116405.2747853,
+          "task": 1,
+          "attempt": 1,
+          "kind": "started",
+          "detail": "Complete transactional snapshot support in the inventory CLI",
+          "data": {
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa"
+          }
+        },
+        {
+          "id": 1,
+          "time": 1796116405.0926986,
+          "task": 1,
+          "attempt": null,
+          "kind": "queued",
+          "detail": "Complete transactional snapshot support in the inventory CLI",
+          "data": {
+            "after": []
+          }
+        }
+      ],
+      "memory_before": "low 0\nhigh 0\nmax 3420968\noom 2\noom_kill 1\noom_group_kill 0\n",
+      "memory_after": "low 0\nhigh 0\nmax 3420968\noom 2\noom_kill 1\noom_group_kill 0\n",
+      "observed_model_hwm_kib": 3312584,
+      "observed_cgroup_peak_bytes": 6366769152,
+      "candidate_acceptance": {
+        "total": 16,
+        "passed": 9,
+        "failures": 2,
+        "errors": 6
+      },
+      "candidate_commit": "66a5930a51e6843827401fd072b1f4dcbb9a4789",
+      "candidate_changed_files": [
+        "src/catalog/cli.py",
+        "src/catalog/snapshot.py",
+        "src/catalog/store.py"
+      ],
+      "candidate_diff": "diff --git a/src/catalog/cli.py b/src/catalog/cli.py\nindex 2c58980..9b37008 100644\n--- a/src/catalog/cli.py\n+++ b/src/catalog/cli.py\n@@ -55,4 +55,33 @@ def main(argv=None, *, out=None, err=None):\n \n def snapshot_command(args, db, out):\n     \"\"\"Dispatch import and export without changing older CLI commands.\"\"\"\n-    raise NotImplementedError\n+    if args.command == \"import\":\n+        try:\n+            with open(args.source, \"r\", encoding=\"utf-8\") as f:\n+                assets = read_snapshot(f)\n+        except (OSError, CatalogError) as exc:\n+            print(f\"catalog: {exc}\", file=args.err)\n+            return 2\n+        \n+        try:\n+            count = db.apply(assets, replace=args.replace, dry_run=args.dry_run)\n+        except CatalogError as exc:\n+            print(f\"catalog: {exc}\", file=args.err)\n+            return 2\n+        \n+        result = {\"count\": count, \"dry_run\": args.dry_run}\n+        write_json(result, out)\n+    elif args.command == \"export\":\n+        try:\n+            assets = db.all(args.site)\n+        except sqlite3.Error as exc:\n+            print(f\"catalog: {exc}\", file=args.err)\n+            return 2\n+        \n+        try:\n+            write_snapshot(assets, out)\n+        except CatalogError as exc:\n+            print(f\"catalog: {exc}\", file=args.err)\n+            return 2\n+    else:\n+        raise NotImplementedError\ndiff --git a/src/catalog/snapshot.py b/src/catalog/snapshot.py\nindex 9c9028e..ac7feb2 100644\n--- a/src/catalog/snapshot.py\n+++ b/src/catalog/snapshot.py\n@@ -8,9 +8,50 @@ from .report import write_json\n \n def read_snapshot(stream):\n     \"\"\"Read and validate a snapshot, returning a list of Asset instances.\"\"\"\n-    raise NotImplementedError\n+    try:\n+        data = json.load(stream)\n+    except json.JSONDecodeError:\n+        raise CatalogError(\"malformed JSON\")\n+    \n+    if not isinstance(data, dict):\n+        raise CatalogError(\"invalid shape\")\n+    \n+    if \"version\" not in data or \"assets\" not in data:\n+        raise CatalogError(\"invalid shape\")\n+    \n+    version = data[\"version\"]\n+    if not isinstance(version, int) or isinstance(version, bool) or version != 1:\n+        raise CatalogError(\"invalid version\")\n+    \n+    assets = data[\"assets\"]\n+    if not isinstance(assets, list):\n+        raise CatalogError(\"invalid shape\")\n+    \n+    result = []\n+    seen_keys = set()\n+    for item in assets:\n+        if not isinstance(item, dict):\n+            raise CatalogError(\"invalid shape\")\n+        \n+        if set(item.keys()) != {\"key\", \"label\", \"site\", \"quantity\"}:\n+            raise CatalogError(\"invalid shape\")\n+        \n+        if item[\"key\"] in seen_keys:\n+            raise CatalogError(\"duplicate key\")\n+        seen_keys.add(item[\"key\"])\n+        \n+        try:\n+            asset = Asset(item[\"key\"], item[\"label\"], item[\"site\"], item[\"quantity\"])\n+        except CatalogError:\n+            raise\n+        result.append(asset)\n+    \n+    return result\n \n \n def write_snapshot(assets, stream):\n     \"\"\"Write a version-1 snapshot sorted by asset key.\"\"\"\n-    raise NotImplementedError\n+    sorted_assets = sorted(assets, key=lambda a: a.key)\n+    data = {\"version\": 1, \"assets\": [a.as_dict() for a in sorted_assets]}\n+    write_json(data, stream)\n+\ndiff --git a/src/catalog/store.py b/src/catalog/store.py\nindex bfcfdbd..b434870 100644\n--- a/src/catalog/store.py\n+++ b/src/catalog/store.py\n@@ -55,7 +55,72 @@ class Catalog:\n \n     def apply(self, assets, *, replace=False, dry_run=False):\n         \"\"\"Apply one validated batch, or validate the batch without persisting it.\"\"\"\n-        raise NotImplementedError\n+        seen_keys = set()\n+        for asset in assets:\n+            if asset.key in seen_keys:\n+                raise CatalogError(\"duplicate key\")\n+            seen_keys.add(asset.key)\n+        \n+        if dry_run:\n+            return len(assets)\n+        \n+        try:\n+            with self.connection:\n+                for asset in assets:\n+                    if asset.key in seen_keys:\n+                        raise CatalogError(\"duplicate key\")\n+                    seen_keys.add(asset.key)\n+                    if asset.key in self.by_key(asset.key):\n+                        if not replace:\n+                            raise CatalogError(\"asset key already exists\")\n+                        self.connection.execute(\n+                            \"UPDATE assets SET label=?, site=?, quantity=? WHERE key=?\",\n+                            (asset.label, asset.site, asset.quantity, asset.key)\n+                        )\n+                    else:\n+                        self.connection.execute(\n+                            \"INSERT INTO assets(key, label, site, quantity) VALUES (?, ?, ?, ?)\",\n+                            (asset.key, asset.label, asset.site, asset.quantity)\n+                        )\n+                self.connection.commit()\n+            return len(assets)\n+        except sqlite3.IntegrityError:\n+            raise CatalogError(\"asset key already exists\")\n+    \n+    def apply_batch(self, assets, *, replace=False, dry_run=False):\n+        \"\"\"Apply one validated batch, or validate the batch without persisting it.\"\"\"\n+        seen_keys = set()\n+        for asset in assets:\n+            if asset.key in seen_keys:\n+                raise CatalogError(\"duplicate key\")\n+            seen_keys.add(asset.key)\n+        \n+        if dry_run:\n+            return len(assets)\n+        \n+        try:\n+            with self.connection:\n+                for asset in assets:\n+                    if asset.key in seen_keys:\n+                        raise CatalogError(\"duplicate key\")\n+                    seen_keys.add(asset.key)\n+                    if asset.key in self.by_key(asset.key):\n+                        if not replace:\n+                            raise CatalogError(\"asset key already exists\")\n+                        self.connection.execute(\n+                            \"UPDATE assets SET label=?, site=?, quantity=? WHERE key=?\",\n+                            (asset.label, asset.site, asset.quantity, asset.key)\n+                        )\n+                    else:\n+                        self.connection.execute(\n+                            \"INSERT INTO assets(key, label, site, quantity) VALUES (?, ?, ?, ?)\",\n+                            (asset.key, asset.label, asset.site, asset.quantity)\n+                        )\n+                self.connection.commit()\n+            return len(assets)\n+        except sqlite3.IntegrityError:\n+            raise CatalogError(\"asset key already exists\")\n+\n \n     @staticmethod\n     def _values(asset):\n",
+      "audit": {
+        "passed": false,
+        "code": 1,
+        "reason": "",
+        "output": "EFEEEEEEEEEEFEEE\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=4)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=5)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=9)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=13)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=16)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=17)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=20)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=21)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=25)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=28)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=29)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 71, in apply\n    raise CatalogError(\"duplicate key\")\ncatalog.model.CatalogError: duplicate key\n\n======================================================================\nERROR: test_failed_cli_import_of_invalid_tail_keeps_database (__main__.InventoryAudit.test_failed_cli_import_of_invalid_tail_keeps_database)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/project/src/catalog/cli.py\", line 61, in snapshot_command\n    assets = read_snapshot(f)\n  File \"/project/src/catalog/snapshot.py\", line 37, in read_snapshot\n    raise CatalogError(\"invalid shape\")\ncatalog.model.CatalogError: invalid shape\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 55, in test_failed_cli_import_of_invalid_tail_keeps_database\n    self.assertEqual(main([\"--db\", str(path), \"import\", str(import_file)], out=output, err=error), 2)\n                     ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/cli.py\", line 49, in main\n    snapshot_command(args, db, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/cli.py\", line 63, in snapshot_command\n    print(f\"catalog: {exc}\", file=args.err)\n                                  ^^^^^^^^\nAttributeError: 'Namespace' object has no attribute 'err'\n\n======================================================================\nFAIL: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 33, in test_batch_matrix_against_dictionary_oracle\n    with self.assertRaises(CatalogError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: CatalogError not raised\n\n======================================================================\nFAIL: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=26)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 33, in test_batch_matrix_against_dictionary_oracle\n    with self.assertRaises(CatalogError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: CatalogError not raised\n\n----------------------------------------------------------------------\nRan 2 tests in 0.023s\n\nFAILED (failures=2, errors=14)\n"
+      }
+    },
+    "qwen35-9b": {
+      "experiment": "catalog-app-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen35-9b",
+        "developer": "qwen35-9b",
+        "reviewer": "qwen35-9b",
+        "proposer": "qwen35-9b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 4096,
+      "context_chars": 20000,
+      "model_seconds_limit": 850,
+      "checks_sha256": "2224cbc56fb13966faf4d493d6be982149548f0538e96a3187f6bff7ebe4d1be",
+      "check_files_sha256": {
+        "run_catalog.py": "780bdc250759f412e7317f735503b37ada48ffac2afca2a68e3e8ce4cf1ec31e",
+        "test_catalog.py": "2224cbc56fb13966faf4d493d6be982149548f0538e96a3187f6bff7ebe4d1be"
+      },
+      "task_sha256": "26ba102a2bc44b48dc0959f9bea34c3627910f09281f9e86140a0cd822811105",
+      "initial_commit": "ba25f9db9a7205e5d3795cee563df88e4ca630fa",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 280.33,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.137,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen35-9b",
+          "count": 1,
+          "seconds": 280.043,
+          "reported_tokens": 3489,
+          "prompt_tokens": 2689,
+          "completion_tokens": 800
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.115,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ],
+      "events_detail": [
+        {
+          "id": 8,
+          "time": 1796117110.4125621,
+          "task": 1,
+          "attempt": 1,
+          "kind": "failed",
+          "detail": "Candidate failed the test command",
+          "data": {}
+        },
+        {
+          "id": 7,
+          "time": 1796117110.411759,
+          "task": 1,
+          "attempt": 1,
+          "kind": "test_failed",
+          "detail": "/project/src/catalog/snapshot.py:23: SyntaxWarning: \"is not\" with 'int' literal. Did you mean \"!=\"?\n  if version is not 1:\nPASS: test_catalog.ExistingApplicationTests.test_existing_add_list_and_summary\nPASS: test_catalog.ExistingApplicationTests.test_existing_repository_persists\nPASS: test_catalog.SnapshotTests.test_duplicate_keys_even_with_different_values\nPASS: test_catalog.SnapshotTests.test_export_is_compact_deterministic_and_unicode_preserving\nPASS: test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields\nPASS: test_catalog.SnapshotTests.test_read_valid_and_empty\n==================================================\nERROR: test_cli_errors_and_dry_run_leave_existing_rows (test_catalog.EndToEndTests.test_cli_errors_and_dry_run_leave_existing_rows)\nNotImplementedError\n==================================================\nERROR: test_cli_replace_and_empty_import (test_catalog.EndToEndTests.test_cli_replace_and_empty_import)\nNotImplementedError\n==================================================\nERROR: test_import_export_and_restore_via_module_entrypoint (test_catalog.EndToEndTests.test_import_export_and_restore_via_module_entrypoint)\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8)\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n==================================================\nERROR: test_commit_and_empty_batch_count (test_catalog.TransactionTests.test_commit_and_empty_batch_count)\nNotImplementedError\n==================================================\nERROR: test_conflict_after_new_asset_rolls_back (test_catalog.TransactionTests.test_conflict_after_new_asset_rolls_back)\nNotImplementedError\n==================================================\nERROR: test_dry_run_never_persists_inserts_or_updates (test_catalog.TransactionTests.test_dry_run_never_persists_inserts_or_updates)\nNotImplementedError\n==================================================\nERROR: test_dry_run_validates_conflicts (test_catalog.TransactionTests.test_dry_run_validates_conflicts)\nNotImplementedError\n==================================================\nERROR: test_input_duplicates_rejected_by_store_in_every_mode (test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode) (replace=False, dry_run=False)\nNotImplementedError\n==================================================\nERROR: test_input_duplicates_rejected_by_store_in_every_mode (test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode) (replace=True, dry_run=False)\nNotImplementedError\n==================================================\nERROR: test_input_duplicates_rejected_by_store_in_every_mode (test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode) (replace=True, dry_run=True)\nNotImplementedError\n==================================================\nERROR: test_replace_updates_and_adds (test_catalog.TransactionTests.test_replace_updates_and_adds)\nNotImplementedError\nRan 16 tests; passed=6; failures=0; errors=12\n",
+          "data": {
+            "seconds": 0.115,
+            "code": 1,
+            "reason": "",
+            "commit": "77c8fb1b2f0901c9ca3eabb61869d82e5e635f37"
+          }
+        },
+        {
+          "id": 6,
+          "time": 1796117110.2957528,
+          "task": 1,
+          "attempt": 1,
+          "kind": "candidate",
+          "detail": "Implement read_snapshot, write_snapshot, Catalog.apply, and snapshot_command to complete the inventory CLI snapshot functionality.",
+          "data": {
+            "commit": "77c8fb1b2f0901c9ca3eabb61869d82e5e635f37",
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa"
+          }
+        },
+        {
+          "id": 5,
+          "time": 1796117110.2767806,
+          "task": 1,
+          "attempt": 1,
+          "kind": "model",
+          "detail": "developer",
+          "data": {
+            "role": "developer",
+            "model": "qwen35-9b",
+            "seconds": 280.043,
+            "tokens": 3489,
+            "prompt_tokens": 2689,
+            "completion_tokens": 800
+          }
+        },
+        {
+          "id": 4,
+          "time": 1796116830.231928,
+          "task": 1,
+          "attempt": 1,
+          "kind": "baseline_failed",
+          "detail": "PASS: test_catalog.ExistingApplicationTests.test_existing_add_list_and_summary\nPASS: test_catalog.ExistingApplicationTests.test_existing_repository_persists\n==================================================\nERROR: test_cli_errors_and_dry_run_leave_existing_rows (test_catalog.EndToEndTests.test_cli_errors_and_dry_run_leave_existing_rows)\nNotImplementedError\n==================================================\nERROR: test_cli_replace_and_empty_import (test_catalog.EndToEndTests.test_cli_replace_and_empty_import)\nNotImplementedError\n==================================================\nERROR: test_import_export_and_restore_via_module_entrypoint (test_catalog.EndToEndTests.test_import_export_and_restore_via_module_entrypoint)\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='[]')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='null')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":true,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1.0,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":2,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1,\"assets\":{}}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1,\"assets\":[],\"extra\":1}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8)\nNotImplementedError\n==================================================\nERROR: test_duplicate_keys_even_with_different_values (test_catalog.SnapshotTests.test_duplicate_keys_even_with_different_values)\nNotImplementedError\n==================================================\nERROR: test_export_is_compact_deterministic_and_unicode_preserving (test_catalog.SnapshotTests.test_export_is_compact_deterministic_and_unicode_preserving)\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row=None)\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': 2, 'extra': 0})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': True})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': -1})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'lowercase', 'label': 'Reader', 'site': 'Hall', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': ' Lab ', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'line\\nbreak', 'site': 'Hall', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_read_valid_and_empty (test_catalog.SnapshotTests.test_read_valid_and_empty)\nNotImplementedError\n==================================================\nERROR: test_commit_and_empty_batch_count (test_catalog.TransactionTests.test_commit_and_empty_batch_count)\nNotImplementedError\n==================================================\nERROR: test_conflict_after_new_asset_rolls_back (test_catalog.TransactionTests.test_conflict_after_new_asset_rolls_back)\nNotImplementedError\n==================================================\nERROR: test_dry_run_never_persists_inserts_or_updates (test_catalog.TransactionTests.test_dry_run_never_persists_inserts_or_updates)\nNotImplementedError\n==================================================\nERROR: test_dry_run_validates_conflicts (test_catalog.TransactionTests.test_dry_run_validates_conflicts)\nNotImplementedError\n==================================================\nERROR: test_input_duplicates_rejected_by_store_in_every_mode (test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode) (replace=False, dry_run=False)\nNotImplementedError\n==================================================\nERROR: test_input_duplicates_rejected_by_store_in_every_mode (test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode) (replace=True, dry_run=False)\nNotImplementedError\n==================================================\nERROR: test_input_duplicates_rejected_by_store_in_every_mode (test_catalog.TransactionTests.test_input_duplicates_rejected_by_store_in_every_mode) (replace=True, dry_run=True)\nNotImplementedError\n==================================================\nERROR: test_replace_updates_and_adds (test_catalog.TransactionTests.test_replace_updates_and_adds)\nNotImplementedError\nRan 16 tests; passed=2; failures=0; errors=31\n",
+          "data": {
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa",
+            "seconds": 0.137,
+            "code": 1,
+            "reason": ""
+          }
+        },
+        {
+          "id": 3,
+          "time": 1796116830.084174,
+          "task": 1,
+          "attempt": 1,
+          "kind": "resources",
+          "detail": "Worker and host sample",
+          "data": {
+            "worker_rss_kib": 17900,
+            "host_load_1m": 0.58642578125
+          }
+        },
+        {
+          "id": 2,
+          "time": 1796116830.082953,
+          "task": 1,
+          "attempt": 1,
+          "kind": "started",
+          "detail": "Complete transactional snapshot support in the inventory CLI",
+          "data": {
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa"
+          }
+        },
+        {
+          "id": 1,
+          "time": 1796116829.951752,
+          "task": 1,
+          "attempt": null,
+          "kind": "queued",
+          "detail": "Complete transactional snapshot support in the inventory CLI",
+          "data": {
+            "after": []
+          }
+        }
+      ],
+      "memory_before": "low 0\nhigh 0\nmax 3420968\noom 2\noom_kill 1\noom_group_kill 0\n",
+      "memory_after": "low 0\nhigh 0\nmax 3420968\noom 2\noom_kill 1\noom_group_kill 0\n",
+      "observed_model_hwm_kib": 6149040,
+      "observed_cgroup_peak_bytes": 7154241536,
+      "candidate_acceptance": {
+        "total": 16,
+        "passed": 6,
+        "failures": 0,
+        "errors": 12
+      },
+      "candidate_commit": "77c8fb1b2f0901c9ca3eabb61869d82e5e635f37",
+      "candidate_changed_files": [
+        "src/catalog/snapshot.py"
+      ],
+      "candidate_diff": "diff --git a/src/catalog/snapshot.py b/src/catalog/snapshot.py\nindex 9c9028e..d44998b 100644\n--- a/src/catalog/snapshot.py\n+++ b/src/catalog/snapshot.py\n@@ -8,9 +8,51 @@ from .report import write_json\n \n def read_snapshot(stream):\n     \"\"\"Read and validate a snapshot, returning a list of Asset instances.\"\"\"\n-    raise NotImplementedError\n+    try:\n+        data = json.load(stream)\n+    except json.JSONDecodeError as exc:\n+        raise CatalogError(\"malformed JSON\") from exc\n+    \n+    if not isinstance(data, dict):\n+        raise CatalogError(\"invalid document shape\")\n+    \n+    if set(data.keys()) != {\"version\", \"assets\"}:\n+        raise CatalogError(\"invalid document shape\")\n+    \n+    version = data[\"version\"]\n+    if version is not 1:\n+        raise CatalogError(\"invalid version\")\n+    \n+    assets_data = data[\"assets\"]\n+    if not isinstance(assets_data, list):\n+        raise CatalogError(\"invalid assets shape\")\n+    \n+    seen_keys = set()\n+    result = []\n+    \n+    for item in assets_data:\n+        if not isinstance(item, dict):\n+            raise CatalogError(\"invalid asset shape\")\n+        \n+        if set(item.keys()) != {\"key\", \"label\", \"site\", \"quantity\"}:\n+            raise CatalogError(\"invalid asset shape\")\n+        \n+        key = item[\"key\"]\n+        if key in seen_keys:\n+            raise CatalogError(\"duplicate asset key\")\n+        seen_keys.add(key)\n+        \n+        try:\n+            asset = Asset(key, item[\"label\"], item[\"site\"], item[\"quantity\"])\n+            result.append(asset)\n+        except CatalogError:\n+            raise\n+    \n+    return result\n \n \n def write_snapshot(assets, stream):\n     \"\"\"Write a version-1 snapshot sorted by asset key.\"\"\"\n-    raise NotImplementedError\n+    sorted_assets = sorted(assets, key=lambda a: a.key)\n+    data = {\"version\": 1, \"assets\": [a.as_dict() for a in sorted_assets]}\n+    write_json(data, stream)\n",
+      "audit": {
+        "passed": false,
+        "code": 1,
+        "reason": "",
+        "output": "/project/src/catalog/snapshot.py:23: SyntaxWarning: \"is not\" with 'int' literal. Did you mean \"!=\"?\n  if version is not 1:\nEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=0)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 34, in test_batch_matrix_against_dictionary_oracle\n    db.apply(rows, replace=replace, dry_run=dry_run)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=4)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=5)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=6)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=7)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=9)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=10)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=11)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=12)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=13)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=14)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=15)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=16)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=17)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=18)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=19)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=20)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=21)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=22)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=23)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=24)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=25)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=26)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 34, in test_batch_matrix_against_dictionary_oracle\n    db.apply(rows, replace=replace, dry_run=dry_run)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=27)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=28)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=29)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=30)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_batch_matrix_against_dictionary_oracle (__main__.InventoryAudit.test_batch_matrix_against_dictionary_oracle) (case=31)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 36, in test_batch_matrix_against_dictionary_oracle\n    self.assertEqual(db.apply(rows, replace=replace, dry_run=dry_run), len(rows))\n                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/store.py\", line 58, in apply\n    raise NotImplementedError\nNotImplementedError\n\n======================================================================\nERROR: test_failed_cli_import_of_invalid_tail_keeps_database (__main__.InventoryAudit.test_failed_cli_import_of_invalid_tail_keeps_database)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit_catalog.py\", line 55, in test_failed_cli_import_of_invalid_tail_keeps_database\n    self.assertEqual(main([\"--db\", str(path), \"import\", str(import_file)], out=output, err=error), 2)\n                     ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/cli.py\", line 49, in main\n    snapshot_command(args, db, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/project/src/catalog/cli.py\", line 58, in snapshot_command\n    raise NotImplementedError\nNotImplementedError\n\n----------------------------------------------------------------------\nRan 2 tests in 0.022s\n\nFAILED (errors=33)\n"
+      }
+    }
+  },
+  "staged_runs": {
+    "qwen35-9b-staged": {
+      "stages": [
+        {
+          "title": "Implement the snapshot codec",
+          "description": "Implement only read_snapshot and write_snapshot in src/catalog/snapshot.py. Read UTF-8 JSON with exactly version and assets. Require type(version) is int and value 1; assets is a list of dicts with exactly key, label, site and quantity. Reuse Asset(**row) to validate values. Reject repeated asset keys and malformed JSON or UnicodeDecodeError as CatalogError. Return a list of Asset objects preserving input order, including an empty list. Write version 1 with rows sorted by key using the existing write_json and Asset.as_dict helpers.",
+          "path": "src/catalog/snapshot.py",
+          "classes": [
+            "ExistingApplicationTests",
+            "SnapshotTests"
+          ],
+          "runner_sha256": "f75dcf056e747e6e08261ac3fe3b46bc0363303734c17c05383cc0a7e06bab0b"
+        },
+        {
+          "title": "Implement atomic batch application",
+          "description": "Implement only Catalog.apply in src/catalog/store.py. It receives Asset instances and returns the number of input rows, including zero for an empty batch. Validate duplicate keys within the batch before writes, regardless of flags. With replace=False any existing key is a CatalogError and the whole batch rolls back. With replace=True update the entire matching row and insert new rows. dry_run must exercise the same conflict rules as a real import, with no persisted inserts or updates. Use the existing SQLite connection and data helpers.",
+          "path": "src/catalog/store.py",
+          "classes": [
+            "ExistingApplicationTests",
+            "SnapshotTests",
+            "TransactionTests"
+          ]
+        },
+        {
+          "title": "Connect snapshots to the CLI",
+          "description": "Implement only snapshot_command in src/catalog/cli.py. For import, open args.source as text UTF-8, call read_snapshot, pass the returned assets and the two flags to db.apply, then write JSON with count and dry_run to out via write_json. For export call write_snapshot(db.all(args.site), out). Let any exception propagate to main, which owns stderr and exit status 2. There is no args.err or return-code handler on snapshot_command. The ordinary main function remains unchanged.",
+          "path": "src/catalog/cli.py",
+          "classes": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Implement the snapshot codec",
+          "title_key": "implement the snapshot codec",
+          "description": "Implement only read_snapshot and write_snapshot in src/catalog/snapshot.py. Read UTF-8 JSON with exactly version and assets. Require type(version) is int and value 1; assets is a list of dicts with exactly key, label, site and quantity. Reuse Asset(**row) to validate values. Reject repeated asset keys and malformed JSON or UnicodeDecodeError as CatalogError. Return a list of Asset objects preserving input order, including an empty list. Write version 1 with rows sorted by key using the existing write_json and Asset.as_dict helpers.",
+          "status": "failed",
+          "attempts": 1,
+          "ready_at": 0.0,
+          "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa",
+          "candidate": null,
+          "result": null,
+          "after": []
+        },
+        {
+          "id": 2,
+          "title": "Implement atomic batch application",
+          "title_key": "implement atomic batch application",
+          "description": "Implement only Catalog.apply in src/catalog/store.py. It receives Asset instances and returns the number of input rows, including zero for an empty batch. Validate duplicate keys within the batch before writes, regardless of flags. With replace=False any existing key is a CatalogError and the whole batch rolls back. With replace=True update the entire matching row and insert new rows. dry_run must exercise the same conflict rules as a real import, with no persisted inserts or updates. Use the existing SQLite connection and data helpers.",
+          "status": "blocked",
+          "attempts": 0,
+          "ready_at": 0.0,
+          "base": null,
+          "candidate": null,
+          "result": null,
+          "after": [
+            1
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Connect snapshots to the CLI",
+          "title_key": "connect snapshots to the cli",
+          "description": "Implement only snapshot_command in src/catalog/cli.py. For import, open args.source as text UTF-8, call read_snapshot, pass the returned assets and the two flags to db.apply, then write JSON with count and dry_run to out via write_json. For export call write_snapshot(db.all(args.site), out). Let any exception propagate to main, which owns stderr and exit status 2. There is no args.err or return-code handler on snapshot_command. The ordinary main function remains unchanged.",
+          "status": "blocked",
+          "attempts": 0,
+          "ready_at": 0.0,
+          "base": null,
+          "candidate": null,
+          "result": null,
+          "after": [
+            2
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.132,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "blocked",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen35-9b",
+          "count": 1,
+          "seconds": 197.181,
+          "reported_tokens": 1711,
+          "prompt_tokens": 875,
+          "completion_tokens": 836
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.078,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ],
+      "events": [
+        {
+          "id": 12,
+          "time": 1796117396.3886306,
+          "task": 3,
+          "attempt": 0,
+          "kind": "blocked",
+          "detail": "A prerequisite could not be integrated",
+          "data": {}
+        },
+        {
+          "id": 11,
+          "time": 1796117396.3885884,
+          "task": 2,
+          "attempt": 0,
+          "kind": "blocked",
+          "detail": "A prerequisite could not be integrated",
+          "data": {}
+        },
+        {
+          "id": 10,
+          "time": 1796117396.2782712,
+          "task": 1,
+          "attempt": 1,
+          "kind": "failed",
+          "detail": "Candidate failed the test command",
+          "data": {}
+        },
+        {
+          "id": 9,
+          "time": 1796117396.2775142,
+          "task": 1,
+          "attempt": 1,
+          "kind": "test_failed",
+          "detail": "PASS: test_catalog.ExistingApplicationTests.test_existing_add_list_and_summary\nPASS: test_catalog.ExistingApplicationTests.test_existing_repository_persists\nPASS: test_catalog.SnapshotTests.test_duplicate_keys_even_with_different_values\nPASS: test_catalog.SnapshotTests.test_export_is_compact_deterministic_and_unicode_preserving\nPASS: test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields\nPASS: test_catalog.SnapshotTests.test_read_valid_and_empty\n==================================================\nFAIL: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":true,\"assets\":[]}')\nAssertionError: CatalogError not raised\nRan 7 tests; passed=6; failures=1; errors=0\n",
+          "data": {
+            "seconds": 0.078,
+            "code": 1,
+            "reason": "",
+            "commit": "32fc02f99dcd4d8c7c89ac18ee07e5ce47c9b8b4"
+          }
+        },
+        {
+          "id": 8,
+          "time": 1796117396.198499,
+          "task": 1,
+          "attempt": 1,
+          "kind": "candidate",
+          "detail": "Implement read_snapshot and write_snapshot functions with proper validation and error handling",
+          "data": {
+            "commit": "32fc02f99dcd4d8c7c89ac18ee07e5ce47c9b8b4",
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa"
+          }
+        },
+        {
+          "id": 7,
+          "time": 1796117396.1782765,
+          "task": 1,
+          "attempt": 1,
+          "kind": "model",
+          "detail": "developer",
+          "data": {
+            "role": "developer",
+            "model": "qwen35-9b",
+            "seconds": 197.181,
+            "tokens": 1711,
+            "prompt_tokens": 875,
+            "completion_tokens": 836
+          }
+        },
+        {
+          "id": 6,
+          "time": 1796117198.9934864,
+          "task": 1,
+          "attempt": 1,
+          "kind": "baseline_failed",
+          "detail": "PASS: test_catalog.ExistingApplicationTests.test_existing_add_list_and_summary\nPASS: test_catalog.ExistingApplicationTests.test_existing_repository_persists\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='[]')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='null')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":true,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1.0,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":2,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1,\"assets\":{}}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1,\"assets\":[],\"extra\":1}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8)\nNotImplementedError\n==================================================\nERROR: test_duplicate_keys_even_with_different_values (test_catalog.SnapshotTests.test_duplicate_keys_even_with_different_values)\nNotImplementedError\n==================================================\nERROR: test_export_is_compact_deterministic_and_unicode_preserving (test_catalog.SnapshotTests.test_export_is_compact_deterministic_and_unicode_preserving)\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row=None)\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': 2, 'extra': 0})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': True})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': -1})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'lowercase', 'label': 'Reader', 'site': 'Hall', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': ' Lab ', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'line\\nbreak', 'site': 'Hall', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_read_valid_and_empty (test_catalog.SnapshotTests.test_read_valid_and_empty)\nNotImplementedError\nRan 7 tests; passed=2; failures=0; errors=20\n",
+          "data": {
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa",
+            "seconds": 0.132,
+            "code": 1,
+            "reason": ""
+          }
+        },
+        {
+          "id": 5,
+          "time": 1796117198.8507192,
+          "task": 1,
+          "attempt": 1,
+          "kind": "resources",
+          "detail": "Worker and host sample",
+          "data": {
+            "worker_rss_kib": 17904,
+            "host_load_1m": 0.53125
+          }
+        },
+        {
+          "id": 4,
+          "time": 1796117198.84955,
+          "task": 1,
+          "attempt": 1,
+          "kind": "started",
+          "detail": "Implement the snapshot codec",
+          "data": {
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa"
+          }
+        },
+        {
+          "id": 3,
+          "time": 1796117198.6979496,
+          "task": 3,
+          "attempt": null,
+          "kind": "queued",
+          "detail": "Connect snapshots to the CLI",
+          "data": {
+            "after": [
+              2
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "time": 1796117198.6967442,
+          "task": 2,
+          "attempt": null,
+          "kind": "queued",
+          "detail": "Implement atomic batch application",
+          "data": {
+            "after": [
+              1
+            ]
+          }
+        },
+        {
+          "id": 1,
+          "time": 1796117198.6938565,
+          "task": 1,
+          "attempt": null,
+          "kind": "queued",
+          "detail": "Implement the snapshot codec",
+          "data": {
+            "after": []
+          }
+        }
+      ],
+      "elapsed_seconds": 197.703,
+      "notes": "Operator supplied the task split, writable paths and cumulative gates. Reasoning budget 128. No previous draft was supplied."
+    },
+    "qwen35-9b-staged-retry": {
+      "stages": [
+        {
+          "title": "Implement the snapshot codec",
+          "description": "Implement only read_snapshot and write_snapshot in src/catalog/snapshot.py. Read UTF-8 JSON with exactly version and assets. Require type(version) is int and value 1; assets is a list of dicts with exactly key, label, site and quantity. Reuse Asset(**row) to validate values. Reject repeated asset keys and malformed JSON or UnicodeDecodeError as CatalogError. Return a list of Asset objects preserving input order, including an empty list. Write version 1 with rows sorted by key using the existing write_json and Asset.as_dict helpers.",
+          "path": "src/catalog/snapshot.py",
+          "classes": [
+            "ExistingApplicationTests",
+            "SnapshotTests"
+          ],
+          "runner_sha256": "f75dcf056e747e6e08261ac3fe3b46bc0363303734c17c05383cc0a7e06bab0b"
+        },
+        {
+          "title": "Implement atomic batch application",
+          "description": "Implement only Catalog.apply in src/catalog/store.py. It receives Asset instances and returns the number of input rows, including zero for an empty batch. Validate duplicate keys within the batch before writes, regardless of flags. With replace=False any existing key is a CatalogError and the whole batch rolls back. With replace=True update the entire matching row and insert new rows. dry_run must exercise the same conflict rules as a real import, with no persisted inserts or updates. Use the existing SQLite connection and data helpers.",
+          "path": "src/catalog/store.py",
+          "classes": [
+            "ExistingApplicationTests",
+            "SnapshotTests",
+            "TransactionTests"
+          ]
+        },
+        {
+          "title": "Connect snapshots to the CLI",
+          "description": "Implement only snapshot_command in src/catalog/cli.py. For import, open args.source as text UTF-8, call read_snapshot, pass the returned assets and the two flags to db.apply, then write JSON with count and dry_run to out via write_json. For export call write_snapshot(db.all(args.site), out). Let any exception propagate to main, which owns stderr and exit status 2. There is no args.err or return-code handler on snapshot_command. The ordinary main function remains unchanged.",
+          "path": "src/catalog/cli.py",
+          "classes": []
+        }
+      ],
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Implement the snapshot codec",
+          "title_key": "implement the snapshot codec",
+          "description": "Implement only read_snapshot and write_snapshot in src/catalog/snapshot.py. Read UTF-8 JSON with exactly version and assets. Require type(version) is int and value 1; assets is a list of dicts with exactly key, label, site and quantity. Reuse Asset(**row) to validate values. Reject repeated asset keys and malformed JSON or UnicodeDecodeError as CatalogError. Return a list of Asset objects preserving input order, including an empty list. Write version 1 with rows sorted by key using the existing write_json and Asset.as_dict helpers.",
+          "status": "failed",
+          "attempts": 1,
+          "ready_at": 0.0,
+          "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa",
+          "candidate": null,
+          "result": null,
+          "after": []
+        },
+        {
+          "id": 2,
+          "title": "Implement atomic batch application",
+          "title_key": "implement atomic batch application",
+          "description": "Implement only Catalog.apply in src/catalog/store.py. It receives Asset instances and returns the number of input rows, including zero for an empty batch. Validate duplicate keys within the batch before writes, regardless of flags. With replace=False any existing key is a CatalogError and the whole batch rolls back. With replace=True update the entire matching row and insert new rows. dry_run must exercise the same conflict rules as a real import, with no persisted inserts or updates. Use the existing SQLite connection and data helpers.",
+          "status": "blocked",
+          "attempts": 0,
+          "ready_at": 0.0,
+          "base": null,
+          "candidate": null,
+          "result": null,
+          "after": [
+            1
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Connect snapshots to the CLI",
+          "title_key": "connect snapshots to the cli",
+          "description": "Implement only snapshot_command in src/catalog/cli.py. For import, open args.source as text UTF-8, call read_snapshot, pass the returned assets and the two flags to db.apply, then write JSON with count and dry_run to out via write_json. For export call write_snapshot(db.all(args.site), out). Let any exception propagate to main, which owns stderr and exit status 2. There is no args.err or return-code handler on snapshot_command. The ordinary main function remains unchanged.",
+          "status": "blocked",
+          "attempts": 0,
+          "ready_at": 0.0,
+          "base": null,
+          "candidate": null,
+          "result": null,
+          "after": [
+            2
+          ]
+        }
+      ],
+      "metrics": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.151,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "blocked",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen35-9b",
+          "count": 1,
+          "seconds": 146.316,
+          "reported_tokens": 1970,
+          "prompt_tokens": 1513,
+          "completion_tokens": 457
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 3,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": 0.095,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ],
+      "events": [
+        {
+          "id": 14,
+          "time": 1796117592.9692726,
+          "task": 3,
+          "attempt": 0,
+          "kind": "blocked",
+          "detail": "A prerequisite could not be integrated",
+          "data": {}
+        },
+        {
+          "id": 13,
+          "time": 1796117592.9692001,
+          "task": 2,
+          "attempt": 0,
+          "kind": "blocked",
+          "detail": "A prerequisite could not be integrated",
+          "data": {}
+        },
+        {
+          "id": 12,
+          "time": 1796117592.8537807,
+          "task": 1,
+          "attempt": 1,
+          "kind": "failed",
+          "detail": "Candidate failed the test command",
+          "data": {}
+        },
+        {
+          "id": 11,
+          "time": 1796117592.8529696,
+          "task": 1,
+          "attempt": 1,
+          "kind": "test_failed",
+          "detail": "PASS: test_catalog.ExistingApplicationTests.test_existing_add_list_and_summary\nPASS: test_catalog.ExistingApplicationTests.test_existing_repository_persists\nPASS: test_catalog.SnapshotTests.test_duplicate_keys_even_with_different_values\nPASS: test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields\n==================================================\nFAIL: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":true,\"assets\":[]}')\nAssertionError: CatalogError not raised\n==================================================\nERROR: test_export_is_compact_deterministic_and_unicode_preserving (test_catalog.SnapshotTests.test_export_is_compact_deterministic_and_unicode_preserving)\ncatalog.model.CatalogError: Assets must be empty\n==================================================\nERROR: test_read_valid_and_empty (test_catalog.SnapshotTests.test_read_valid_and_empty)\ncatalog.model.CatalogError: Assets must be empty\nRan 7 tests; passed=4; failures=1; errors=2\n",
+          "data": {
+            "seconds": 0.095,
+            "code": 1,
+            "reason": "",
+            "commit": "52862cfcc4dba7388c3599de9dee705a903b1eda"
+          }
+        },
+        {
+          "id": 10,
+          "time": 1796117592.7567282,
+          "task": 1,
+          "attempt": 1,
+          "kind": "candidate",
+          "detail": "Fix read_snapshot to properly validate JSON structure and raise CatalogError for invalid inputs",
+          "data": {
+            "commit": "52862cfcc4dba7388c3599de9dee705a903b1eda",
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa"
+          }
+        },
+        {
+          "id": 9,
+          "time": 1796117592.7367702,
+          "task": 1,
+          "attempt": 1,
+          "kind": "model",
+          "detail": "developer",
+          "data": {
+            "role": "developer",
+            "model": "qwen35-9b",
+            "seconds": 146.316,
+            "tokens": 1970,
+            "prompt_tokens": 1513,
+            "completion_tokens": 457
+          }
+        },
+        {
+          "id": 8,
+          "time": 1796117446.4152043,
+          "task": 1,
+          "attempt": 1,
+          "kind": "baseline_failed",
+          "detail": "PASS: test_catalog.ExistingApplicationTests.test_existing_add_list_and_summary\nPASS: test_catalog.ExistingApplicationTests.test_existing_repository_persists\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='[]')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='null')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":true,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1.0,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":2,\"assets\":[]}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1,\"assets\":{}}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":1,\"assets\":[],\"extra\":1}')\nNotImplementedError\n==================================================\nERROR: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8)\nNotImplementedError\n==================================================\nERROR: test_duplicate_keys_even_with_different_values (test_catalog.SnapshotTests.test_duplicate_keys_even_with_different_values)\nNotImplementedError\n==================================================\nERROR: test_export_is_compact_deterministic_and_unicode_preserving (test_catalog.SnapshotTests.test_export_is_compact_deterministic_and_unicode_preserving)\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row=None)\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': 2, 'extra': 0})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': True})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': 'Hall', 'quantity': -1})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'lowercase', 'label': 'Reader', 'site': 'Hall', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'Reader', 'site': ' Lab ', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_invalid_asset_shape_and_fields (test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields) (row={'key': 'A-1', 'label': 'line\\nbreak', 'site': 'Hall', 'quantity': 2})\nNotImplementedError\n==================================================\nERROR: test_read_valid_and_empty (test_catalog.SnapshotTests.test_read_valid_and_empty)\nNotImplementedError\nRan 7 tests; passed=2; failures=0; errors=20\n",
+          "data": {
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa",
+            "seconds": 0.151,
+            "code": 1,
+            "reason": ""
+          }
+        },
+        {
+          "id": 7,
+          "time": 1796117446.2529836,
+          "task": 1,
+          "attempt": 1,
+          "kind": "resources",
+          "detail": "Worker and host sample",
+          "data": {
+            "worker_rss_kib": 17908,
+            "host_load_1m": 0.92724609375
+          }
+        },
+        {
+          "id": 6,
+          "time": 1796117446.25131,
+          "task": 1,
+          "attempt": 1,
+          "kind": "started",
+          "detail": "Implement the snapshot codec",
+          "data": {
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa"
+          }
+        },
+        {
+          "id": 5,
+          "time": 1796117446.1068811,
+          "task": 1,
+          "attempt": 0,
+          "kind": "test_failed",
+          "detail": "PASS: test_catalog.ExistingApplicationTests.test_existing_add_list_and_summary\nPASS: test_catalog.ExistingApplicationTests.test_existing_repository_persists\nPASS: test_catalog.SnapshotTests.test_duplicate_keys_even_with_different_values\nPASS: test_catalog.SnapshotTests.test_export_is_compact_deterministic_and_unicode_preserving\nPASS: test_catalog.SnapshotTests.test_invalid_asset_shape_and_fields\nPASS: test_catalog.SnapshotTests.test_read_valid_and_empty\n==================================================\nFAIL: test_bad_document_and_non_utf8 (test_catalog.SnapshotTests.test_bad_document_and_non_utf8) (text='{\"version\":true,\"assets\":[]}')\nAssertionError: CatalogError not raised\nRan 7 tests; passed=6; failures=1; errors=0\n",
+          "data": {
+            "commit": "32fc02f99dcd4d8c7c89ac18ee07e5ce47c9b8b4"
+          }
+        },
+        {
+          "id": 4,
+          "time": 1796117446.1056116,
+          "task": 1,
+          "attempt": 0,
+          "kind": "candidate",
+          "detail": "Recorded model draft from the isolated first attempt",
+          "data": {
+            "base": "ba25f9db9a7205e5d3795cee563df88e4ca630fa",
+            "commit": "32fc02f99dcd4d8c7c89ac18ee07e5ce47c9b8b4"
+          }
+        },
+        {
+          "id": 3,
+          "time": 1796117446.0538347,
+          "task": 3,
+          "attempt": null,
+          "kind": "queued",
+          "detail": "Connect snapshots to the CLI",
+          "data": {
+            "after": [
+              2
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "time": 1796117446.0525203,
+          "task": 2,
+          "attempt": null,
+          "kind": "queued",
+          "detail": "Implement atomic batch application",
+          "data": {
+            "after": [
+              1
+            ]
+          }
+        },
+        {
+          "id": 1,
+          "time": 1796117446.050125,
+          "task": 1,
+          "attempt": null,
+          "kind": "queued",
+          "detail": "Implement the snapshot codec",
+          "data": {
+            "after": []
+          }
+        }
+      ],
+      "elapsed_seconds": 146.876,
+      "notes": "Operator supplied the task split, writable paths and cumulative gates. Reasoning budget 128. The first failed model draft was copied verbatim as retry evidence, without integration."
+    }
+  }
+}

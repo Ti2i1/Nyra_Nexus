@@ -1,0 +1,63 @@
+name: Build portable desktop packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux
+          - os: windows-2022
+            platform: windows
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+
+      - name: Install the pinned portable builder
+        run: python -m pip install pyinstaller==6.18.0
+
+      - name: Build the native archive
+        run: python packaging/build.py --out artifacts
+
+      - name: Start the extracted console on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir verify
+          tar -xzf artifacts/Nyra_Nexus-linux-*.tar.gz -C verify
+          python packaging/smoke.py verify/Nyra_Nexus/Nyra_Nexus
+
+      - name: Start the extracted console on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $package = Get-ChildItem artifacts/Nyra_Nexus-windows-*.zip | Select-Object -First 1
+          Expand-Archive -LiteralPath $package.FullName -DestinationPath verify
+          python packaging/smoke.py verify/Nyra_Nexus/Nyra_Nexus.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload packages for operator review
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Nyra_Nexus-${{ matrix.platform }}-portable
+          path: artifacts/*
+          if-no-files-found: error

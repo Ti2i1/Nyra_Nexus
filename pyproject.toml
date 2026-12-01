@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus-local"
+version = "0.2.0"
+description = "Nyra_Nexus: persistent, local-first AI development orchestration"
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+readme = "README.md"
+classifiers = ["Private :: Do Not Upload"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+nexus = "nexus.__main__:main"
+nyra-nexus = "nexus.console:main"
+
+[tool.setuptools]
+packages = ["nexus"]
+
+[tool.setuptools.package-data]
+nexus = ["reference/**/*.py", "benchmarks/**/*.py", "web/*"]

@@ -1,0 +1,2180 @@
+{
+  "date_utc": "2026-12-01",
+  "hardware": {
+    "test_cpu": "AMD EPYC 9V74, two CPU threads assigned to llama.cpp",
+    "cgroup_ram_bytes": 8589934592,
+    "gpu": null,
+    "target_hardware_not_used": "Intel i7-5820K, RTX 2060 Super"
+  },
+  "llama_cpp": "b12870 (c2d2fc6a1)",
+  "models": {
+    "qwen3-4b": {
+      "repository": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+      "revision": "a06e946bb6b655725eafa393f4a9745d460374c9",
+      "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    },
+    "qwen25-coder-3b": {
+      "repository": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF",
+      "revision": "f74adce6aa16316c625447af059dbebe4983757c",
+      "sha256": "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7"
+    },
+    "qwen25-coder-7b": {
+      "repository": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "qwen35-4b": {
+      "repository": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "reasoning_budget": 256
+    }
+  },
+  "runs": {
+    "qwen25-coder-3b-classic-availability-repair": {
+      "audit": null,
+      "experiment": "availability-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen25-coder-3b",
+        "developer": "qwen25-coder-3b",
+        "reviewer": "qwen25-coder-3b",
+        "proposer": "qwen25-coder-3b"
+      },
+      "connection": "loopback",
+      "workflow": "classic",
+      "json_mode": true,
+      "schema_mode": false,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+      "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 64.104,
+      "events": [
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen25-coder-3b",
+          "count": 1,
+          "seconds": 45.278,
+          "reported_tokens": 964,
+          "prompt_tokens": 643,
+          "completion_tokens": 321
+        },
+        {
+          "kind": "model",
+          "role": "planner",
+          "model": "qwen25-coder-3b",
+          "count": 1,
+          "seconds": 18.739,
+          "reported_tokens": 608,
+          "prompt_tokens": 485,
+          "completion_tokens": 123
+        },
+        {
+          "kind": "plan",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.047,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen25-coder-3b-classic-duration-repair": {
+      "audit": null,
+      "experiment": "duration-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen25-coder-3b",
+        "developer": "qwen25-coder-3b",
+        "reviewer": "qwen25-coder-3b",
+        "proposer": "qwen25-coder-3b"
+      },
+      "connection": "loopback",
+      "workflow": "classic",
+      "json_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+      "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+      "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 42.601,
+      "events": [
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen25-coder-3b",
+          "count": 1,
+          "seconds": 27.813,
+          "reported_tokens": 717,
+          "prompt_tokens": 491,
+          "completion_tokens": 226
+        },
+        {
+          "kind": "model",
+          "role": "planner",
+          "model": "qwen25-coder-3b",
+          "count": 1,
+          "seconds": 14.697,
+          "reported_tokens": 456,
+          "prompt_tokens": 360,
+          "completion_tokens": 96
+        },
+        {
+          "kind": "plan",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.05,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen25-coder-3b-repair-availability-repair": {
+      "audit": null,
+      "experiment": "availability-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen25-coder-3b",
+        "developer": "qwen25-coder-3b",
+        "reviewer": "qwen25-coder-3b",
+        "proposer": "qwen25-coder-3b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+      "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 23.933,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.041,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen25-coder-3b",
+          "count": 1,
+          "seconds": 23.876,
+          "reported_tokens": 970,
+          "prompt_tokens": 883,
+          "completion_tokens": 87
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "rejected",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen25-coder-3b-repair-duration-repair": {
+      "audit": null,
+      "experiment": "duration-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen25-coder-3b",
+        "developer": "qwen25-coder-3b",
+        "reviewer": "qwen25-coder-3b",
+        "proposer": "qwen25-coder-3b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+      "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+      "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 19.761,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.039,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen25-coder-3b",
+          "count": 1,
+          "seconds": 19.706,
+          "reported_tokens": 619,
+          "prompt_tokens": 523,
+          "completion_tokens": 96
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "rejected",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen25-coder-3b-schema-duration-repair": {
+      "audit": null,
+      "experiment": "duration-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen25-coder-3b",
+        "developer": "qwen25-coder-3b",
+        "reviewer": "qwen25-coder-3b",
+        "proposer": "qwen25-coder-3b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+      "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+      "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 9.296,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.097,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen25-coder-3b",
+          "count": 1,
+          "seconds": 9.072,
+          "reported_tokens": 631,
+          "prompt_tokens": 523,
+          "completion_tokens": 108
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.044,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen25-coder-7b-repair-availability-repair": {
+      "audit": null,
+      "experiment": "availability-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen25-coder-7b",
+        "developer": "qwen25-coder-7b",
+        "reviewer": "qwen25-coder-7b",
+        "proposer": "qwen25-coder-7b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": false,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+      "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 0.285,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.048,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model_error",
+          "role": "developer",
+          "model": "qwen25-coder-7b",
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ],
+      "infrastructure_failure": "Model server unavailable after the preceding OOM kill."
+    },
+    "qwen25-coder-7b-repair-duration-repair": {
+      "audit": null,
+      "experiment": "duration-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen25-coder-7b",
+        "developer": "qwen25-coder-7b",
+        "reviewer": "qwen25-coder-7b",
+        "proposer": "qwen25-coder-7b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": false,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+      "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+      "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 1.285,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.045,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model_error",
+          "role": "developer",
+          "model": "qwen25-coder-7b",
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ],
+      "infrastructure_failure": "Default CPU configuration hit the 8-GiB cgroup OOM limit."
+    },
+    "qwen25-coder-7b-schema-availability-repair": {
+      "audit": null,
+      "experiment": "availability-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen25-coder-7b",
+        "developer": "qwen25-coder-7b",
+        "reviewer": "qwen25-coder-7b",
+        "proposer": "qwen25-coder-7b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+      "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 70.933,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.076,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen25-coder-7b",
+          "count": 1,
+          "seconds": 70.776,
+          "reported_tokens": 1093,
+          "prompt_tokens": 883,
+          "completion_tokens": 210
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.045,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen25-coder-7b-schema-duration-repair": {
+      "audit": null,
+      "experiment": "duration-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen25-coder-7b",
+        "developer": "qwen25-coder-7b",
+        "reviewer": "qwen25-coder-7b",
+        "proposer": "qwen25-coder-7b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+      "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+      "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 46.061,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.072,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen25-coder-7b",
+          "count": 1,
+          "seconds": 45.9,
+          "reported_tokens": 647,
+          "prompt_tokens": 523,
+          "completion_tokens": 124
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.045,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen3-4b-classic-availability-repair": {
+      "audit": null,
+      "experiment": "availability-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen3-4b",
+        "developer": "qwen3-4b",
+        "reviewer": "qwen3-4b",
+        "proposer": "qwen3-4b"
+      },
+      "connection": "loopback",
+      "workflow": "classic",
+      "json_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+      "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 330.536,
+      "events": [
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "planner",
+          "model": "qwen3-4b",
+          "count": 1,
+          "seconds": 30.408,
+          "reported_tokens": 618,
+          "prompt_tokens": 485,
+          "completion_tokens": 133
+        },
+        {
+          "kind": "model_error",
+          "role": "developer",
+          "model": "qwen3-4b",
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "plan",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ],
+      "infrastructure_failure": "CPU memory pressure during model download and provider deadline."
+    },
+    "qwen3-4b-classic-duration-repair": {
+      "audit": null,
+      "experiment": "duration-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen3-4b",
+        "developer": "qwen3-4b",
+        "reviewer": "qwen3-4b",
+        "proposer": "qwen3-4b"
+      },
+      "connection": "loopback",
+      "workflow": "classic",
+      "json_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+      "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+      "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 124.716,
+      "events": [
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen3-4b",
+          "count": 1,
+          "seconds": 79.247,
+          "reported_tokens": 1043,
+          "prompt_tokens": 641,
+          "completion_tokens": 402
+        },
+        {
+          "kind": "model",
+          "role": "planner",
+          "model": "qwen3-4b",
+          "count": 1,
+          "seconds": 45.371,
+          "reported_tokens": 606,
+          "prompt_tokens": 360,
+          "completion_tokens": 246
+        },
+        {
+          "kind": "plan",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.049,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen3-4b-repair-availability-repair": {
+      "audit": null,
+      "experiment": "availability-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen3-4b",
+        "developer": "qwen3-4b",
+        "reviewer": "qwen3-4b",
+        "proposer": "qwen3-4b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+      "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 87.644,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.042,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen3-4b",
+          "count": 1,
+          "seconds": 87.519,
+          "reported_tokens": 1409,
+          "prompt_tokens": 883,
+          "completion_tokens": 526
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.045,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen3-4b-repair-duration-repair": {
+      "audit": null,
+      "experiment": "duration-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen3-4b",
+        "developer": "qwen3-4b",
+        "reviewer": "qwen3-4b",
+        "proposer": "qwen3-4b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+      "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+      "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 38.807,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.049,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen3-4b",
+          "count": 1,
+          "seconds": 38.681,
+          "reported_tokens": 743,
+          "prompt_tokens": 523,
+          "completion_tokens": 220
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.038,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen35-4b-schema-availability-repair": {
+      "audit": null,
+      "experiment": "availability-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen35-4b",
+        "developer": "qwen35-4b",
+        "reviewer": "qwen35-4b",
+        "proposer": "qwen35-4b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+      "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+      "status": "failed",
+      "attempts": 1,
+      "integration_commit": null,
+      "elapsed_seconds": 107.726,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.046,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen35-4b",
+          "count": 1,
+          "seconds": 107.664,
+          "reported_tokens": 1682,
+          "prompt_tokens": 885,
+          "completion_tokens": 797
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "rejected",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen35-4b-schema-duration-repair": {
+      "audit": {
+        "passed": true,
+        "exit": 0,
+        "failure": null,
+        "check_sha256": "1fba04d11995770a7cf0d872e52622e7fa1c58bd9798aae185d7e87d3edb67fb"
+      },
+      "experiment": "duration-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen35-4b",
+        "developer": "qwen35-4b",
+        "reviewer": "qwen35-4b",
+        "proposer": "qwen35-4b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": true,
+      "attempt_limit": 1,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "f6b7d8febb7edd68d0de57738518bf41877918956fc14e6178e2fd99ebf28d0e",
+      "task_sha256": "915c31a2466a3284cd2e2451523f23d0e8e17472542471aa8f965b792bba8cc2",
+      "initial_commit": "052533d0972e705546ebed09238d97f6526b5d9c",
+      "status": "completed",
+      "attempts": 1,
+      "integration_commit": "f3625f3765cfd55902fad07e3a892aaef2b81581",
+      "elapsed_seconds": 119.264,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.088,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "candidate",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "completed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen35-4b",
+          "count": 1,
+          "seconds": 69.206,
+          "reported_tokens": 1030,
+          "prompt_tokens": 524,
+          "completion_tokens": 506
+        },
+        {
+          "kind": "model",
+          "role": "reviewer",
+          "model": "qwen35-4b",
+          "count": 1,
+          "seconds": 49.886,
+          "reported_tokens": 950,
+          "prompt_tokens": 609,
+          "completion_tokens": 341
+        },
+        {
+          "kind": "prepared",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "review_approved",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "test_passed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.038,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    },
+    "qwen35-4b-schema-retry-availability-repair": {
+      "audit": null,
+      "experiment": "availability-repair-v1",
+      "provider": "llama.cpp",
+      "role_models": {
+        "planner": "qwen35-4b",
+        "developer": "qwen35-4b",
+        "reviewer": "qwen35-4b",
+        "proposer": "qwen35-4b"
+      },
+      "connection": "loopback",
+      "workflow": "repair",
+      "json_mode": true,
+      "schema_mode": true,
+      "attempt_limit": 2,
+      "completion_token_limit": 1024,
+      "context_chars": 14000,
+      "model_seconds_limit": 300,
+      "checks_sha256": "218588b79d686000db73432e5f7170b9437d1b89637eb8f9e15971f4ca00d1ef",
+      "task_sha256": "7dc22803f71419bafbb43cd06155ea52e22f923f4758050dc973d2b479d95214",
+      "initial_commit": "6fbec95176f361287086a71c47ef7f74f037a965",
+      "status": "failed",
+      "attempts": 2,
+      "integration_commit": null,
+      "elapsed_seconds": 274.162,
+      "events": [
+        {
+          "kind": "baseline_failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": 0.043,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "failed",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "model",
+          "role": "developer",
+          "model": "qwen35-4b",
+          "count": 2,
+          "seconds": 273.058,
+          "reported_tokens": 3402,
+          "prompt_tokens": 1794,
+          "completion_tokens": 1608
+        },
+        {
+          "kind": "queued",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "rejected",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "resources",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "retry",
+          "role": null,
+          "model": null,
+          "count": 1,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        },
+        {
+          "kind": "started",
+          "role": null,
+          "model": null,
+          "count": 2,
+          "seconds": null,
+          "reported_tokens": null,
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      ]
+    }
+  },
+  "staged_duration": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Reject zero as the first digit",
+        "title_key": "reject zero as the first digit",
+        "description": "Fix parse_duration in src/duration.py so that every numeric part whose first character is the ASCII digit '0' raises ValueError, even when it contains only one digit. 0s, 0m, 0h, and 01s are invalid. Keep valid values as before. This step concerns zero at the start; leave other behavior unchanged.",
+        "status": "failed",
+        "attempts": 2,
+        "ready_at": 0.0,
+        "base": "052533d0972e705546ebed09238d97f6526b5d9c",
+        "candidate": null,
+        "result": null,
+        "after": []
+      },
+      {
+        "id": 2,
+        "title": "Reject non-ASCII numeric parts",
+        "title_key": "reject non-ascii numeric parts",
+        "description": "In src/duration.py reject any non-ASCII character in the numeric part. In Python str.isascii() can test this; str.isdigit() alone accepts Arabic-Indic digits. Require both ASCII and digits, while keeping the zero guard, width, suffix and factors. ١s and 1١m must raise ValueError.",
+        "status": "blocked",
+        "attempts": 0,
+        "ready_at": 0.0,
+        "base": null,
+        "candidate": null,
+        "result": null,
+        "after": [
+          1
+        ]
+      }
+    ],
+    "metrics": [
+      {
+        "kind": "baseline_failed",
+        "role": null,
+        "model": null,
+        "count": 1,
+        "seconds": 0.064,
+        "reported_tokens": null,
+        "prompt_tokens": null,
+        "completion_tokens": null
+      },
+      {
+        "kind": "blocked",
+        "role": null,
+        "model": null,
+        "count": 1,
+        "seconds": null,
+        "reported_tokens": null,
+        "prompt_tokens": null,
+        "completion_tokens": null
+      },
+      {
+        "kind": "candidate",
+        "role": null,
+        "model": null,
+        "count": 2,
+        "seconds": null,
+        "reported_tokens": null,
+        "prompt_tokens": null,
+        "completion_tokens": null
+      },
+      {
+        "kind": "failed",
+        "role": null,
+        "model": null,
+        "count": 1,
+        "seconds": null,
+        "reported_tokens": null,
+        "prompt_tokens": null,
+        "completion_tokens": null
+      },
+      {
+        "kind": "model",
+        "role": "developer",
+        "model": "qwen25-coder-7b",
+        "count": 2,
+        "seconds": 81.746,
+        "reported_tokens": 1431,
+        "prompt_tokens": 1162,
+        "completion_tokens": 269
+      },
+      {
+        "kind": "queued",
+        "role": null,
+        "model": null,
+        "count": 2,
+        "seconds": null,
+        "reported_tokens": null,
+        "prompt_tokens": null,
+        "completion_tokens": null
+      },
+      {
+        "kind": "resources",
+        "role": null,
+        "model": null,
+        "count": 2,
+        "seconds": null,
+        "reported_tokens": null,
+        "prompt_tokens": null,
+        "completion_tokens": null
+      },
+      {
+        "kind": "retry",
+        "role": null,
+        "model": null,
+        "count": 1,
+        "seconds": null,
+        "reported_tokens": null,
+        "prompt_tokens": null,
+        "completion_tokens": null
+      },
+      {
+        "kind": "started",
+        "role": null,
+        "model": null,
+        "count": 2,
+        "seconds": null,
+        "reported_tokens": null,
+        "prompt_tokens": null,
+        "completion_tokens": null
+      },
+      {
+        "kind": "test_failed",
+        "role": null,
+        "model": null,
+        "count": 2,
+        "seconds": 0.091,
+        "reported_tokens": null,
+        "prompt_tokens": null,
+        "completion_tokens": null
+      }
+    ],
+    "events": [
+      {
+        "id": 16,
+        "time": 1796115022.5179482,
+        "task": 2,
+        "attempt": 0,
+        "kind": "blocked",
+        "detail": "A prerequisite could not be integrated",
+        "data": {}
+      },
+      {
+        "id": 15,
+        "time": 1796115022.3488173,
+        "task": 1,
+        "attempt": 2,
+        "kind": "failed",
+        "detail": "Candidate failed the test command",
+        "data": {}
+      },
+      {
+        "id": 14,
+        "time": 1796115022.3480883,
+        "task": 1,
+        "attempt": 2,
+        "kind": "test_failed",
+        "detail": "test_hours (test_duration.DurationTests.test_hours) ... ok\ntest_invalid_input (test_duration.DurationTests.test_invalid_input) ... \n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s') ... FAIL\ntest_multidigit_input (test_duration.DurationTests.test_multidigit_input) ... ok\ntest_seconds_and_minutes (test_duration.DurationTests.test_seconds_and_minutes) ... ok\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 28, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=1)\n",
+        "data": {
+          "seconds": 0.045,
+          "code": 1,
+          "reason": "",
+          "commit": "f11f3553587a19dca1d039ba5d3160d0807f2ff6"
+        }
+      },
+      {
+        "id": 13,
+        "time": 1796115022.3020952,
+        "task": 1,
+        "attempt": 2,
+        "kind": "candidate",
+        "detail": "Added a check to raise ValueError for durations starting with '0' except for '01s'.",
+        "data": {
+          "commit": "f11f3553587a19dca1d039ba5d3160d0807f2ff6",
+          "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+        }
+      },
+      {
+        "id": 12,
+        "time": 1796115022.2845738,
+        "task": 1,
+        "attempt": 2,
+        "kind": "model",
+        "detail": "developer",
+        "data": {
+          "role": "developer",
+          "model": "qwen25-coder-7b",
+          "seconds": 41.214,
+          "tokens": 791,
+          "prompt_tokens": 642,
+          "completion_tokens": 149
+        }
+      },
+      {
+        "id": 11,
+        "time": 1796114981.0577862,
+        "task": 1,
+        "attempt": 2,
+        "kind": "resources",
+        "detail": "Worker and host sample",
+        "data": {
+          "worker_rss_kib": 17896,
+          "host_load_1m": 1.0654296875
+        }
+      },
+      {
+        "id": 10,
+        "time": 1796114981.0563083,
+        "task": 1,
+        "attempt": 2,
+        "kind": "started",
+        "detail": "Reject zero as the first digit",
+        "data": {
+          "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+        }
+      },
+      {
+        "id": 9,
+        "time": 1796114978.8265982,
+        "task": 1,
+        "attempt": 1,
+        "kind": "retry",
+        "detail": "Candidate failed the test command",
+        "data": {}
+      },
+      {
+        "id": 8,
+        "time": 1796114978.8258135,
+        "task": 1,
+        "attempt": 1,
+        "kind": "test_failed",
+        "detail": "test_hours (test_duration.DurationTests.test_hours) ... ok\ntest_invalid_input (test_duration.DurationTests.test_invalid_input) ... \n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0m') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0h') ... FAIL\ntest_multidigit_input (test_duration.DurationTests.test_multidigit_input) ... ok\ntest_seconds_and_minutes (test_duration.DurationTests.test_seconds_and_minutes) ... ok\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 28, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0m')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 28, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0h')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 28, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=3)\n",
+        "data": {
+          "seconds": 0.046,
+          "code": 1,
+          "reason": "",
+          "commit": "211330acac6346a2ccd0d0bdd0fee1f0c9dfca9e"
+        }
+      },
+      {
+        "id": 7,
+        "time": 1796114978.7789493,
+        "task": 1,
+        "attempt": 1,
+        "kind": "candidate",
+        "detail": "Add check for leading zero in parse_duration function",
+        "data": {
+          "commit": "211330acac6346a2ccd0d0bdd0fee1f0c9dfca9e",
+          "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+        }
+      },
+      {
+        "id": 6,
+        "time": 1796114978.75993,
+        "task": 1,
+        "attempt": 1,
+        "kind": "model",
+        "detail": "developer",
+        "data": {
+          "role": "developer",
+          "model": "qwen25-coder-7b",
+          "seconds": 40.532,
+          "tokens": 640,
+          "prompt_tokens": 520,
+          "completion_tokens": 120
+        }
+      },
+      {
+        "id": 5,
+        "time": 1796114938.226881,
+        "task": 1,
+        "attempt": 1,
+        "kind": "baseline_failed",
+        "detail": "test_hours (test_duration.DurationTests.test_hours) ... ok\ntest_invalid_input (test_duration.DurationTests.test_invalid_input) ... \n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0m') ... FAIL\n  test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0h') ... FAIL\ntest_multidigit_input (test_duration.DurationTests.test_multidigit_input) ... ok\ntest_seconds_and_minutes (test_duration.DurationTests.test_seconds_and_minutes) ... ok\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 28, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='01s')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 28, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0m')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 28, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_input (test_duration.DurationTests.test_invalid_input) (value='0h')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_duration.py\", line 28, in test_invalid_input\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=4)\n",
+        "data": {
+          "base": "052533d0972e705546ebed09238d97f6526b5d9c",
+          "seconds": 0.064,
+          "code": 1,
+          "reason": ""
+        }
+      },
+      {
+        "id": 4,
+        "time": 1796114938.1534176,
+        "task": 1,
+        "attempt": 1,
+        "kind": "resources",
+        "detail": "Worker and host sample",
+        "data": {
+          "worker_rss_kib": 17876,
+          "host_load_1m": 0.35546875
+        }
+      },
+      {
+        "id": 3,
+        "time": 1796114938.1516364,
+        "task": 1,
+        "attempt": 1,
+        "kind": "started",
+        "detail": "Reject zero as the first digit",
+        "data": {
+          "base": "052533d0972e705546ebed09238d97f6526b5d9c"
+        }
+      },
+      {
+        "id": 2,
+        "time": 1796114934.9364595,
+        "task": 2,
+        "attempt": null,
+        "kind": "queued",
+        "detail": "Reject non-ASCII numeric parts",
+        "data": {
+          "after": [
+            1
+          ]
+        }
+      },
+      {
+        "id": 1,
+        "time": 1796114934.9339883,
+        "task": 1,
+        "attempt": null,
+        "kind": "queued",
+        "detail": "Reject zero as the first digit",
+        "data": {
+          "after": []
+        }
+      }
+    ],
+    "phase_one_tests": "import sys\nimport unittest\n\nsys.path.insert(0, \"/project/src\")\n\nfrom duration import parse_duration\n\n\nclass DurationTests(unittest.TestCase):\n    def test_seconds_and_minutes(self):\n        for value, expected in ((\"25s\", 25), (\"2m\", 120), (\"1s\", 1)):\n            with self.subTest(value=value):\n                self.assertEqual(parse_duration(value), expected)\n\n    def test_hours(self):\n        self.assertEqual(parse_duration(\"2h\"), 7200)\n\n    def test_multidigit_input(self):\n        self.assertEqual(parse_duration(\"120m\"), 7200)\n        self.assertEqual(parse_duration(\"999999999h\"), 3599999996400)\n\n    def test_invalid_input(self):\n        invalid = (\n            \"\", \"2\", \"1d\", \" 1h\", \"1h \", \"0s\", \"-1m\", \"2.5s\", \"01s\", \"0m\", \"0h\", \"1Ｓ\", \"1000000000s\",\n        )\n        for value in invalid:\n            with self.subTest(value=value):\n                with self.assertRaises(ValueError):\n                    parse_duration(value)\n",
+    "phase_two_tests": "import sys\nimport unittest\n\nsys.path.insert(0, \"/project/src\")\n\nfrom duration import parse_duration\n\n\nclass DurationTests(unittest.TestCase):\n    def test_seconds_and_minutes(self):\n        for value, expected in ((\"25s\", 25), (\"2m\", 120), (\"1s\", 1)):\n            with self.subTest(value=value):\n                self.assertEqual(parse_duration(value), expected)\n\n    def test_hours(self):\n        self.assertEqual(parse_duration(\"2h\"), 7200)\n\n    def test_multidigit_input(self):\n        self.assertEqual(parse_duration(\"120m\"), 7200)\n        self.assertEqual(parse_duration(\"999999999h\"), 3599999996400)\n\n    def test_invalid_input(self):\n        invalid = (\n            \"\", \"2\", \"1d\", \" 1h\", \"1h \", \"0s\", \"-1m\", \"2.5s\", \"01s\", \"0m\", \"0h\", \"1Ｓ\", \"1000000000s\",\n            \"١s\", \"1١m\",\n        )\n        for value in invalid:\n            with self.subTest(value=value):\n                with self.assertRaises(ValueError):\n                    parse_duration(value)\n"
+  },
+  "instrumented_availability_retry": {
+    "doctor_original": {
+      "platform": "linux",
+      "sandbox": {
+        "ok": true,
+        "seconds": 0.028
+      },
+      "provider": {
+        "connection": "loopback",
+        "models": {
+          "qwen35-4b": {
+            "ok": false,
+            "error": "Local model request failed: ProviderError: Completion exceeded the configured generation limit"
+          }
+        },
+        "endpoint": "http://127.0.0.1:18085/v1/chat/completions",
+        "ok": false
+      }
+    },
+    "doctor_updated": {
+      "platform": "linux",
+      "sandbox": {
+        "ok": true,
+        "seconds": 0.076
+      },
+      "provider": {
+        "connection": "loopback",
+        "models": {
+          "qwen35-4b": {
+            "ok": true,
+            "seconds": 127.493,
+            "tokens": 294
+          }
+        },
+        "endpoint": "http://127.0.0.1:18085/v1/chat/completions",
+        "ok": true
+      }
+    },
+    "proposals": [
+      {
+        "role": "developer",
+        "attempt": 1,
+        "reply": {
+          "summary": "Fixed merge_busy to ignore zero-length intervals and properly merge touching intervals, and fixed free_slots to handle zero-length intervals and properly compute nonempty complement.",
+          "edits": [
+            {
+              "path": "src/availability.py",
+              "old": "def merge_busy(intervals):\n    \"\"\"Return a sorted union of busy intervals.\"\"\"\n    merged = []\n    for start, end in sorted(intervals):\n        if start >= end:\n            raise ValueError(\"reversed interval\")\n        if not merged or start >= merged[-1][1]:\n            merged.append((start, end))\n        else:\n            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))\n    return merged",
+              "new": "def merge_busy(intervals):\n    \"\"\"Return a sorted union of busy intervals.\"\"\"\n    merged = []\n    for start, end in sorted(intervals):\n        if start >= end:\n            continue\n        if not merged or start >= merged[-1][1]:\n            merged.append((start, end))\n        else:\n            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))\n    return merged"
+            },
+            {
+              "path": "src/availability.py",
+              "old": "def free_slots(window, intervals):\n    \"\"\"Return the portions of the window not covered by busy intervals.\"\"\"\n    cursor, end = window\n    if cursor > end:\n        raise ValueError(\"reversed window\")\n    free = []\n    for start, stop in merge_busy(intervals):\n        if stop <= cursor or start >= end:\n            continue\n        if start > cursor:\n            free.append((cursor, start))\n        cursor = min(stop, end)\n    if cursor < end:\n        free.append((cursor, end))\n    return free",
+              "new": "def free_slots(window, intervals):\n    \"\"\"Return the portions of the window not covered by busy intervals.\"\"\"\n    cursor, end = window\n    if cursor > end:\n        raise ValueError(\"reversed window\")\n    free = []\n    for start, stop in merge_busy(intervals):\n        if stop <= cursor or start >= end:\n            continue\n        if start > cursor:\n            free.append((cursor, start))\n        cursor = min(stop, end)\n    if cursor < end:\n        free.append((cursor, end))\n    return free"
+            }
+          ]
+        }
+      },
+      {
+        "role": "developer",
+        "attempt": 2,
+        "reply": {
+          "summary": "Fix merge_busy to ignore zero-length intervals instead of rejecting them, and fix free_slots to properly handle empty windows and validate all intervals",
+          "edits": [
+            {
+              "path": "src/availability.py",
+              "old": "def merge_busy(intervals):\n    \"\"\"Return a sorted union of busy intervals.\"\"\"\n    merged = []\n    for start, end in sorted(intervals):\n        if start >= end:\n            raise ValueError(\"reversed interval\")\n        if not merged or start >= merged[-1][1]:\n            merged.append((start, end))\n        else:\n            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))\n    return merged",
+              "new": "def merge_busy(intervals):\n    \"\"\"Return a sorted union of busy intervals.\"\"\"\n    merged = []\n    for start, end in sorted(intervals):\n        if start > end:\n            raise ValueError(\"reversed interval\")\n        if start == end:\n            continue\n        if not merged or start >= merged[-1][1]:\n            merged.append((start, end))\n        else:\n            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))\n    return merged"
+            },
+            {
+              "path": "src/availability.py",
+              "old": "def free_slots(window, intervals):\n    \"\"\"Return the portions of the window not covered by busy intervals.\"\"\"\n    cursor, end = window\n    if cursor > end:\n        raise ValueError(\"reversed window\")\n    free = []\n    for start, stop in merge_busy(intervals):\n        if stop <= cursor or start >= end:\n            continue\n        if start > cursor:\n            free.append((cursor, start))\n        cursor = min(stop, end)\n    if cursor < end:\n        free.append((cursor, end))\n    return free",
+              "new": "def free_slots(window, intervals):\n    \"\"\"Return the portions of the window not covered by busy intervals.\"\"\"\n    cursor, end = window\n    if cursor > end:\n        raise ValueError(\"reversed window\")\n    free = []\n    for start, stop in merge_busy(intervals):\n        if stop <= cursor or start >= end:\n            continue\n        if start > cursor:\n            free.append((cursor, start))\n        cursor = min(stop, end)\n    if cursor < end:\n        free.append((cursor, end))\n    return free"
+            }
+          ]
+        }
+      }
+    ],
+    "first_proposal_sandbox_replay": {
+      "candidate_tests": {
+        "passed": false,
+        "output": "test_does_not_mutate_input (test_availability.AvailabilityTests.test_does_not_mutate_input) ... ok\ntest_free_slots_clips_to_window (test_availability.AvailabilityTests.test_free_slots_clips_to_window) ... ok\ntest_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered) ... ok\ntest_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals) ... ok\ntest_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals) ... FAIL\ntest_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching) ... FAIL\ntest_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window) ... FAIL\n\n======================================================================\nFAIL: test_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 11, in test_merge_unsorted_intervals\n    self.assertEqual(merge_busy([(7, 9), (3, 5), (1, 4), (5, 6), (8, 10)]),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     [(1, 6), (7, 10)])\n                     ^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(1, 5), (5, 6), (7, 10)] != [(1, 6), (7, 10)]\n\nFirst differing element 0:\n(1, 5)\n(1, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(7, 10)\n\n- [(1, 5), (5, 6), (7, 10)]\n?      --------\n\n+ [(1, 6), (7, 10)]\n\n======================================================================\nFAIL: test_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 19, in test_negative_endpoints_and_touching\n    self.assertEqual(merge_busy([(-3, -1), (-1, 2), (-10, -5)]), [(-10, -5), (-3, 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-10, -5), (-3, -1), (-1, 2)] != [(-10, -5), (-3, 2)]\n\nFirst differing element 1:\n(-3, -1)\n(-3, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 2)\n\n- [(-10, -5), (-3, -1), (-1, 2)]\n?                  ----------\n\n+ [(-10, -5), (-3, 2)]\n\n======================================================================\nFAIL: test_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 39, in test_validates_every_interval_and_window\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 7 tests in 0.002s\n\nFAILED (failures=3)\n"
+      },
+      "audit": {
+        "passed": false,
+        "output": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, 5), (-4, -3)], window=(6, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -3), (-3, 5)] != [(-4, 5)]\n\nFirst differing element 0:\n(-4, -3)\n(-4, 5)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, 5)\n\n- [(-4, -3), (-3, 5)]\n+ [(-4, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, 1), (1, 5), (-5, -5), (-5, -4)], window=(2, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, 1), (1, 5)] != [(-5, 5)]\n\nFirst differing element 0:\n(-5, 1)\n(-5, 5)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(1, 5)\n\n- [(-5, 1), (1, 5)]\n+ [(-5, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-4, -1), (3, 6), (-6, 1), (1, 2), (2, 4)], window=(-6, -2))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 1), (1, 2), (2, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, 1)\n(-6, 6)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(1, 2)\n\n- [(-6, 1), (1, 2), (2, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, 0), (-5, -1), (0, 1)], window=(1, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, 0), (0, 1)] != [(-5, 1)]\n\nFirst differing element 0:\n(-5, 0)\n(-5, 1)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(0, 1)\n\n- [(-5, 0), (0, 1)]\n+ [(-5, 1)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, 6), (5, 6), (-4, 5), (-2, 6), (-6, -5)], window=(-2, 0))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(5, 5), (-3, -2), (-2, 4)], window=(-5, 4))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-3, -2), (-2, 4)] != [(-3, 4)]\n\nFirst differing element 0:\n(-3, -2)\n(-3, 4)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-2, 4)\n\n- [(-3, -2), (-2, 4)]\n+ [(-3, 4)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, 6), (-4, -3)], window=(-2, -1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -3), (-3, 6)] != [(-4, 6)]\n\nFirst differing element 0:\n(-4, -3)\n(-4, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, 6)\n\n- [(-4, -3), (-3, 6)]\n+ [(-4, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-1, 6), (-5, -3), (-2, -1)], window=(-3, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, -3), (-2, -1), (-1, 6)] != [(-5, -3), (-2, 6)]\n\nFirst differing element 1:\n(-2, -1)\n(-2, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 6)\n\n- [(-5, -3), (-2, -1), (-1, 6)]\n?                 ----------\n\n+ [(-5, -3), (-2, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, -3), (-6, -5), (-2, -1), (-4, 2), (0, 6), (-1, 3), (0, 3), (2, 6)], window=(0, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(0, 4), (-1, 1), (-4, 5), (-5, -4), (-1, 6), (-3, -2)], window=(4, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, -4), (-4, 6)] != [(-5, 6)]\n\nFirst differing element 0:\n(-5, -4)\n(-5, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-4, 6)\n\n- [(-5, -4), (-4, 6)]\n+ [(-5, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(0, 6), (0, 2), (-2, 0)], window=(0, 3))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-2, 0), (0, 6)] != [(-2, 6)]\n\nFirst differing element 0:\n(-2, 0)\n(-2, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(0, 6)\n\n- [(-2, 0), (0, 6)]\n+ [(-2, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-6, -5), (-1, 5), (-5, 2), (-5, 3), (0, 6), (4, 4), (4, 5), (-2, 1)], window=(-6, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, 6), (-4, 0), (-6, -5)], window=(5, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, -4), (-4, 6), (-6, -5), (-5, 0)], window=(-1, -1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, -1), (-4, -3)], window=(-4, -4))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -3), (-3, -1)] != [(-4, -1)]\n\nFirst differing element 0:\n(-4, -3)\n(-4, -1)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, -1)\n\n- [(-4, -3), (-3, -1)]\n+ [(-4, -1)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-1, 3), (-5, -3), (2, 4), (-5, -3), (3, 4), (-3, 3), (-6, -5)], window=(-2, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, -3), (-3, 4)] != [(-6, 4)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 4)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(-5, -3)\n\n- [(-6, -5), (-5, -3), (-3, 4)]\n+ [(-6, 4)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, -2), (-2, 6), (-1, 6)], window=(3, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-3, -2), (-2, 6)] != [(-3, 6)]\n\nFirst differing element 0:\n(-3, -2)\n(-3, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-2, 6)\n\n- [(-3, -2), (-2, 6)]\n+ [(-3, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, -3), (-3, 2)], window=(-4, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, -3), (-3, 2)] != [(-5, 2)]\n\nFirst differing element 0:\n(-5, -3)\n(-5, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, 2)\n\n- [(-5, -3), (-3, 2)]\n+ [(-5, 2)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-6, -4), (-4, -2)], window=(2, 3))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -4), (-4, -2)] != [(-6, -2)]\n\nFirst differing element 0:\n(-6, -4)\n(-6, -2)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-4, -2)\n\n- [(-6, -4), (-4, -2)]\n+ [(-6, -2)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-4, -3), (1, 2), (4, 6), (2, 4), (-4, -1), (-6, 3), (0, 2)], window=(-7, 4))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 4), (4, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, 4)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(4, 6)\n\n- [(-6, 4), (4, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(3, 3), (-6, 1), (-6, -5), (5, 6), (-6, -4), (2, 3), (-6, -6), (1, 6)], window=(-4, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 1), (1, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, 1)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(1, 6)\n\n- [(-6, 1), (1, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(3, 6), (-5, -3), (3, 5), (-2, 3)], window=(-5, 1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, -3), (-2, 3), (3, 6)] != [(-5, -3), (-2, 6)]\n\nFirst differing element 1:\n(-2, 3)\n(-2, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(3, 6)\n\n- [(-5, -3), (-2, 3), (3, 6)]\n?                 --------\n\n+ [(-5, -3), (-2, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-4, 2), (-5, 6), (-6, -5), (2, 3), (-4, 4)], window=(-5, 4))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-4, -2), (-1, 0), (-4, -4), (-5, -5), (-6, -4)], window=(6, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -4), (-4, -2), (-1, 0)] != [(-6, -2), (-1, 0)]\n\nFirst differing element 0:\n(-6, -4)\n(-6, -2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 0)\n\n- [(-6, -4), (-4, -2), (-1, 0)]\n?       ----------\n\n+ [(-6, -2), (-1, 0)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(0, 6), (1, 6), (1, 1), (3, 5), (-3, 3), (-6, -3)], window=(-4, -3))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -3), (-3, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -3)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, 6)\n\n- [(-6, -3), (-3, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-1, 1), (1, 5), (-4, -1)], window=(-3, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -1), (-1, 1), (1, 5)] != [(-4, 5)]\n\nFirst differing element 0:\n(-4, -1)\n(-4, 5)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(-1, 1)\n\n- [(-4, -1), (-1, 1), (1, 5)]\n+ [(-4, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(1, 3), (-5, 1)], window=(-2, 1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, 1), (1, 3)] != [(-5, 3)]\n\nFirst differing element 0:\n(-5, 1)\n(-5, 3)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(1, 3)\n\n- [(-5, 1), (1, 3)]\n+ [(-5, 3)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(6, 6), (-2, 0), (-4, 4), (-3, 0), (-4, -1), (-6, -3), (2, 4), (4, 5)], window=(-5, -1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 4), (4, 5)] != [(-6, 5)]\n\nFirst differing element 0:\n(-6, 4)\n(-6, 5)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(4, 5)\n\n- [(-6, 4), (4, 5)]\n+ [(-6, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, 4), (-1, 0), (-1, 1), (0, 4), (0, 3), (-6, -5)], window=(-7, -1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 4)] != [(-6, 4)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 4)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 4)\n\n- [(-6, -5), (-5, 4)]\n+ [(-6, 4)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-6, 2), (5, 6), (4, 5), (-2, 4), (-6, 1)], window=(-4, 1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 4), (4, 5), (5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, 4)\n(-6, 6)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(4, 5)\n\n- [(-6, 4), (4, 5), (5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(1, 4), (-3, 0), (-2, 1), (2, 6), (2, 5)], window=(-6, 2))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-3, 1), (1, 6)] != [(-3, 6)]\n\nFirst differing element 0:\n(-3, 1)\n(-3, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(1, 6)\n\n- [(-3, 1), (1, 6)]\n+ [(-3, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(0, 0), (-2, 5), (-1, -1), (-1, 4), (-4, -3), (1, 5), (-3, -2), (3, 3)], window=(0, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -3), (-3, -2), (-2, 5)] != [(-4, 5)]\n\nFirst differing element 0:\n(-4, -3)\n(-4, 5)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(-3, -2)\n\n- [(-4, -3), (-3, -2), (-2, 5)]\n+ [(-4, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-6, 2), (2, 3)], window=(-4, -4))\n----------------------------------"
+      }
+    },
+    "second_proposal_sandbox_replay": {
+      "candidate_tests": {
+        "passed": false,
+        "output": "test_does_not_mutate_input (test_availability.AvailabilityTests.test_does_not_mutate_input) ... ok\ntest_free_slots_clips_to_window (test_availability.AvailabilityTests.test_free_slots_clips_to_window) ... ok\ntest_free_slots_empty_and_fully_covered (test_availability.AvailabilityTests.test_free_slots_empty_and_fully_covered) ... ok\ntest_merge_nested_empty_and_duplicate_intervals (test_availability.AvailabilityTests.test_merge_nested_empty_and_duplicate_intervals) ... ok\ntest_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals) ... FAIL\ntest_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching) ... FAIL\ntest_validates_every_interval_and_window (test_availability.AvailabilityTests.test_validates_every_interval_and_window) ... ok\n\n======================================================================\nFAIL: test_merge_unsorted_intervals (test_availability.AvailabilityTests.test_merge_unsorted_intervals)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 11, in test_merge_unsorted_intervals\n    self.assertEqual(merge_busy([(7, 9), (3, 5), (1, 4), (5, 6), (8, 10)]),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     [(1, 6), (7, 10)])\n                     ^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(1, 5), (5, 6), (7, 10)] != [(1, 6), (7, 10)]\n\nFirst differing element 0:\n(1, 5)\n(1, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(7, 10)\n\n- [(1, 5), (5, 6), (7, 10)]\n?      --------\n\n+ [(1, 6), (7, 10)]\n\n======================================================================\nFAIL: test_negative_endpoints_and_touching (test_availability.AvailabilityTests.test_negative_endpoints_and_touching)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/test_availability.py\", line 19, in test_negative_endpoints_and_touching\n    self.assertEqual(merge_busy([(-3, -1), (-1, 2), (-10, -5)]), [(-10, -5), (-3, 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-10, -5), (-3, -1), (-1, 2)] != [(-10, -5), (-3, 2)]\n\nFirst differing element 1:\n(-3, -1)\n(-3, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 2)\n\n- [(-10, -5), (-3, -1), (-1, 2)]\n?                  ----------\n\n+ [(-10, -5), (-3, 2)]\n\n----------------------------------------------------------------------\nRan 7 tests in 0.001s\n\nFAILED (failures=2)\n"
+      },
+      "audit": {
+        "passed": false,
+        "output": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, 5), (-4, -3)], window=(6, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -3), (-3, 5)] != [(-4, 5)]\n\nFirst differing element 0:\n(-4, -3)\n(-4, 5)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, 5)\n\n- [(-4, -3), (-3, 5)]\n+ [(-4, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, 1), (1, 5), (-5, -5), (-5, -4)], window=(2, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, 1), (1, 5)] != [(-5, 5)]\n\nFirst differing element 0:\n(-5, 1)\n(-5, 5)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(1, 5)\n\n- [(-5, 1), (1, 5)]\n+ [(-5, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-4, -1), (3, 6), (-6, 1), (1, 2), (2, 4)], window=(-6, -2))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 1), (1, 2), (2, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, 1)\n(-6, 6)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(1, 2)\n\n- [(-6, 1), (1, 2), (2, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, 0), (-5, -1), (0, 1)], window=(1, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, 0), (0, 1)] != [(-5, 1)]\n\nFirst differing element 0:\n(-5, 0)\n(-5, 1)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(0, 1)\n\n- [(-5, 0), (0, 1)]\n+ [(-5, 1)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, 6), (5, 6), (-4, 5), (-2, 6), (-6, -5)], window=(-2, 0))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(5, 5), (-3, -2), (-2, 4)], window=(-5, 4))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-3, -2), (-2, 4)] != [(-3, 4)]\n\nFirst differing element 0:\n(-3, -2)\n(-3, 4)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-2, 4)\n\n- [(-3, -2), (-2, 4)]\n+ [(-3, 4)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, 6), (-4, -3)], window=(-2, -1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -3), (-3, 6)] != [(-4, 6)]\n\nFirst differing element 0:\n(-4, -3)\n(-4, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, 6)\n\n- [(-4, -3), (-3, 6)]\n+ [(-4, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-1, 6), (-5, -3), (-2, -1)], window=(-3, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, -3), (-2, -1), (-1, 6)] != [(-5, -3), (-2, 6)]\n\nFirst differing element 1:\n(-2, -1)\n(-2, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 6)\n\n- [(-5, -3), (-2, -1), (-1, 6)]\n?                 ----------\n\n+ [(-5, -3), (-2, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, -3), (-6, -5), (-2, -1), (-4, 2), (0, 6), (-1, 3), (0, 3), (2, 6)], window=(0, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(0, 4), (-1, 1), (-4, 5), (-5, -4), (-1, 6), (-3, -2)], window=(4, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, -4), (-4, 6)] != [(-5, 6)]\n\nFirst differing element 0:\n(-5, -4)\n(-5, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-4, 6)\n\n- [(-5, -4), (-4, 6)]\n+ [(-5, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(0, 6), (0, 2), (-2, 0)], window=(0, 3))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-2, 0), (0, 6)] != [(-2, 6)]\n\nFirst differing element 0:\n(-2, 0)\n(-2, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(0, 6)\n\n- [(-2, 0), (0, 6)]\n+ [(-2, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-6, -5), (-1, 5), (-5, 2), (-5, 3), (0, 6), (4, 4), (4, 5), (-2, 1)], window=(-6, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, 6), (-4, 0), (-6, -5)], window=(5, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, -4), (-4, 6), (-6, -5), (-5, 0)], window=(-1, -1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, -1), (-4, -3)], window=(-4, -4))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -3), (-3, -1)] != [(-4, -1)]\n\nFirst differing element 0:\n(-4, -3)\n(-4, -1)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, -1)\n\n- [(-4, -3), (-3, -1)]\n+ [(-4, -1)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-1, 3), (-5, -3), (2, 4), (-5, -3), (3, 4), (-3, 3), (-6, -5)], window=(-2, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, -3), (-3, 4)] != [(-6, 4)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 4)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(-5, -3)\n\n- [(-6, -5), (-5, -3), (-3, 4)]\n+ [(-6, 4)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-3, -2), (-2, 6), (-1, 6)], window=(3, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-3, -2), (-2, 6)] != [(-3, 6)]\n\nFirst differing element 0:\n(-3, -2)\n(-3, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-2, 6)\n\n- [(-3, -2), (-2, 6)]\n+ [(-3, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, -3), (-3, 2)], window=(-4, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, -3), (-3, 2)] != [(-5, 2)]\n\nFirst differing element 0:\n(-5, -3)\n(-5, 2)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, 2)\n\n- [(-5, -3), (-3, 2)]\n+ [(-5, 2)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-6, -4), (-4, -2)], window=(2, 3))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -4), (-4, -2)] != [(-6, -2)]\n\nFirst differing element 0:\n(-6, -4)\n(-6, -2)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-4, -2)\n\n- [(-6, -4), (-4, -2)]\n+ [(-6, -2)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-4, -3), (1, 2), (4, 6), (2, 4), (-4, -1), (-6, 3), (0, 2)], window=(-7, 4))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 4), (4, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, 4)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(4, 6)\n\n- [(-6, 4), (4, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(3, 3), (-6, 1), (-6, -5), (5, 6), (-6, -4), (2, 3), (-6, -6), (1, 6)], window=(-4, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 1), (1, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, 1)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(1, 6)\n\n- [(-6, 1), (1, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(3, 6), (-5, -3), (3, 5), (-2, 3)], window=(-5, 1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, -3), (-2, 3), (3, 6)] != [(-5, -3), (-2, 6)]\n\nFirst differing element 1:\n(-2, 3)\n(-2, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(3, 6)\n\n- [(-5, -3), (-2, 3), (3, 6)]\n?                 --------\n\n+ [(-5, -3), (-2, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-4, 2), (-5, 6), (-6, -5), (2, 3), (-4, 4)], window=(-5, 4))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 6)\n\n- [(-6, -5), (-5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-4, -2), (-1, 0), (-4, -4), (-5, -5), (-6, -4)], window=(6, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -4), (-4, -2), (-1, 0)] != [(-6, -2), (-1, 0)]\n\nFirst differing element 0:\n(-6, -4)\n(-6, -2)\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n(-1, 0)\n\n- [(-6, -4), (-4, -2), (-1, 0)]\n?       ----------\n\n+ [(-6, -2), (-1, 0)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(0, 6), (1, 6), (1, 1), (3, 5), (-3, 3), (-6, -3)], window=(-4, -3))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -3), (-3, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, -3)\n(-6, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-3, 6)\n\n- [(-6, -3), (-3, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-1, 1), (1, 5), (-4, -1)], window=(-3, 7))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -1), (-1, 1), (1, 5)] != [(-4, 5)]\n\nFirst differing element 0:\n(-4, -1)\n(-4, 5)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(-1, 1)\n\n- [(-4, -1), (-1, 1), (1, 5)]\n+ [(-4, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(1, 3), (-5, 1)], window=(-2, 1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-5, 1), (1, 3)] != [(-5, 3)]\n\nFirst differing element 0:\n(-5, 1)\n(-5, 3)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(1, 3)\n\n- [(-5, 1), (1, 3)]\n+ [(-5, 3)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(6, 6), (-2, 0), (-4, 4), (-3, 0), (-4, -1), (-6, -3), (2, 4), (4, 5)], window=(-5, -1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 4), (4, 5)] != [(-6, 5)]\n\nFirst differing element 0:\n(-6, 4)\n(-6, 5)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(4, 5)\n\n- [(-6, 4), (4, 5)]\n+ [(-6, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-5, 4), (-1, 0), (-1, 1), (0, 4), (0, 3), (-6, -5)], window=(-7, -1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, -5), (-5, 4)] != [(-6, 4)]\n\nFirst differing element 0:\n(-6, -5)\n(-6, 4)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(-5, 4)\n\n- [(-6, -5), (-5, 4)]\n+ [(-6, 4)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-6, 2), (5, 6), (4, 5), (-2, 4), (-6, 1)], window=(-4, 1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-6, 4), (4, 5), (5, 6)] != [(-6, 6)]\n\nFirst differing element 0:\n(-6, 4)\n(-6, 6)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(4, 5)\n\n- [(-6, 4), (4, 5), (5, 6)]\n+ [(-6, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(1, 4), (-3, 0), (-2, 1), (2, 6), (2, 5)], window=(-6, 2))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-3, 1), (1, 6)] != [(-3, 6)]\n\nFirst differing element 0:\n(-3, 1)\n(-3, 6)\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(1, 6)\n\n- [(-3, 1), (1, 6)]\n+ [(-3, 6)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(0, 0), (-2, 5), (-1, -1), (-1, 4), (-4, -3), (1, 5), (-3, -2), (3, 3)], window=(0, 6))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/checks/audit.py\", line 28, in test_independent_coverage\n    self.assertEqual(merge_busy(intervals), segments(occupied))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [(-4, -3), (-3, -2), (-2, 5)] != [(-4, 5)]\n\nFirst differing element 0:\n(-4, -3)\n(-4, 5)\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n(-3, -2)\n\n- [(-4, -3), (-3, -2), (-2, 5)]\n+ [(-4, 5)]\n\n======================================================================\nFAIL: test_independent_coverage (__main__.Audit.test_independent_coverage) (intervals=[(-6, 2), (2, 3)], window=(-4, -4))\n----------------------------------"
+      }
+    }
+  },
+  "independent_audit_tests": {
+    "duration": "import itertools\nimport re\nimport sys\nimport unittest\n\nsys.path.insert(0, \"/project/src\")\nfrom duration import parse_duration\n\n\nclass Audit(unittest.TestCase):\n    def test_reference_grammar(self):\n        parts = [\"\", \"0\", \"1\", \"9\", \"10\", \"01\", \"999999999\", \"1234567890\", \"1١\", \"₁\", \"０\", \"١\", \"+1\", \"-1\", \"\\n1\", \"1 \", \" 1\", \"１\"]\n        for part, suffix in itertools.product(parts, (\"\", \"s\", \"m\", \"h\", \"x\", \"ss\", \"\\ns\", \"S\", \"Ｓ\")):\n            value = part + suffix\n            with self.subTest(value=value):\n                match = re.fullmatch(r\"([1-9][0-9]{0,8})([smh])\", value)\n                if match:\n                    self.assertEqual(parse_duration(value), int(match[1]) * {\"s\": 1, \"m\": 60, \"h\": 3600}[match[2]])\n                else:\n                    with self.assertRaises(ValueError):\n                        parse_duration(value)\n\n\nunittest.main()\n",
+    "availability": "import random\nimport sys\nimport unittest\n\nsys.path.insert(0, \"/project/src\")\nfrom availability import free_slots, merge_busy\n\n\ndef segments(points):\n    result = []\n    for point in sorted(points):\n        if result and result[-1][1] == point:\n            result[-1] = (result[-1][0], point + 1)\n        else:\n            result.append((point, point + 1))\n    return result\n\n\nclass Audit(unittest.TestCase):\n    def test_independent_coverage(self):\n        rng = random.Random(20261201)\n        for _ in range(500):\n            intervals = [tuple(sorted(rng.choices(range(-6, 7), k=2))) for _ in range(rng.randrange(9))]\n            initial = intervals[:]\n            left, right = sorted(rng.choices(range(-7, 8), k=2))\n            occupied = {point for start, end in intervals for point in range(start, end)}\n            with self.subTest(intervals=intervals, window=(left, right)):\n                self.assertEqual(merge_busy(intervals), segments(occupied))\n                self.assertEqual(free_slots((left, right), intervals), segments(set(range(left, right)) - occupied))\n                self.assertEqual(intervals, initial)\n\n\nunittest.main()\n"
+  }
+}
