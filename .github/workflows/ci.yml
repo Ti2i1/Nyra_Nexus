@@ -42,7 +42,7 @@ jobs:
             if [[ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || true)" != 1 ]]; then
               exit 1
             fi
-            sudo apparmor_parser -r - <<'PROFILE'
+            sudo apparmor_parser -r <<'PROFILE'
           abi <abi/4.0>,
           include <tunables/global>
           profile nyra-nexus-ci-bwrap /usr/bin/bwrap flags=(unconfined) {

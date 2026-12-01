@@ -10,9 +10,11 @@
 
 # Nyra_Nexus
 
+**[Proprietary source notice · All rights reserved](LICENSE)**
+
 Nyra_Nexus is a research system for running an AI-assisted software development loop on hardware you control. A worker takes tasks from a durable queue, asks a local model for changes, tests the resulting Git commit in isolation and records the outcome. An operator can bring in Claude, Gemini or Codex when the local team needs help.
 
-The research question is how much useful development work a small local model can do when the system gives it a tested starting point, focused feedback, and access to stronger models with a deliberate budget. The project is at **research preview** stage. The initial release is intended for a private repository. [Release notes](CHANGELOG.md) · [License](LICENSE)
+The research question is how much useful development work a small local model can do when the system gives it a tested starting point, focused feedback, and access to stronger models with a deliberate budget. The project is at **research preview** stage. The initial release is intended for a private repository. [Release notes](CHANGELOG.md) · [Licensing decision](docs/licensing.md)
 
 ## From a task to a checked commit
 
@@ -30,6 +32,8 @@ The default development loop runs locally. Each worker handles one model request
 Run the executable from an extracted portable archive. From source on Linux use `./launch.sh`. With Python 3.11 or newer on Windows use `Launch-Nyra_Nexus.cmd`. The launcher prints a private loopback session URL and opens it in your system browser.
 
 The console shows detected models and actual hardware readings, manages projects and worker controls, and displays checked Git diffs, journals and quota reservations. On Linux and WSL2, **Run workflow lab** verifies the pipeline with real Git and sandbox checks. Native Windows provides management and inference setup. Development execution still requires the Linux sandbox. [Console and upgrade guide](docs/console.md) · [Technology decision](docs/runtime-decision.md)
+
+Version 0.2.0 uses Python for the worker and local control plane. The browser interface uses static HTML, CSS and JavaScript. Portable packages bundle the Python runtime. The current footprint measurements cover an idle Linux worker and control plane. They exclude the browser and do not compare a Rust or Go implementation. [Measurement data](research/results/console-runtime.json)
 
 ## Run the reference workflow
 
