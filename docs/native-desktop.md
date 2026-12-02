@@ -4,6 +4,10 @@ The Go/Wails desktop in `desktop/` opens its own system-WebView window. Its sepa
 
 The foundation provides registry and event operations. The dashboard reports execution as unavailable. Continue using the [existing console](console.md) and Linux-preflight worker for legacy tasks.
 
+## Local provider profiles
+
+The **Providers** page stores OpenAI-compatible loopback HTTP profiles. Enter the explicit port and `/v1` base path, then enter a model ID manually or use **Discover models**. Discovery makes one bounded `GET /v1/models` call. It rejects redirects, URL credentials, custom paths and non-loopback hosts. The UI shows the model IDs returned and the measured request duration. The profile stores a name, endpoint, model ID and enabled state. New profiles and duplicates start disabled. Generation, credentials and remote adapters are pending in the native core.
+
 ## Build from source
 
 Use Go 1.25 or newer, Node 24, npm and Git. Windows launch uses the installed WebView2 Runtime. Ubuntu 24.04 builds need a C compiler, pkg-config, GTK 3 and WebKitGTK 4.1 development libraries. CI definitions are in [Native desktop foundation](../.github/workflows/native-desktop.yml). The [Wails installation guide](https://v2.wails.io/docs/v2.12.0/gettingstarted/installation/) covers system WebView dependencies.
@@ -41,4 +45,6 @@ go build -tags production,webkit2_41 -o dist/Nyra_Nexus .
 
 ## Data and rollback
 
-The default registry lives in `%LOCALAPPDATA%\Nyra_Nexus\desktop-v1` on Windows and `$XDG_DATA_HOME/nyra-nexus/desktop-v1` on Linux, falling back to `~/.local/share/nyra-nexus/desktop-v1`. Only one core can hold the registry lock. Close the app before copying the registry directory. Schema 1 creates its SQLite tables transactionally and rejects unknown versions. The existing `projects.json` and worker journals remain in their original locations. To roll back, close the desktop and start the existing console with its original data directory. Legacy registry import is pending.
+The default registry lives in `%LOCALAPPDATA%\Nyra_Nexus\desktop-v1` on Windows and `$XDG_DATA_HOME/nyra-nexus/desktop-v1` on Linux, falling back to `~/.local/share/nyra-nexus/desktop-v1`. Only one core can hold the registry lock. Close the app before copying the registry directory. Opening a schema 1 database creates an independent snapshot in `backups/registry-v1-*.sqlite3` before the transactional upgrade to schema 2. Unknown versions are rejected.
+
+To run the previous desktop version against the pre-upgrade state, close the current app, copy the backup into a new private data directory as `registry.sqlite3`, and launch the previous desktop with `--data-dir` pointing there. The current schema 2 database remains available for returning to this version. The original Python console can still be started with its original data directory. Legacy `projects.json` and worker journals are outside the desktop migration. Import is pending.

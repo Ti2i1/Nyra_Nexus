@@ -78,6 +78,28 @@ func (d *Desktop) Events(after int64) ([]core.Event, error) {
 	return events, err
 }
 
+func (d *Desktop) Providers(after string) ([]core.Provider, error) {
+	var items []core.Provider
+	err := d.call("providers.list", core.ProjectCursor{After: after}, &items)
+	return items, err
+}
+
+func (d *Desktop) SaveProvider(item core.Provider) (core.Provider, error) {
+	var saved core.Provider
+	err := d.call("providers.save", item, &saved)
+	return saved, err
+}
+
+func (d *Desktop) RemoveProvider(id string) error {
+	return d.call("providers.remove", id, &struct{}{})
+}
+
+func (d *Desktop) CheckProvider(endpoint string) (core.ProviderCheck, error) {
+	var result core.ProviderCheck
+	err := d.call("providers.check", endpoint, &result)
+	return result, err
+}
+
 func (d *Desktop) shutdown(context.Context) {
 	d.mu.Lock()
 	defer d.mu.Unlock()

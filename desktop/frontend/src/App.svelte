@@ -1,8 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { desktop, type CoreEvent, type Health, type Project } from './core';
+  import Providers from './Providers.svelte';
 
-  let page = $state<'dashboard' | 'projects'>('dashboard');
+  let page = $state<'dashboard' | 'projects' | 'providers'>('dashboard');
   let health = $state<Health | undefined>();
   let error = $state('');
   let busy = $state(false);
@@ -120,6 +121,8 @@
       onclick={() => (page = 'dashboard')}>Dashboard</button>
     <button class:active={page === 'projects'} aria-current={page === 'projects' ? 'page' : undefined}
       onclick={() => (page = 'projects')}>Projects</button>
+    <button class:active={page === 'providers'} aria-current={page === 'providers' ? 'page' : undefined}
+      onclick={() => (page = 'providers')}>Providers</button>
   </nav>
 
   <main>
@@ -159,7 +162,7 @@
           {/if}
         </section>
       </div>
-    {:else}
+    {:else if page === 'projects'}
       <div class="heading"><h1>Projects</h1></div>
       <div class="project-layout">
         <section>
@@ -186,6 +189,8 @@
           </form>
         </section>
       </div>
+    {:else}
+      <Providers connected={!!health} />
     {/if}
   </main>
 </div>

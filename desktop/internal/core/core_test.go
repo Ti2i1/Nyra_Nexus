@@ -77,7 +77,7 @@ func TestRegistryPreservesWorkingTreeAndReplaysAfterReopen(t *testing.T) {
 }
 
 func TestUnknownSchemaIsPreserved(t *testing.T) {
-	root := t.TempDir()
+	root := privateState(t)
 	db, err := sql.Open("sqlite", filepath.Join(root, "registry.sqlite3"))
 	if err != nil {
 		t.Fatal(err)
@@ -97,7 +97,7 @@ func TestUnknownSchemaIsPreserved(t *testing.T) {
 }
 
 func TestPipeRejectsIncompatibleAndUnnegotiatedRequests(t *testing.T) {
-	store, err := Open(t.TempDir())
+	store, err := Open(filepath.Join(t.TempDir(), "state"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func TestPipeRejectsIncompatibleAndUnnegotiatedRequests(t *testing.T) {
 }
 
 func TestPipeEnforcesMethodAllowlistAndFrameLimit(t *testing.T) {
-	store, err := Open(t.TempDir())
+	store, err := Open(filepath.Join(t.TempDir(), "state"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -149,4 +149,13 @@ func TestPipeEnforcesMethodAllowlistAndFrameLimit(t *testing.T) {
 	if err := Serve(store, strings.NewReader(strings.Repeat("x", 600_000)), io.Discard); err == nil {
 		t.Fatal("oversized frame accepted")
 	}
+}
+
+func privateState(t *testing.T) string {
+	t.Helper()
+	root := filepath.Join(t.TempDir(), "state")
+	if err := os.Mkdir(root, 0700); err != nil {
+		t.Fatal(err)
+	}
+	return root
 }

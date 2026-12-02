@@ -18,7 +18,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-const SchemaVersion = 1
+const SchemaVersion = 2
 const pageSize = 50
 
 type Project struct {
@@ -60,45 +60,62 @@ func Open(root string) (*Store, error) {
 		store.Close()
 		return nil, err
 	}
-	if err := migrate(db); err != nil {
+	if err := migrate(db, root); err != nil {
 		store.Close()
 		return nil, err
 	}
 	return store, nil
 }
 
-func migrate(db *sql.DB) error {
+func migrate(db *sql.DB, root string) error {
+	var version int
+	if err := db.QueryRow("PRAGMA user_version").Scan(&version); err != nil {
+		return err
+	}
+	if version == SchemaVersion {
+		return nil
+	}
+	if version < 0 || version > SchemaVersion {
+		return fmt.Errorf("registry schema %d is unsupported", version)
+	}
+	if version > 0 {
+		backups := filepath.Join(root, "backups")
+		if err := os.MkdirAll(backups, 0700); err != nil {
+			return err
+		}
+		backup := filepath.Join(backups, fmt.Sprintf("registry-v%d-%d.sqlite3", version, time.Now().UnixNano()))
+		if _, err := db.Exec("VACUUM INTO ?", backup); err != nil {
+			return fmt.Errorf("registry backup: %w", err)
+		}
+	}
 	tx, err := db.Begin()
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
-	var version int
-	if err := tx.QueryRow("PRAGMA user_version").Scan(&version); err != nil {
-		return err
-	}
-	switch version {
-	case SchemaVersion:
-		return nil
-	case 0:
-		_, err = tx.Exec(`
-			CREATE TABLE projects (
-				id TEXT PRIMARY KEY, name TEXT NOT NULL, root TEXT NOT NULL UNIQUE,
-				created_at TEXT NOT NULL
-			);
-			CREATE TABLE events (
-				sequence INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL,
-				project_id TEXT NOT NULL REFERENCES projects(id), time TEXT NOT NULL
-			);
-			PRAGMA user_version = 1;
-		`)
-		if err != nil {
+	for version < SchemaVersion {
+		if _, err := tx.Exec(registryMigrations[version]); err != nil {
 			return err
 		}
-		return tx.Commit()
-	default:
-		return fmt.Errorf("registry schema %d is unsupported", version)
+		version++
 	}
+	return tx.Commit()
+}
+
+var registryMigrations = [...]string{
+	`CREATE TABLE projects (
+		id TEXT PRIMARY KEY, name TEXT NOT NULL, root TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL
+	);
+	CREATE TABLE events (
+		sequence INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL,
+		project_id TEXT NOT NULL REFERENCES projects(id), time TEXT NOT NULL
+	);
+	PRAGMA user_version = 1;`,
+	`CREATE TABLE providers (
+		id TEXT PRIMARY KEY, name TEXT NOT NULL, endpoint TEXT NOT NULL, model TEXT NOT NULL,
+		enabled INTEGER NOT NULL CHECK(enabled IN (0,1))
+	);
+	PRAGMA user_version = 2;`,
 }
 
 func (s *Store) Close() error {
@@ -158,10 +175,8 @@ func (s *Store) Register(name, path string) (Project, error) {
 		return Project{}, err
 	}
 	defer tx.Rollback()
-	id := make([]byte, 16)
-	rand.Read(id)
 	item := Project{
-		ID: hex.EncodeToString(id), Name: name, Root: root, CreatedAt: time.Now().UTC().Format(time.RFC3339Nano),
+		ID: newID(), Name: name, Root: root, CreatedAt: time.Now().UTC().Format(time.RFC3339Nano),
 	}
 	result, err := tx.Exec(
 		"INSERT INTO projects(id,name,root,created_at) VALUES(?,?,?,?) ON CONFLICT(root) DO NOTHING",
@@ -186,6 +201,12 @@ func (s *Store) Register(name, path string) (Project, error) {
 		return Project{}, err
 	}
 	return item, tx.Commit()
+}
+
+func newID() string {
+	var id [16]byte
+	rand.Read(id[:])
+	return hex.EncodeToString(id[:])
 }
 
 func repositoryRoot(path string) (string, error) {

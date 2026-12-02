@@ -18,11 +18,28 @@ export interface CoreEvent {
   time: string;
 }
 
+export interface Provider {
+  id: string;
+  name: string;
+  endpoint: string;
+  model: string;
+  enabled: boolean;
+}
+
+export interface ProviderCheck {
+  models: string[];
+  durationMs: number;
+}
+
 interface Desktop {
   Reconnect(): Promise<Health>;
   Projects(after: string): Promise<Project[]>;
   RegisterProject(name: string, root: string): Promise<Project>;
   Events(after: number): Promise<CoreEvent[]>;
+  Providers(after: string): Promise<Provider[]>;
+  SaveProvider(item: Provider): Promise<Provider>;
+  RemoveProvider(id: string): Promise<void>;
+  CheckProvider(endpoint: string): Promise<ProviderCheck>;
 }
 
 declare global {

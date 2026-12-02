@@ -84,6 +84,31 @@ func (s *Store) dispatch(request wire.Request) (any, error) {
 		}
 		result, err := s.Events(params.After)
 		return storageResult(result, err)
+	case "providers.list":
+		var params ProjectCursor
+		if err := wire.Decode(request.Params, &params); err != nil || len(params.After) > 32 {
+			return nil, errors.New("invalid provider cursor")
+		}
+		result, err := s.Providers(params.After)
+		return storageResult(result, err)
+	case "providers.save":
+		var item Provider
+		if err := wire.Decode(request.Params, &item); err != nil || len(item.ID) > 32 {
+			return nil, errors.New("invalid provider profile")
+		}
+		return s.SaveProvider(item)
+	case "providers.remove":
+		var id string
+		if err := wire.Decode(request.Params, &id); err != nil || len(id) != 32 {
+			return nil, errors.New("invalid provider ID")
+		}
+		return struct{}{}, s.RemoveProvider(id)
+	case "providers.check":
+		var endpoint string
+		if err := wire.Decode(request.Params, &endpoint); err != nil {
+			return nil, errors.New("invalid provider endpoint")
+		}
+		return CheckProvider(endpoint)
 	default:
 		return nil, errors.New("unknown IPC method")
 	}
