@@ -87,3 +87,7 @@ Implement native project branch/status and editable team/plan snapshots before c
 ## Consolidated order · edition layout and Windows staging
 
 The current edition contract is recorded in the canonical specification. Windows builds go to `releases/windows/Nyra_Nexus.exe` with a local manifest. The Linux Server and Linux Desktop directories reserve their respective installation artifacts. The existing Go module stays in `desktop/` until the headless entry point needs shared package visibility. The Python research implementation retains its historical locations and package interfaces.
+
+Windows development build 6be0e7e passed frontend type checking, production bundling, the Go tests and the launch smoke test. The smoke used a fresh registry and a PATH restricted to Windows System32. It observed the main window and SQLite file, verified that a second launch exited successfully, then closed the original window normally. The stable artifact and exact SHA-256 are in releases/windows/build.json. This host has WebView2 installed. Clean-machine installation and background operation remain open.
+
+On the Linux filesystem in Ubuntu WSL2, the legacy Python suite ran 48 tests with two failures and fourteen errors. The fresh demo stopped at the Windows executable interop guard. TCP probes on the four configured discovery ports (8080, 1337, 11434 and 1234) found no listener. Native Windows containment and a real local multi-agent workflow remain open. Linux Server and Linux Desktop packaging and launch also require further work.

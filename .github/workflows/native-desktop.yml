@@ -52,9 +52,9 @@ jobs:
         run: |
           go test -tags production -v ./...
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          go build -tags production -ldflags "-H windowsgui" -o dist/Nyra_Nexus.exe .
+          go build -tags production -ldflags "-H windowsgui" -o ../releases/windows/Nyra_Nexus.exe .
       - name: Test and build on Linux
         if: runner.os == 'Linux'
         run: |
           go test -tags production,webkit2_41 -v ./...
-          go build -tags production,webkit2_41 -o dist/Nyra_Nexus .
+          go build -tags production,webkit2_41 -o ../releases/linux-desktop/Nyra_Nexus .

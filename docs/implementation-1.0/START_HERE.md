@@ -21,7 +21,7 @@ Read the [consolidated development order](PRODUCT_ORDER.md) first. It extends re
 | File | Purpose |
 |---|---|
 | `CODEX_START.md` | Single implementation mandate |
-| `AGENTS_PROPOSED.md` | Rules to reconcile with existing AGENTS.md |
+| [AGENTS.md](../../AGENTS.md) | Repository contributor instructions |
 | `docs/00_DECISIONS.md` | Requirements and defaults |
 | `docs/01_PRODUCT.md` | User journeys and complete V1 scope |
 | `docs/02_ARCHITECTURE.md` | Core, persistence, execution, providers and integration |

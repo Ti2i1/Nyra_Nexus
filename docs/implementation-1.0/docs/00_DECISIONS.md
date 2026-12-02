@@ -23,7 +23,7 @@ The [edition decision](../PRODUCT_ORDER.md#3-drei-eigenständige-editionen) exte
 | B06 | B | First actual adapter: local OpenAI-compatible. Other adapters for documented official OpenAI/Codex/Claude/Gemini and compatible formats; optional Bedrock etc. Entitlements/credentials verified, not assumed. |
 | B07 | B | One local generation at a time initially; configurable slots, sharing a model service, fair queue and resource limits. |
 | B08 | B | Arctic Bloom Light default, Dark also; English UI, localization-ready; configurable compact layouts, graph, terminal, chat. |
-| B09 | B | Window close options: continue/pause/exit; no automatic OS startup or remote control. Durable state, bounded logs, safe export/import. |
+| B09 | B | Window close options: continue/pause/exit; desktop background mode is optional. Linux Server supports systemd startup and authenticated web access. Durable state, bounded logs, safe export/import. |
 | B10 | B | Portable and installer targets for Windows, Linux packages; OS WebView requirements documented. Existing license unchanged. |
 | B11 | B | First pilot disposable inventory/CRUD project or existing equivalent fixture; real calls, distinct roles, independent tests. |
 | B12 | B | V1 includes basic custom workflow/task dependency editor and reusable team presets, not a full visual automation IDE. |
