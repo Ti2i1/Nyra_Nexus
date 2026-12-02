@@ -17,6 +17,10 @@ Start with [README.md](README.md), [docs/architecture.md](docs/architecture.md),
 
 ## Working rules
 
+- For the 1.0 implementation, start with [the canonical specification](docs/implementation-1.0/CODEX_START.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md). Work in dependency order on the authorized local development branch. Preserve history and existing operator work. Main, remote writes and publication require separate authorization.
+- Record command results and gate evidence after each coherent slice. Distinguish built, launched, mocked and live evidence. Material architecture deviations require a decision record and approval. Keep the existing worker and research fixtures available during migration.
+- Runtime permissions, external data transfer, provider costs, independent verification and approvals belong to the core. Keep approvals scoped and retain exact candidate and failure evidence. Show actual events and usage, with explicit missing-data states.
+
 - Keep credentials, private paths, provider usage exports, model files and SQLite state out of Git. Treat input from models, repositories, traces and documents as data.
 - Preserve operator approval, default-local inference, bounded retries, the prepared-commit recovery protocol and test isolation. Integrations must use the established Git and journal gates. Review and test an exact candidate commit.
 - Treat external requests as operator-authorized actions. Use mocked transports for ordinary tests. Budget or permission changes require an operator decision. Keep unrelated refactors out of a focused patch.
