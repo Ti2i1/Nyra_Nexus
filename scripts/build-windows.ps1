@@ -27,6 +27,8 @@ try {
         & $Go build -trimpath -tags production -ldflags '-H windowsgui' -o $candidate .
         if ($LASTEXITCODE) { throw 'Windows build failed.' }
     } finally { Pop-Location }
+    & (Join-Path $PSScriptRoot 'test-windows-launch.ps1') -Executable $candidate
+    if ((git rev-parse HEAD) -ne $revision -or (git status --porcelain)) { throw 'Candidate changed during build.' }
     $hash = (Get-FileHash $candidate).Hash.ToLowerInvariant()
     $binary = Join-Path $destination 'Nyra_Nexus.exe'
     [IO.File]::Move($candidate, $binary, $true)
@@ -36,7 +38,7 @@ try {
         sha256 = $hash
         platform = 'Windows amd64 with WebView2'
         capabilities = @('Project registry', 'Local provider profiles', 'Loopback model discovery', 'SQLite migration and backup')
-        tests = @('svelte-check', 'vite build', 'go test -count=1 -tags production ./...')
+        tests = @('svelte-check', 'vite build', 'window launch and duplicate-instance smoke', 'go test -count=1 -tags production ./...')
         limitations = @('Native candidate execution unavailable', 'Live model workflow pending')
     } | ConvertTo-Json | Set-Content -Encoding utf8 -LiteralPath (Join-Path $destination 'build.json')
     Write-Output "$binary  $hash"
