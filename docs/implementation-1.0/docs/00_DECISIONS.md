@@ -1,5 +1,7 @@
 # 00 — Decision register, revision 1.0
 
+The [edition decision](../PRODUCT_ORDER.md#3-drei-eigenständige-editionen) extends B01 and B10 to an independent authenticated headless Linux server. Desktop editions keep private IPC and independent local operation.
+
 **R** = explicit owner requirements from this design discussion. **B** = selected baseline default for implementation, not individually confirmed by the owner; adjustable where appropriate. **D** = delegated detail. **G** = non-negotiable safety/integrity gate. The owner requested a complete, flexible specification and implementation in the current folder. Routine B/D choices do not require a separate chat before coding. Material deviations from requirements or architecture must be documented and approved; continue unaffected work rather than stopping the whole project.
 
 | ID | Type | Decision |

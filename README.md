@@ -1,20 +1,32 @@
 <div align="center">
-  <img src="docs/assets/cover.svg" alt="Nyra_Nexus — hybrid AI orchestration for continuous software development" width="100%">
+  <img src="docs/assets/cover.svg" alt="Nyra_Nexus â€” hybrid AI orchestration for continuous software development" width="100%">
   <br>
-  <a href="docs/install.md">Installation</a> ·
-  <a href="docs/architecture.md">Architecture</a> ·
-  <a href="research/README.md">Research</a> ·
-  <a href="SECURITY.md">Security</a> ·
+  <a href="docs/install.md">Installation</a> Â·
+  <a href="docs/architecture.md">Architecture</a> Â·
+  <a href="research/README.md">Research</a> Â·
+  <a href="SECURITY.md">Security</a> Â·
   <a href="ROADMAP.md">Roadmap</a>
 </div>
 
 # Nyra_Nexus
 
-**[Proprietary source notice · All rights reserved](LICENSE)**
+**[Proprietary source notice Â· All rights reserved](LICENSE)**
 
-Nyra_Nexus is a research system for running an AI-assisted software development loop on hardware you control. A worker takes tasks from a durable queue, asks a local model for changes, tests the resulting Git commit in isolation and records the outcome. An operator can bring in Claude, Gemini or Codex when the local team needs help.
+Nyra_Nexus is a local-first workbench for collaborative software development. Its Arctic Bloom desktop connects to a private Go core that stores registered Git projects and provider profiles in SQLite.
 
-The research question is how much useful development work a small local model can do when the system gives it a tested starting point, focused feedback, and access to stronger models with a deliberate budget. The project is at **research preview** stage. The initial release is intended for a private repository. [Release notes](CHANGELOG.md) · [Licensing decision](docs/licensing.md)
+## Try the Windows development build
+
+In this development checkout, double-click **`releases/windows/Nyra_Nexus.exe`**. The application opens its own window, starts its core and initializes the registry. Windows needs WebView2, and project registration uses Git. Model discovery uses a separately configured loopback service. See the [build and installation guide](docs/native-desktop.md) and [verified capabilities](docs/IMPLEMENTATION_STATUS.md).
+
+![Windows desktop showing a real project registration](docs/assets/windows-dashboard.jpg)
+
+| Edition | Local build directory | Current evidence |
+| --- | --- | --- |
+| Windows Desktop | `releases/windows/` | Window launch, persistent projects, loopback provider metadata and registry upgrade/rollback tested. Native task execution pending. |
+| Linux Server | `releases/linux-server/` | Planned headless Debian/Ubuntu application with authenticated web access and systemd. Package pending. |
+| Linux Desktop | `releases/linux-desktop/` | Shared Wails/Svelte desktop source. Core tests ran in Ubuntu WSL2. Native GUI package and launch pending. |
+
+The reference PC has a Core i7-5820K, 64 GB RAM and RTX 2060 Super. Minimum supported hardware is under evaluation. The Python research runtime remains available for local inference, sandboxed Linux workers and independent verification. Its features and measurements below describe the research distribution. [Research results](research/README.md) · [Contributor guide](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## From a task to a checked commit
 
@@ -25,13 +37,13 @@ The research question is how much useful development work a small local model ca
 - **Frontier assistance** uses an operator-previewed packet and a durable reservation for requests, tokens and estimated cost per provider and project. Claude and Gemini use official API adapters. Codex uses a separate optional report review through its official CLI, with at most one scheduled attempt per project in 24 hours.
 - **Controlled integration** keeps candidate code in a detached worktree. Acceptance tests and review run before Nexus updates its integration ref. Research audits verify exact commits. The direct frontier patch workflow also runs its independent audit before promotion.
 
-The default development loop runs locally. Each worker handles one model request at a time. This makes the initial deployment practical with a single model slot and lets the operator account for model changes, memory pressure and inference time. The Windows configuration can run inference on the host while the worker and test sandbox run under WSL2. [Architecture](docs/architecture.md) · [Hybrid operation](docs/hybrid.md) · [Windows and WSL2](docs/wsl2.md)
+The default development loop runs locally. Each worker handles one model request at a time. This makes the initial deployment practical with a single model slot and lets the operator account for model changes, memory pressure and inference time. The Windows configuration can run inference on the host while the worker and test sandbox run under WSL2. [Architecture](docs/architecture.md) Â· [Hybrid operation](docs/hybrid.md) Â· [Windows and WSL2](docs/wsl2.md)
 
 ## Start the local console
 
 Run the executable from an extracted portable archive. From source on Linux use `./launch.sh`. With Python 3.11 or newer on Windows use `Launch-Nyra_Nexus.cmd`. The launcher prints a private loopback session URL and opens it in your system browser.
 
-The console shows detected models and actual hardware readings, manages projects and worker controls, and displays checked Git diffs, journals and quota reservations. On Linux and WSL2, **Run workflow lab** verifies the pipeline with real Git and sandbox checks. Native Windows provides management and inference setup. Development execution still requires the Linux sandbox. [Console and upgrade guide](docs/console.md) · [Technology decision](docs/runtime-decision.md)
+The console shows detected models and actual hardware readings, manages projects and worker controls, and displays checked Git diffs, journals and quota reservations. On Linux and WSL2, **Run workflow lab** verifies the pipeline with real Git and sandbox checks. Native Windows provides management and inference setup. Development execution still requires the Linux sandbox. [Console and upgrade guide](docs/console.md) Â· [Technology decision](docs/runtime-decision.md)
 
 Version 0.2.0 uses Python for the worker and local control plane. The browser interface uses static HTML, CSS and JavaScript. Portable packages bundle the Python runtime. The current footprint measurements cover an idle Linux worker and control plane. They exclude the browser and do not compare a Rust or Go implementation. [Measurement data](research/results/console-runtime.json)
 
@@ -62,8 +74,8 @@ In the mentor experiment, forwarding an unchecked 9B suggestion reduced the numb
 
 ## Operate within the trust boundary
 
-Keep the managed repository, trusted checks, private state and writable paths separate. The sandbox mounts code and checks read-only, limits process resources and denies candidate network access. The local model endpoint and operator control plane belong to the trusted side. Review gates and in-process audits provide useful evidence for cooperative candidates. See the security policy for the boundaries of that evidence, especially when testing deliberately hostile code. [Security policy](SECURITY.md) · [Example configurations](docs/install.md#configure-a-project)
+Keep the managed repository, trusted checks, private state and writable paths separate. The sandbox mounts code and checks read-only, limits process resources and denies candidate network access. The local model endpoint and operator control plane belong to the trusted side. Review gates and in-process audits provide useful evidence for cooperative candidates. See the security policy for the boundaries of that evidence, especially when testing deliberately hostile code. [Security policy](SECURITY.md) Â· [Example configurations](docs/install.md#configure-a-project)
 
 ## Project direction
 
-The next priority is a reproducible path from local development through a narrowly scoped escalation to an independently verified release. Longer studies will test cost per verified task, reuse of successful lessons, and release reliability on the target hardware. The network-management reference project will start with an offline inventory and proceed through separate, testable milestones. [Roadmap](ROADMAP.md) · [Contributor guide](CONTRIBUTING.md) · [Instructions for AI contributors](AGENTS.md)
+The next priority is a reproducible path from local development through a narrowly scoped escalation to an independently verified release. Longer studies will test cost per verified task, reuse of successful lessons, and release reliability on the target hardware. The network-management reference project will start with an offline inventory and proceed through separate, testable milestones. [Roadmap](ROADMAP.md) Â· [Contributor guide](CONTRIBUTING.md) Â· [Instructions for AI contributors](AGENTS.md)

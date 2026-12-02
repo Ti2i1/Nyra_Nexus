@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0 development
+
+- Added the Windows desktop project registry, local provider profiles and schema 2 migration with rollback evidence.
+- Consolidated the three-edition specification and introduced stable local application paths.
+
 ## 0.2.0 Operator console
 
 - Added the local console, project setup, task controls, logs, model discovery and budgeted escalation flows.

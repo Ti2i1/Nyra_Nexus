@@ -1,5 +1,7 @@
 # Nyra_Nexus — Implementation package 1.0
 
+Read the [consolidated development order](PRODUCT_ORDER.md) first. It extends revision 1.0 to Windows Desktop, Linux Server and Linux Desktop.
+
 **Date:** 2026-12-02 · **Purpose:** implementation, not another brainstorming round.
 
 ## Für den Nutzer

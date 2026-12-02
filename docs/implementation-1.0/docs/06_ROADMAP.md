@@ -1,5 +1,7 @@
 # 06 — Implementation sequence
 
+Apply the [eight delivery priorities](../PRODUCT_ORDER.md#15-entwicklungsprioritäten) to the milestones below. Repository and Windows launch come first, followed by the native verified workflow, live workspace, memory and mentoring, Linux Server, Linux Desktop and final acceptance.
+
 All milestones are within the requested local implementation scope. Work in dependency order, review evidence internally, and continue eligible work without requesting routine approval after every milestone. If an actual blocker affects a gate, report it and work on independent safe tasks. Never lower gates or claim completion. Specific security, cost, data, destructive, architecture-deviation and remote-write approvals remain mandatory.
 
 | M | Scope | Deliverable / exit gate |

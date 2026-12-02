@@ -1,5 +1,7 @@
 # Codex — take over the existing Nyra_Nexus project and implement the complete specification
 
+The [consolidated development order](PRODUCT_ORDER.md) governs edition scope, release locations, performance targets and priority. Apply the detailed milestone contracts below within that order.
+
 You are the lead implementation engineer for Nyra_Nexus. The owner wants a real, highly configurable, local-first desktop product for collaborative AI software development, not another prototype, speculative roadmap, or collection of forms. The initial scope is software development; keep the architecture open to other domains later without implementing them now.
 
 ## 1. Work here, not in a replacement repository

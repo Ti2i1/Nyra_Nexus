@@ -1,5 +1,7 @@
 # 04 — Security, autonomy and costs
 
+Server transport requires authenticated access, controlled shutdown and safe network defaults. Native Windows candidate execution requires independent filesystem, network and process containment evidence. The worker must refuse execution until those checks pass.
+
 ## Trust model
 
 User controls trusted project policy and approvals. Core enforces authority. Agents, model text, repository files, tool outputs, fetched documents and generated code are untrusted. A generated patch, a successful test or an instruction embedded in a repository cannot change application privileges. A model provider is an external data recipient even if a local proxy is used.

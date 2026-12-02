@@ -1,4 +1,6 @@
-# 02 — Architecture specification
+# 02 â€” Architecture specification
+
+All editions reuse Go domain services, SQLite migrations, provider contracts and UI components. Desktop uses Wails and inherited pipes. Linux Server requires a headless entry point and authenticated web transport. Remote desktop attachment is a later option.
 
 ## Target baseline (B01; reconcile with existing verified implementation during audit)
 
@@ -92,4 +94,4 @@ Native Windows and Linux builds, same semantics and independent platform verific
 
 Add Conversation (project scope, participants, mode, revision), Message (author, recipient, reply/link IDs, kind, bounded content, visibility), Attachment (hash, local artifact, type, explicit read/egress policy), TeamTemplate (version, agent references, role bindings and defaults), WorkflowProfile (version, allowed task types, routing rules and gates), Delegation (request ID, parent task, bounded scope, assigned role, outcome), Strategy (claim, provenance, scope, evaluation status, revision), and ConfigSnapshot (resolved immutable effective settings, version and hash). Use transactional mutation and explicit validation. Store lead decisions, actual communications and status changes as events. The graph derives from these records, not an imagined hierarchy. See docs/07 and 08 for semantics.
 
-Prefer separate narrow service interfaces (ProviderAdapter, ToolExecutor, ResourceSampler, ContextBuilder, Scheduler, Verifier, Policy, Storage). Dependencies flow inward to contracts; platform implementations sit behind interfaces. Plugin-ready interfaces are not an unrestricted code-loading mechanism. Treat schema, event and config formats as versioned contracts. Support unknown capabilities, cancellation, bounded streams and backward-compatible migration. No public remote control API for V1.
+Prefer separate narrow service interfaces (ProviderAdapter, ToolExecutor, ResourceSampler, ContextBuilder, Scheduler, Verifier, Policy, Storage). Dependencies flow inward to contracts; platform implementations sit behind interfaces. Plugin-ready interfaces are not an unrestricted code-loading mechanism. Treat schema, event and config formats as versioned contracts. Support unknown capabilities, cancellation, bounded streams and backward-compatible migration. Desktop control stays local. Server access requires the authenticated server transport.

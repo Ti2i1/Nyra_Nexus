@@ -1,5 +1,7 @@
 # 01 — Product specification
 
+The product has three independently runnable editions. Windows Desktop and Linux Desktop own their windows and local engines. Linux Server offers an authenticated web interface and systemd lifecycle on Debian and Ubuntu.
+
 ## Vision
 
 Nyra_Nexus ist ein lokales, modellunabhängiges Kontrollzentrum für kooperative Softwareentwicklung. Der Nutzer steuert Ziele und Rechte; die Anwendung koordiniert Agenten, Werkzeuge, Daten und Qualitätssicherung. Ein echtes Arbeitsergebnis ist wichtiger als eine große Agentenzahl oder spektakuläre Diagramme.

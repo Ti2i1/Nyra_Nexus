@@ -1,5 +1,7 @@
 # 10 — Repository takeover, continuity and delivery
 
+Stage local applications under releases/windows/, releases/linux-server/ and releases/linux-desktop/. The current Windows build is releases/windows/Nyra_Nexus.exe. Attach the source commit, version, checksum, platform, test evidence and limitations to each build. Publication requires separate operator approval.
+
 ## Takeover checklist
 
 1. Identify current working directory, repository root, remote identity, branch, exact base commit and dirty/untracked files. Do not use any command that destroys or hides user edits. Treat unrelated workspace data as out of scope. Use read-only inspection until baseline recorded. Do not clone a separate project or use a new template directory. Work in the existing project. If another agent is actively editing overlapping files, coordinate or report conflict, do not overwrite.

@@ -1,5 +1,7 @@
 # Nyra_Nexus contributor instructions
 
+The [consolidated order](docs/implementation-1.0/PRODUCT_ORDER.md) sets the edition scope and delivery priorities. Use the [gate inventory](docs/IMPLEMENTATION_STATUS.md) for current evidence.
+
 ## Orientation
 
 This is a Python 3.11+ research system for persistent, local-first development with optional frontier assistance. Product and repository name is **Nyra_Nexus**. Preserve the existing Python package `nexus`, console command `nexus`, configuration defaults and the `nexus-local` distribution unless an approved migration calls for a change.

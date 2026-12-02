@@ -1,5 +1,7 @@
 # 05 — Acceptance and evidence
 
+Test and record each edition independently. Windows acceptance includes double-click launch without development tools. Server acceptance includes headless install, authentication, systemd restart and safe network defaults. Measure ordinary UI response against 100 ms and record the full process tree. The 150 ms stress target below applies to ten active streams.
+
 All target values are selected engineering budgets, not measured current performance. Measure baseline and report shortfalls. Report exact machine, OS, commit, configuration, commands, test counts, durations and failures. CI and screenshots alone do not prove functional or sandbox correctness.
 
 ## Release gates
