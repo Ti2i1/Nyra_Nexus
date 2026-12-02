@@ -83,3 +83,7 @@ The test host reported an Intel Core i7-5820K, 68,617,482,240 bytes of physical 
 ### Exact continuation
 
 Implement native project branch/status and editable team/plan snapshots before connecting a worker. Use versioned app-owned state and preserve the original repo, process boundaries and prepared-commit recovery. Add operator approval bound to the exact candidate and target. Exercise the existing fixtures on native Linux or on a WSL2 instance that passes the documented preflight. Use the existing inventory fixture and a confirmed local provider for the live pilot. The next UI slices are scoped Chat, then real worker and telemetry events as their data sources become available.
+
+## Consolidated order · edition layout and Windows staging
+
+The current edition contract is recorded in the canonical specification. Windows builds go to `releases/windows/Nyra_Nexus.exe` with a local manifest. The Linux Server and Linux Desktop directories reserve their respective installation artifacts. The existing Go module stays in `desktop/` until the headless entry point needs shared package visibility. The Python research implementation retains its historical locations and package interfaces.

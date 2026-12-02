@@ -48,3 +48,7 @@ go build -tags production,webkit2_41 -o dist/Nyra_Nexus .
 The default registry lives in `%LOCALAPPDATA%\Nyra_Nexus\desktop-v1` on Windows and `$XDG_DATA_HOME/nyra-nexus/desktop-v1` on Linux, falling back to `~/.local/share/nyra-nexus/desktop-v1`. Only one core can hold the registry lock. Close the app before copying the registry directory. Opening a schema 1 database creates an independent snapshot in `backups/registry-v1-*.sqlite3` before the transactional upgrade to schema 2. Unknown versions are rejected.
 
 To run the previous desktop version against the pre-upgrade state, close the current app, copy the backup into a new private data directory as `registry.sqlite3`, and launch the previous desktop with `--data-dir` pointing there. The current schema 2 database remains available for returning to this version. The original Python console can still be started with its original data directory. Legacy `projects.json` and worker journals are outside the desktop migration. Import is pending.
+
+## Local development builds
+
+From PowerShell 7 on the Windows development host, run `./scripts/build-windows.ps1` from the repository root. The script builds the committed development candidate, runs frontend and Go checks, and stages the executable in `releases/windows/Nyra_Nexus.exe` with its local `build.json`. End users launch the executable directly.
