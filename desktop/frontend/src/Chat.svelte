@@ -7,7 +7,7 @@
   let providerId = $state('');
   let messages = $state<ChatMessage[]>([]);
   let draft = $state('');
-  let maxTokens = $state<number | undefined>(1024);
+  let maxTokens = $state<number | undefined>(4096);
   let busy = $state(false);
   let error = $state('');
   let job = $state<ChatState>();
@@ -48,7 +48,7 @@
     try {
       job = await desktop().ChatStatus(id);
       if (destroyed) return;
-      if (job.status === 'running') { timer = setTimeout(() => void poll(id), 750); return; }
+      if (job.status === 'running') { void bottom(); timer = setTimeout(() => void poll(id), 750); return; }
       if (job.status === 'completed') messages = [...messages, {role: 'assistant', content: job.content}];
       else {
         draft = messages.at(-1)?.content ?? '';
@@ -62,7 +62,7 @@
   async function send(event: SubmitEvent) {
     event.preventDefault();
     if (!connected || !providerId || busy || !draft.trim()) return;
-    if (maxTokens === undefined || !Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > 2048) { error = 'Enter an output limit between 1 and 2048 tokens.'; return; }
+    if (maxTokens === undefined || !Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > 32768) { error = 'Enter an output limit between 1 and 32768 tokens.'; return; }
     error = ''; busy = true; job = undefined;
     const text = draft.trim();
     messages = [...messages, { role: 'user', content: text }]; draft = '';
@@ -89,7 +89,7 @@
       {#each messages as message}
         <article class:user={message.role === 'user'} class="message"><strong>{message.role === 'user' ? 'You' : 'Model'}</strong><div>{message.content}</div></article>
       {/each}
-      {#if busy}<p class="muted" role="status">Waiting for the local model…</p>{/if}
+      {#if busy}{#if job?.content}<article class="message"><strong>Model · streaming</strong><div>{job.content}</div></article>{:else}<p class="muted" role="status">{job?.metrics?.reasoningBytes?`Model is reasoning · ${job.metrics.reasoningBytes} bytes received (not displayed)`:'Waiting for a final-answer token…'}</p>{/if}{/if}
     </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <form class="composer" onsubmit={send}>
@@ -102,9 +102,9 @@
     <h2>Connection</h2>
     <label>Provider<select bind:value={providerId} disabled={busy} onchange={() => { messages = []; job = undefined; error = ''; }}><option value="">Select provider</option>{#each providers as p (p.id)}<option value={p.id}>{p.name}</option>{/each}</select></label>
     <p class="muted">{providers.find(p => p.id === providerId)?.model ?? 'Add and enable a provider first.'}</p>
-    <label>Maximum output tokens<input type="number" min="1" max="2048" step="1" bind:value={maxTokens} disabled={busy} /></label>
+    <label>Maximum output tokens<input type="number" min="1" max="32768" step="1" bind:value={maxTokens} disabled={busy} /></label>
     <hr/><h2>Last request</h2>
     <dl><dt>Status</dt><dd>{job?.status ?? 'Not sent'}</dd><dt>Duration</dt><dd>{job && job.status !== 'running' ? `${(job.durationMs / 1000).toFixed(1)} s` : '—'}</dd></dl>
-    <p class="muted">This is a direct model chat, not a coding agent. Tool execution remains disabled until its sandbox passes verification.</p>
+    {#if job?.metrics}<dl><dt>Finish reason</dt><dd>{job.metrics.finishReason||'—'}</dd><dt>First delta</dt><dd>{job.metrics.hasFirstDelta?`${job.metrics.firstDeltaMs} ms`:'—'}</dd><dt>Output tokens</dt><dd>{job.metrics.usageReported?job.metrics.completionTokens:'Not reported'}</dd><dt>Reasoning bytes</dt><dd>{job.metrics.reasoningBytes||'—'}</dd></dl>{/if}<p class="muted">This is a direct model chat, not a coding agent. Tool execution remains disabled until its sandbox passes verification.</p>
   </section>
 </div>

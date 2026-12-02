@@ -14,7 +14,7 @@ import (
 	"unicode/utf8"
 )
 
-// Credentials are session-only in this slice. They never enter SQLite or logs.
+// API keys are never stored as plaintext in SQLite or logs. Optional Windows DPAPI persistence is handled separately.
 func validKey(key string) bool {
 	return len(key) <= 4096 && utf8.ValidString(key) && !strings.ContainsFunc(key, unicode.IsControl) && strings.TrimSpace(key) == key
 }
@@ -35,8 +35,11 @@ func providerHTTPError(status int) error {
 	case 401, 403:
 		return fmt.Errorf("HTTP %d: authentication rejected. Configure the provider's API key in Providers, then retry", status)
 	case 429:
-		return errors.New("HTTP 429: local provider busy or rate limited")
+		return &retryError{"HTTP 429: provider busy or rate limited"}
 	default:
+		if status >= 500 && status <= 599 {
+			return &retryError{fmt.Sprintf("provider returned HTTP %d", status)}
+		}
 		return fmt.Errorf("provider returned HTTP %d", status)
 	}
 }
@@ -51,15 +54,16 @@ type ChatParams struct {
 	MaxTokens  int           `json:"maxTokens"`
 }
 type ChatState struct {
-	ID         string `json:"id"`
-	Status     string `json:"status"`
-	Content    string `json:"content"`
-	Error      string `json:"error"`
-	DurationMS int64  `json:"durationMs"`
+	ID         string           `json:"id"`
+	Status     string           `json:"status"`
+	Content    string           `json:"content"`
+	Error      string           `json:"error"`
+	DurationMS int64            `json:"durationMs"`
+	Metrics    InferenceMetrics `json:"metrics"`
 }
 
 func validateChat(p ChatParams) error {
-	if len(p.ProviderID) != 32 || len(p.Messages) == 0 || len(p.Messages) > 64 || p.MaxTokens < 1 || p.MaxTokens > 2048 {
+	if len(p.ProviderID) != 32 || len(p.Messages) == 0 || len(p.Messages) > 64 || p.MaxTokens < 1 || p.MaxTokens > 32768 {
 		return errors.New("invalid chat request")
 	}
 	total := 0
@@ -82,15 +86,16 @@ func validateChat(p ChatParams) error {
 // Text-only OpenAI-compatible inference. No tools, file access or execution.
 // Endpoint must have been validated as a literal loopback URL by the caller.
 func complete(ctx context.Context, endpoint, model, key string, messages []ChatMessage, maxTokens int) (string, error) {
+	return completeChat(ctx, endpoint, model, key, messages, maxTokens, Provider{}, nil)
+}
+
+func completeChat(ctx context.Context, endpoint, model, key string, messages []ChatMessage, maxTokens int, options Provider, progress func(string)) (string, error) {
 	if !validKey(key) {
 		return "", errors.New("invalid API key")
 	}
-	payload, err := json.Marshal(struct {
-		Model     string        `json:"model"`
-		Messages  []ChatMessage `json:"messages"`
-		MaxTokens int           `json:"max_tokens"`
-		Stream    bool          `json:"stream"`
-	}{model, messages, maxTokens, false})
+	params := map[string]any{"model": model, "messages": messages, "max_tokens": maxTokens, "stream": progress != nil}
+	addLocalOptions(params, options, progress != nil)
+	payload, err := json.Marshal(params)
 	if err != nil {
 		return "", errors.New("could not encode chat request")
 	}
@@ -100,8 +105,9 @@ func complete(ctx context.Context, endpoint, model, key string, messages []ChatM
 	}
 	req.Header.Set("Content-Type", "application/json")
 	authorize(req, key)
-	client := localClient(5 * time.Minute)
+	client := localClient(providerTimeout(options))
 	defer client.CloseIdleConnections()
+	sentAt := time.Now()
 	response, err := client.Do(req)
 	if err != nil {
 		if ctx.Err() != nil {
@@ -110,8 +116,12 @@ func complete(ctx context.Context, endpoint, model, key string, messages []ChatM
 		return "", errors.New("model request failed or timed out; check local server activity")
 	}
 	defer response.Body.Close()
+	trace(ctx, "http", fmt.Sprintf("status=%d headers_ms=%d", response.StatusCode, time.Since(sentAt).Milliseconds()))
 	if response.StatusCode != http.StatusOK {
 		return "", providerHTTPError(response.StatusCode)
+	}
+	if strings.Contains(response.Header.Get("Content-Type"), "text/event-stream") {
+		return readCompletionStream(ctx, response.Body, progress, func(s string) string { return s })
 	}
 	const limit = 256 * 1024
 	data, err := io.ReadAll(io.LimitReader(response.Body, limit+1))
@@ -121,17 +131,22 @@ func complete(ctx context.Context, endpoint, model, key string, messages []ChatM
 	var body struct {
 		Choices []struct {
 			Message struct {
-				Content string `json:"content"`
+				Content   string `json:"content"`
+				Reasoning string `json:"reasoning_content"`
 			} `json:"message"`
+			FinishReason string `json:"finish_reason"`
 		} `json:"choices"`
+		Usage *completionUsage `json:"usage"`
 	}
 	if json.Unmarshal(data, &body) != nil || len(body.Choices) == 0 {
 		return "", errors.New("invalid chat completion response")
 	}
-	content := body.Choices[0].Message.Content
-	if strings.TrimSpace(content) == "" {
-		return "", errors.New("model returned no answer text; check reasoning settings and output token limit")
+	choice := body.Choices[0]
+	content := choice.Message.Content
+	if err := checkAnswer(ctx, content, choice.FinishReason, len(choice.Message.Reasoning), body.Usage); err != nil {
+		return "", err
 	}
+
 	if len(content) > 32*1024 {
 		return "", errors.New("model answer exceeds display limit")
 	}

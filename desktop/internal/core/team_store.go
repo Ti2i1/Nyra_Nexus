@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -130,7 +131,7 @@ func markInterrupted(v TeamRun) TeamRun {
 		v.Status = "interrupted"
 		v.Error = "Core restarted; this run was not resumed."
 		for i := range v.Agents {
-			if v.Agents[i].Status == "running" || v.Agents[i].Status == "queued" {
+			if v.Agents[i].Status == "running" || v.Agents[i].Status == "queued" || v.Agents[i].Status == "retrying" {
 				v.Agents[i].Status = "not run"
 			}
 		}
@@ -179,8 +180,8 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 	if !p.ApproveEgress {
 		return TeamRun{}, errors.New("approve sending the entered goal/context and agent responses to the selected endpoints; loopback gateways may forward requests")
 	}
-	var projectName string
-	if err := s.db.QueryRow("SELECT name FROM projects WHERE id=?", p.ProjectID).Scan(&projectName); err != nil {
+	var projectName, projectRoot string
+	if err := s.db.QueryRow("SELECT name,root FROM projects WHERE id=?", p.ProjectID).Scan(&projectName, &projectRoot); err != nil {
 		return TeamRun{}, errors.New("project not registered")
 	}
 	spec, err := s.teamSpec(p.TeamID)
@@ -189,6 +190,16 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 	}
 	if err = validateTeam(spec); err != nil {
 		return TeamRun{}, err
+	}
+	var tools *projectTools
+	if len(p.ApprovedFiles) > 0 {
+		if spec.ToolCalls == 0 {
+			return TeamRun{}, errors.New("enable a read-tool budget before selecting project files")
+		}
+		tools, err = snapshotProjectFiles(projectRoot, p.ApprovedFiles)
+		if err != nil {
+			return TeamRun{}, err
+		}
 	}
 	providers := []Provider{}
 	keys := []string{}
@@ -201,9 +212,12 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 		if _, e = approvedEndpoint(v.Endpoint); e != nil {
 			return TeamRun{}, e
 		}
+		if v.Endpoint == "codex://local" && !p.ApproveCLI {
+			return TeamRun{}, errors.New("explicit Codex CLI approval is required; usage and read-only sandbox limitations apply")
+		}
 		key := s.keyFor(v.ID, v.Endpoint)
 		if isRemote(v.Endpoint) && key == "" {
-			return TeamRun{}, errors.New("remote provider requires a session API key")
+			return TeamRun{}, errors.New("remote provider requires an API key")
 		}
 		providers = append(providers, v)
 		keys = append(keys, key)
@@ -223,12 +237,35 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 		return TeamRun{}, errors.New("another inference run is active or finishing")
 	}
 	redact := func(text string) string { return redactKeys(text, keys, false) }
-	v := TeamRun{ID: newID(), TeamName: spec.Name, ProjectID: p.ProjectID, Goal: redact(p.Goal), Status: "running", StartedAt: time.Now().UTC().Format(time.RFC3339Nano), Agents: views, Events: []TeamEvent{}, MaxCalls: 2 + (len(spec.Agents)-1)*spec.Rounds, MaxTokens: spec.MaxTokens}
+	maxCalls := 0
+	for i, p := range providers {
+		phases := spec.Rounds
+		if i == 0 {
+			phases = 2
+		}
+		perPhase := 1
+		if strings.HasPrefix(p.Endpoint, "http://") {
+			perPhase += spec.Retries
+		}
+		if tools != nil {
+			perPhase += spec.ToolCalls
+		}
+		maxCalls += phases * perPhase
+	}
+	v := TeamRun{ID: newID(), TeamName: spec.Name, ProjectID: p.ProjectID, Goal: redact(p.Goal), Status: "running", StartedAt: time.Now().UTC().Format(time.RFC3339Nano), Agents: views, Events: []TeamEvent{}, MaxCalls: maxCalls, MaxTokens: spec.MaxTokens}
 	raw, _ := json.Marshal(v)
 	if _, err = s.db.Exec("INSERT INTO team_runs(id,created_at,snapshot) VALUES(?,?,?)", v.ID, v.StartedAt, string(raw)); err != nil {
 		return TeamRun{}, err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(v.MaxCalls)*5*time.Minute)
+	maxTimeout := time.Duration(0)
+	for _, p := range providers {
+		if t := providerTimeout(p); t > maxTimeout {
+			maxTimeout = t
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(v.MaxCalls)*maxTimeout+time.Minute)
+	ctx = s.tracedRequest(ctx, "team", v.ID, "")
+	trace(ctx, "run.started", fmt.Sprintf("agents=%d rounds=%d max_calls=%d output_limit=%d approved_files=%d", len(spec.Agents), spec.Rounds, maxCalls, spec.MaxTokens, len(p.ApprovedFiles)))
 	s.team.run = v
 	// The initial IPC response must not share mutable backing arrays with the run.
 	v.Agents = append([]AgentView(nil), v.Agents...)
@@ -239,11 +276,33 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 		defer cancel()
 		defer func() { s.team.mu.Lock(); s.team.done = nil; s.team.cancel = nil; close(done); s.team.mu.Unlock() }()
 		s.team.perform(ctx, spec, p.Goal, "Project: "+projectName+"\n"+p.Context, func(parent context.Context, i int, prompt string, progress func(string)) (string, error) {
-			callCtx, stop := context.WithTimeout(parent, 5*time.Minute)
+			callCtx, stop := context.WithTimeout(parent, providerTimeout(providers[i]))
 			defer stop()
-			return teamCompletion(callCtx, providers[i], keys[i], redact(prompt), spec.MaxTokens, func(text string) { progress(redactKeys(text, keys, true)) }, redact)
-		}, func() { s.persistTeamSnapshot() })
+			callCtx = s.tracedRequest(callCtx, fmt.Sprintf("agent-%d", i), v.ID, newID())
+			start := time.Now()
+			callCtx, stats := collectMetrics(callCtx, start)
+			stats.update = func(m InferenceMetrics) { s.team.mu.Lock(); s.team.run.Agents[i].Metrics = m; s.team.mu.Unlock() }
+			trace(callCtx, "request", fmt.Sprintf("output_limit=%d", spec.MaxTokens))
+			text, e := teamCompletion(callCtx, providers[i], keys[i], redact(prompt), spec.MaxTokens, func(text string) { progress(redactKeys(text, keys, true)) }, redact)
+			trace(callCtx, "finished", fmt.Sprintf("elapsed_ms=%d success=%t error_class=%s", time.Since(start).Milliseconds(), e == nil, failureClass(e)))
+			s.team.mu.Lock()
+			s.team.run.Agents[i].Metrics = stats.value
+			if stats.value.UsageReported {
+				s.team.run.UsageCalls++
+				s.team.run.ReportedTokens += int64(stats.value.TotalTokens)
+			}
+			s.team.mu.Unlock()
+			if e != nil && strings.HasPrefix(providers[i].Endpoint, "http://") && errors.Is(callCtx.Err(), context.DeadlineExceeded) && parent.Err() == nil {
+				return "", &retryError{"local request timed out; retry within approved budget"}
+			}
+			if e != nil && !strings.HasPrefix(providers[i].Endpoint, "http://") {
+				return "", errors.New(e.Error())
+			}
+			return text, e
+		}, func() { s.persistTeamSnapshot() }, tools)
 		s.persistTeamSnapshot()
+		final := s.team.snapshot()
+		trace(ctx, "run.finished", fmt.Sprintf("status=%s calls=%d tool_actions=%d failed_phases=%d usage_calls=%d reported_tokens=%d", final.Status, final.Calls, final.ToolActions, final.FailedPhases, final.UsageCalls, final.ReportedTokens))
 		_, _ = s.db.Exec("DELETE FROM team_runs WHERE id NOT IN (SELECT id FROM team_runs ORDER BY created_at DESC LIMIT 30)")
 	}()
 	return v, nil
@@ -254,6 +313,7 @@ func (s *Store) persistTeamSnapshot() {
 	if _, err := s.db.Exec("UPDATE team_runs SET snapshot=? WHERE id=?", string(data), snapshot.ID); err != nil {
 		s.team.mu.Lock()
 		s.team.run.Error = "Could not persist run snapshot"
+		s.debug.addFor("storage", "snapshot.failed", "team run persistence failed", snapshot.ID, "")
 		s.team.mu.Unlock()
 	}
 }

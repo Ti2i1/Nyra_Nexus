@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"embed"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -12,8 +13,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -128,7 +131,7 @@ func (d *Desktop) ChooseProjectFolder() (string, error) {
 	if d.window == nil {
 		return "", errors.New("window unavailable")
 	}
-	return wailsruntime.OpenDirectoryDialog(d.window, wailsruntime.OpenDialogOptions{Title: "Select existing project repository"})
+	return wailsruntime.OpenDirectoryDialog(d.window, wailsruntime.OpenDialogOptions{Title: "Select existing project folder"})
 }
 func (d *Desktop) RunHistory() ([]core.RunSummary, error) {
 	var result []core.RunSummary
@@ -197,6 +200,68 @@ func (d *Desktop) TeamStatus() (core.TeamRun, error) {
 }
 func (d *Desktop) CancelTeam() error { return d.call("team.cancel", nil, &struct{}{}) }
 
+func (d *Desktop) CredentialStatus(id string) (core.CredentialStatus, error) {
+	var v core.CredentialStatus
+	e := d.call("providers.credentialStatus", id, &v)
+	return v, e
+}
+func (d *Desktop) ConfigureCredential(id, key string, remember bool) error {
+	return d.call("providers.configureCredential", core.CredentialSettings{ID: id, Key: key, Remember: remember}, &struct{}{})
+}
+func (d *Desktop) FolderProject(name, root string, create bool) (core.Project, error) {
+	var v core.Project
+	e := d.call("projects.folder", map[string]any{"name": name, "root": root, "create": create}, &v)
+	return v, e
+}
+func (d *Desktop) DebugEntries() ([]core.DebugEntry, error) {
+	var v []core.DebugEntry
+	e := d.call("debug.list", nil, &v)
+	return v, e
+}
+func (d *Desktop) ExportDebug() (string, error) {
+	if d.window == nil {
+		return "", errors.New("desktop window unavailable")
+	}
+	v, e := d.DebugEntries()
+	if e != nil {
+		return "", e
+	}
+	revision := "unavailable"
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, setting := range info.Settings {
+			if setting.Key == "vcs.revision" {
+				revision = setting.Value
+			}
+		}
+	}
+	report := struct {
+		Format         string            `json:"format"`
+		ExportedAt     string            `json:"exportedAt"`
+		Platform       string            `json:"platform"`
+		GoVersion      string            `json:"goVersion"`
+		Revision       string            `json:"revision"`
+		RegistrySchema int               `json:"registrySchema"`
+		Entries        []core.DebugEntry `json:"entries"`
+	}{"nyra.debug.v2", time.Now().UTC().Format(time.RFC3339), runtime.GOOS + "/" + runtime.GOARCH, runtime.Version(), revision, core.SchemaVersion, v}
+	data, e := json.MarshalIndent(report, "", "  ")
+	if e != nil {
+		return "", e
+	}
+	path, e := wailsruntime.SaveFileDialog(d.window, wailsruntime.SaveDialogOptions{Title: "Export metadata-only debug report", DefaultFilename: "Nyra-debug.json", Filters: []wailsruntime.FileFilter{{DisplayName: "JSON report", Pattern: "*.json"}}})
+	if e != nil || path == "" {
+		return "", e
+	}
+	file, e := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if e != nil {
+		return "", errors.New("choose a new debug report filename")
+	}
+	_, e = file.Write(data)
+	closeErr := file.Close()
+	if e != nil {
+		return "", e
+	}
+	return path, closeErr
+}
 func (d *Desktop) shutdown(context.Context) {
 	d.mu.Lock()
 	defer d.mu.Unlock()

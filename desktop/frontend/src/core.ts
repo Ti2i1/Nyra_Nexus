@@ -24,6 +24,7 @@ export interface Provider {
   endpoint: string;
   model: string;
   enabled: boolean;
+ thinking: string; reportUsage:boolean; timeoutSeconds:number;
 }
 
 export interface ProviderCheck {
@@ -32,9 +33,17 @@ export interface ProviderCheck {
 }
 
 export interface ChatMessage { role: 'user' | 'assistant'; content: string; }
-export interface ChatState { id: string; status: 'running' | 'completed' | 'failed' | 'cancelled'; content: string; error: string; durationMs: number; }
+export interface InferenceMetrics {finishReason:string;visibleBytes:number;reasoningBytes:number;hasFirstDelta:boolean;firstDeltaMs:number;usageReported:boolean;promptTokens:number;completionTokens:number;totalTokens:number;}
+export interface ChatState { id: string; status: 'running' | 'completed' | 'failed' | 'cancelled'; content: string; error: string; durationMs: number; metrics?:InferenceMetrics; }
 
+export interface CredentialStatus {configured:boolean;remembered:boolean;supported:boolean;}
+export interface DebugEntry {sequence:number;runId?:string;requestId?:string;at:string;scope:string;kind:string;detail:string;}
 interface Desktop {
+  CredentialStatus(id:string):Promise<CredentialStatus>;
+  ConfigureCredential(id:string,key:string,remember:boolean):Promise<void>;
+  FolderProject(name:string,root:string,create:boolean):Promise<Project>;
+  DebugEntries():Promise<DebugEntry[]>;
+  ExportDebug():Promise<string>;
   ChooseProjectFolder():Promise<string>;
   RunHistory():Promise<RunSummary[]>;
   GetTeamRun(id:string):Promise<TeamRun>;
@@ -77,11 +86,11 @@ export function desktop(): Desktop {
 }
 
 export interface AgentSpec { name: string; providerId: string; role: string; prompt: string; }
-export interface TeamSpec { id: string; name: string; agents: AgentSpec[]; maxTokens: number; rounds: number; }
-export interface TeamRunParams {teamId:string; projectId:string; goal:string; context:string; approveEgress:boolean;}
-export interface AgentView { name:string; provider:string; model:string; role:string; status:string; output:string; error:string; calls:number; durationMs:number; }
+export interface TeamSpec { id: string; name: string; agents: AgentSpec[]; maxTokens: number; rounds: number; retries: number; toolCalls:number; continueOnWorkerFailure?:boolean; }
+export interface TeamRunParams {teamId:string; projectId:string; goal:string; context:string; approveEgress:boolean;approveCLI:boolean;approvedFiles:string[];}
+export interface AgentView { name:string; provider:string; model:string; role:string; status:string; output:string; error:string; calls:number; durationMs:number; metrics?:InferenceMetrics; }
 export interface TeamEvent {sequence:number; at:string; from:number; to:number; kind:string; text:string;}
-export interface TeamRun {id:string;teamName:string;projectId:string;goal:string;status:string;error:string;startedAt:string;finishedAt:string;agents:AgentView[];events:TeamEvent[];calls:number;maxCalls:number;maxTokens:number;report:string;}
+export interface TeamRun {id:string;teamName:string;projectId:string;goal:string;status:string;error:string;startedAt:string;finishedAt:string;agents:AgentView[];events:TeamEvent[];calls:number;maxCalls:number;maxTokens:number;report:string;reportedTokens?:number;usageCalls?:number;toolActions?:number;eventsDropped?:number;failedPhases?:number;}
 
 export interface GPUCounter {index:number;name:string;util:number;usedMiB:number;totalMiB:number;}
 export interface SystemSample {gpus:GPUCounter[]|null;gpuAt:string;at:string;cpu:number|null;ramUsed:number;ramTotal:number;coreHeap:number;}

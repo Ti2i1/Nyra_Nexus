@@ -12,13 +12,13 @@
 
 **[Proprietary source notice Â· All rights reserved](LICENSE)**
 
-Nyra_Nexus is a local-first workbench for collaborative software development. Its Arctic Bloom desktop connects to a private Go core that stores registered Git projects and provider profiles in SQLite.
+Nyra_Nexus is a local-first workbench for collaborative software development. Its Arctic Bloom desktop connects to a private Go core that stores registered folder/Git projects and provider profiles in SQLite.
 
-> **Development candidate: team collaboration pilot.** See [local team pilot](docs/local-team-pilot.md) for the actual scope, build instructions and limitations. The source update adds authenticated chat, bounded model-team collaboration, live output and a review-only source ZIP export; native agent execution is not yet accepted.
+> **Development candidate: runtime reliability and read-only tools (Update 03).** See [local team pilot](docs/local-team-pilot.md) for the actual scope, build instructions and limitations. The source adds streaming chat, optional DPAPI credentials, folder projects, bounded local retries, metadata diagnostics, experimental Codex CLI mentor integration and opt-in read-only file snapshots. Native agent code execution is not yet accepted.
 
 ## Try the Windows development build
 
-In this development checkout, double-click **`releases/windows/Nyra_Nexus.exe`**. The application opens its own window, starts its core and initializes the registry. Windows needs WebView2, and project registration uses Git. Model discovery uses a separately configured loopback service. See the [build and installation guide](docs/native-desktop.md) and [verified capabilities](docs/IMPLEMENTATION_STATUS.md).
+In this development checkout, double-click **`releases/windows/Nyra_Nexus.exe`**. The application opens its own window, starts its core and initializes the registry. Windows needs WebView2; Git is optional for ordinary folder projects. Model discovery uses a separately configured loopback service. See the [build and installation guide](docs/native-desktop.md) and [verified capabilities](docs/IMPLEMENTATION_STATUS.md).
 
 ![Windows desktop showing a real project registration](docs/assets/windows-dashboard.jpg)
 
@@ -81,3 +81,7 @@ Keep the managed repository, trusted checks, private state and writable paths se
 ## Project direction
 
 The next priority is a reproducible path from local development through a narrowly scoped escalation to an independently verified release. Longer studies will test cost per verified task, reuse of successful lessons, and release reliability on the target hardware. The network-management reference project will start with an offline inventory and proceed through separate, testable milestones. [Roadmap](ROADMAP.md) Â· [Contributor guide](CONTRIBUTING.md) Â· [Instructions for AI contributors](AGENTS.md)
+
+### Update 04 source candidate
+
+The collaboration pilot now includes request-correlated Debug center diagnostics, optional recovery from exhausted local retryable worker failures, a hard model-call budget guard, and literal search / line-range tools over explicitly approved source snapshots. See [the current gate inventory](docs/IMPLEMENTATION_STATUS.md) and [the pilot instructions](docs/local-team-pilot.md). Native execution and full release acceptance are still open.

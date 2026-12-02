@@ -18,7 +18,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-const SchemaVersion = 3
+const SchemaVersion = 4
 const pageSize = 50
 
 type Project struct {
@@ -41,6 +41,7 @@ type Store struct {
 	chat  chatRuntime
 	team  teamRuntime
 	meter systemMeter
+	debug debugLog
 }
 
 // Open keeps the native registry separate from the legacy project and task files.
@@ -122,6 +123,11 @@ var registryMigrations = [...]string{
 	`CREATE TABLE teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, spec TEXT NOT NULL);
  CREATE TABLE team_runs (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, snapshot TEXT NOT NULL);
  PRAGMA user_version = 3;`,
+	`CREATE TABLE provider_secrets (id TEXT PRIMARY KEY REFERENCES providers(id) ON DELETE CASCADE, endpoint TEXT NOT NULL, cipher BLOB NOT NULL);
+ ALTER TABLE providers ADD COLUMN thinking TEXT NOT NULL DEFAULT '';
+ ALTER TABLE providers ADD COLUMN report_usage INTEGER NOT NULL DEFAULT 0 CHECK(report_usage IN (0,1));
+ ALTER TABLE providers ADD COLUMN timeout_seconds INTEGER NOT NULL DEFAULT 600;
+ PRAGMA user_version = 4;`,
 }
 
 func (s *Store) Close() error {
@@ -177,6 +183,13 @@ func (s *Store) Register(name, path string) (Project, error) {
 	root, err := repositoryRoot(path)
 	if err != nil {
 		return Project{}, err
+	}
+	return s.registerRoot(name, root)
+}
+func (s *Store) registerRoot(name, root string) (Project, error) {
+	name = strings.TrimSpace(name)
+	if !boundedText(name, 90) {
+		return Project{}, errors.New("enter a project name of up to 90 characters")
 	}
 	tx, err := s.db.Begin()
 	if err != nil {

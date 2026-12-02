@@ -1,0 +1,28 @@
+<script lang="ts">
+ import {onMount} from 'svelte';
+ import {desktop,type DebugEntry} from './core';
+ let {connected}:{connected:boolean}=$props();
+ let rows=$state<DebugEntry[]>([]);let error=$state('');let filter=$state('');let notice=$state('');
+ let paused=$state(false);let runFilter=$state('');let kindFilter=$state('');let selected=$state(0);let busy=false;
+ let lastRefresh=$state('');
+ let runs=$derived([...new Set(rows.map(r=>r.runId).filter((id):id is string=>!!id))].reverse());
+ let kinds=$derived([...new Set(rows.map(r=>r.kind))].sort());
+ let shown=$derived(rows.filter(r=>(!runFilter||r.runId===runFilter)&&(!kindFilter||r.kind===kindFilter)&&`${r.scope} ${r.kind} ${r.detail} ${r.runId??''} ${r.requestId??''}`.toLowerCase().includes(filter.toLowerCase())));
+ let selectedRow=$derived(rows.find(r=>r.sequence===selected));
+ let matchingRequests=$derived(new Set(shown.map(r=>r.requestId).filter(Boolean)).size);
+ let failures=$derived(shown.filter(r=>r.kind==='finished'&&r.detail.includes('success=false')).length);
+ let retries=$derived(shown.filter(r=>r.kind==='retry').length);
+ async function refresh(){if(!connected||busy)return;busy=true;try{const next=await desktop().DebugEntries();if((next.at(-1)?.sequence??0)<(rows.at(-1)?.sequence??0)){selected=0;runFilter='';notice='Core event sequence reset.';}rows=next;lastRefresh=new Date().toLocaleTimeString();error='';}catch(e){error=String(e);}finally{busy=false;}}
+ async function save(){try{const path=await desktop().ExportDebug();if(path)notice='Saved current core metadata (all retained events, not just this filter) to '+path;}catch(e){error=String(e);}}
+ onMount(()=>{void refresh();const t=setInterval(()=>{if(!paused)void refresh();},1500);return()=>clearInterval(t);});
+</script>
+<div class="heading"><div><p class="eyebrow">NYRA / DIAGNOSTICS</p><h1>Debug center</h1><p class="muted">Request-correlated metadata · latest 300 events · no prompts, response text or credentials.</p></div><div class="toolbar"><button class="quiet" disabled={!connected} onclick={()=>{paused=!paused;if(!paused)void refresh();}}>{paused?'Resume live':'Pause live'}</button><button class="quiet" disabled={!connected} onclick={refresh}>Refresh</button><button class="primary" disabled={!connected} onclick={save}>Export debug report</button></div></div>
+{#if error}<p class="error" role="alert">{error}</p>{/if}{#if notice}<p class="notice" role="status">{notice}</p>{/if}
+<div class="diag-metrics"><div><small>Visible events</small><strong>{shown.length} / {rows.length}</strong></div><div><small>Correlated requests</small><strong>{matchingRequests}</strong></div><div><small>Failed requests</small><strong>{failures}</strong></div><div><small>Retry events</small><strong>{retries}</strong></div></div>
+<section><div class="filter-grid"><label>Run<select bind:value={runFilter}><option value="">All runs / discovery</option>{#each runs as id}<option value={id}>{id.slice(0,12)}</option>{/each}</select></label><label>Event<select bind:value={kindFilter}><option value="">All kinds</option>{#each kinds as k}<option value={k}>{k}</option>{/each}</select></label><label>Search<input bind:value={filter} placeholder="HTTP, length, request ID…"/></label></div>
+<div class="toolbar"><button class="quiet" onclick={()=>{runFilter='';kindFilter='';filter='';selected=0;}}>Clear filters</button><small class="muted">{paused?'Paused':'Live'} · {lastRefresh||'Not sampled'}{#if rows.length&&rows[0].sequence>1} · {rows[0].sequence-1} older events omitted{/if}</small></div>
+{#if selectedRow}<div class="diag-selected"><strong>Event #{selectedRow.sequence} · {selectedRow.scope} / {selectedRow.kind}</strong><code>{selectedRow.detail}</code><small>Run: {selectedRow.runId??'—'} · Request: {selectedRow.requestId??'—'}</small><div class="toolbar">{#if selectedRow.requestId}<button class="quiet" onclick={()=>{filter=selectedRow?.requestId??'';kindFilter='';runFilter='';}}>Trace this request</button>{/if}<button class="quiet" onclick={()=>{selected=0;}}>Close detail</button></div></div>{/if}
+<div class="debug-list">{#each [...shown].reverse() as row (row.sequence)}<button class="debug-row" class:chosen={selected===row.sequence} onclick={()=>{selected=row.sequence;}}><time>#{row.sequence} · {new Date(row.at).toLocaleTimeString()}</time><strong>{row.scope} / {row.kind}</strong><code>{row.detail}</code><small class="muted">{row.requestId?.slice(0,8)??row.runId?.slice(0,8)??'—'}</small></button>{:else}<p class="muted">No matching events. Start a connection test or inference request.</p>{/each}</div></section>
+<style>
+.diag-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}.diag-metrics>div{border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--surface);display:grid;gap:6px}.diag-metrics strong{font-size:22px}.diag-metrics small{color:var(--muted)}.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.debug-list{display:grid;gap:4px;max-height:58vh;overflow:auto;margin-top:12px}.debug-row{display:grid;grid-template-columns:126px minmax(100px,160px) minmax(0,1fr) 70px;gap:10px;padding:9px;border:1px solid var(--border);text-align:left;color:var(--ink);background:var(--surface);font-size:12px}.debug-row.chosen{border-color:var(--arctic-blue)}code{white-space:pre-wrap;overflow-wrap:anywhere}time{color:var(--muted)}.diag-selected{padding:12px;margin:12px 0;border:1px solid var(--arctic-blue);border-radius:8px;display:grid;gap:8px;overflow-wrap:anywhere}.diag-selected small{color:var(--muted)}@media(max-width:850px){.debug-row{grid-template-columns:1fr 1fr}.debug-row code{grid-column:1/-1}}
+</style>

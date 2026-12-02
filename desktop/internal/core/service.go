@@ -71,6 +71,30 @@ func (s *Store) dispatch(request wire.Request) (any, error) {
 		}
 		result, err := s.Projects(params.After)
 		return storageResult(result, err)
+	case "debug.list":
+		return s.debug.snapshot(), nil
+	case "providers.credentialStatus":
+		var id string
+		if wire.Decode(request.Params, &id) != nil {
+			return nil, errors.New("invalid profile ID")
+		}
+		return s.credentialStatus(id)
+	case "providers.configureCredential":
+		var p CredentialSettings
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid credential settings")
+		}
+		return struct{}{}, s.configureCredential(p)
+	case "projects.folder":
+		var p struct {
+			Name   string `json:"name"`
+			Root   string `json:"root"`
+			Create bool   `json:"create"`
+		}
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid folder fields")
+		}
+		return s.Folder(p.Name, p.Root, p.Create)
 	case "projects.create":
 		var p RegisterParams
 		if wire.Decode(request.Params, &p) != nil {

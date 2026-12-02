@@ -4,11 +4,13 @@
   import Providers from './Providers.svelte';
   import Chat from './Chat.svelte';
   import TeamWorkspace from './TeamWorkspace.svelte';
+ import DebugCenter from './DebugCenter.svelte';
 
-  let page = $state<'dashboard' | 'projects' | 'providers' | 'chat' | 'team'>('dashboard');
+  let page = $state<'dashboard' | 'projects' | 'providers' | 'chat' | 'team' | 'debug'>('dashboard');
   let selectedProvider = $state('');
   let requestedProject = $state('');
-  let createNew = $state(false);
+  let projectMode=$state('folder');
+ let createNew=$derived(projectMode==='new-folder'||projectMode==='new-git');
   let health = $state<Health | undefined>();
   let error = $state('');
   let busy = $state(false);
@@ -80,8 +82,7 @@
     busy = true;
     error = '';
     try {
-      if (createNew) await desktop().CreateProject(name, root);
-      else await desktop().RegisterProject(name, root);
+      if(projectMode==='new-git')await desktop().CreateProject(name,root);else if(projectMode==='git')await desktop().RegisterProject(name,root);else await desktop().FolderProject(name,root,projectMode==='new-folder');
       name = '';
       root = '';
       await loadProjects();
@@ -131,6 +132,7 @@
       onclick={() => (page = 'providers')}><span aria-hidden="true">◈</span> Providers</button>
     <button class:active={page === 'chat'} aria-current={page === 'chat' ? 'page' : undefined} onclick={() => { selectedProvider = ''; page = 'chat'; }}><span aria-hidden="true">▤</span> Chat</button>
     <button class:active={page === 'team'} aria-current={page === 'team' ? 'page' : undefined} onclick={() => (page = 'team')}><span aria-hidden="true">⌘</span> Agent workspace</button>
+    <button class:active={page==='debug'} onclick={()=>page='debug'}><span aria-hidden="true">&gt;_</span> Debug center</button>
     <div class="nav-note">LOCAL WORKSPACE<br/><span>Model collaboration · no shell</span></div>
   </nav>
 
@@ -181,7 +183,7 @@
       <div class="heading"><h1>Projects</h1></div>
       <div class="project-layout">
         <section>
-          <h2>Registered repositories</h2>
+          <h2>Registered projects</h2>
           {#if projects.length}
             <ol>
               {#each projects as project (project.id)}
@@ -192,20 +194,22 @@
               <button class="quiet" disabled={!health || busy} onclick={nextPage}>Load more</button>
             {/if}
           {:else}
-            <p class="muted">{health ? 'No repositories registered.' : 'Connect to view repositories.'}</p>
+            <p class="muted">{health ? 'No projects registered.' : 'Connect to view projects.'}</p>
           {/if}
         </section>
         <section>
-          <h2>{createNew ? 'Create a new Git project' : 'Register a local repository'}</h2>
-          <label class="consent"><input type="checkbox" bind:checked={createNew}/> Create a new repository (new directory only)</label>
+          <h2>Open or create a project</h2>
+          <label>Project type<select bind:value={projectMode}><option value="folder">Existing folder (no Git required)</option><option value="new-folder">New empty folder</option><option value="git">Existing Git repository</option><option value="new-git">New Git repository</option></select></label>
           <form onsubmit={register}>
             <label>Project name <input bind:value={name} maxlength="90" required /></label>
-            <label>{createNew ? 'Absolute path to new folder' : 'Git repository path'} <input bind:value={root} maxlength="4096" required spellcheck="false" /></label>
+            <label>{createNew ? 'Absolute path to new folder' : 'Existing folder path'} <input bind:value={root} maxlength="4096" required spellcheck="false" /></label>
             {#if !createNew}<button class="quiet" type="button" disabled={!health||busy} onclick={async()=>{try{const picked=await desktop().ChooseProjectFolder();if(picked)root=picked;}catch(cause){report(cause);}}}>Browse folder…</button>{/if}
             <button class="primary" type="submit" disabled={!health || busy}>{createNew ? 'Create project' : 'Register project'}</button>
           </form>
         </section>
       </div>
+    {:else if page==='debug'}
+      <DebugCenter connected={!!health}/>
     {:else if page === 'providers'}
       <Providers connected={!!health} openChat={(id) => { selectedProvider = id; page = 'chat'; }} />
     {/if}

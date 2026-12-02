@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -18,7 +19,7 @@ import (
 func isRemote(endpoint string) bool { return strings.HasPrefix(endpoint, "https://") }
 func approvedEndpoint(raw string) (string, error) {
 	switch strings.TrimSuffix(raw, "/") {
-	case "https://api.openai.com/v1", "https://api.x.ai/v1", "https://api.anthropic.com/v1", "https://generativelanguage.googleapis.com/v1beta/openai":
+	case "codex://local", "https://api.openai.com/v1", "https://api.x.ai/v1", "https://api.anthropic.com/v1", "https://generativelanguage.googleapis.com/v1beta/openai":
 		return strings.TrimSuffix(raw, "/"), nil
 	default:
 		return loopbackEndpoint(raw)
@@ -33,6 +34,9 @@ func providerAuth(req *http.Request, endpoint, key string) {
 	}
 }
 func teamCompletion(ctx context.Context, p Provider, key, prompt string, maxTokens int, progress func(string), redact func(string) string) (string, error) {
+	if p.Endpoint == "codex://local" {
+		return codexCompletion(ctx, p.Model, prompt, progress, redact)
+	}
 	endpoint, err := approvedEndpoint(p.Endpoint)
 	if err != nil {
 		return "", err
@@ -55,6 +59,7 @@ func teamCompletion(ctx context.Context, p Provider, key, prompt string, maxToke
 	if responses {
 		params = map[string]any{"model": p.Model, "input": prompt, "max_output_tokens": maxTokens, "store": false, "stream": false}
 	}
+	addLocalOptions(params, p, stream)
 	payload, err := json.Marshal(params)
 	if err != nil {
 		return "", err
@@ -65,21 +70,26 @@ func teamCompletion(ctx context.Context, p Provider, key, prompt string, maxToke
 	}
 	req.Header.Set("Content-Type", "application/json")
 	providerAuth(req, endpoint, key)
-	client := localClient(5 * time.Minute)
+	client := localClient(providerTimeout(p))
 	defer client.CloseIdleConnections()
+	sentAt := time.Now()
 	resp, err := client.Do(req)
 	if err != nil {
 		if ctx.Err() != nil {
 			return "", ctx.Err()
 		}
+		if !isRemote(endpoint) {
+			return "", &retryError{"local model request failed or connection lost"}
+		}
 		return "", errors.New("model request failed or timed out")
 	}
 	defer resp.Body.Close()
+	trace(ctx, "http", fmt.Sprintf("status=%d headers_ms=%d", resp.StatusCode, time.Since(sentAt).Milliseconds()))
 	if resp.StatusCode != 200 {
 		return "", providerHTTPError(resp.StatusCode)
 	}
 	if strings.Contains(resp.Header.Get("Content-Type"), "text/event-stream") {
-		return readTeamStream(resp.Body, progress, redact)
+		return readCompletionStream(ctx, resp.Body, progress, redact)
 	}
 	const limit = 256 * 1024
 	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
@@ -87,7 +97,10 @@ func teamCompletion(ctx context.Context, p Provider, key, prompt string, maxToke
 		return "", errors.New("model response missing or too large")
 	}
 	var body struct {
-		Output []struct {
+		Usage      *completionUsage `json:"usage"`
+		Status     string           `json:"status"`
+		StopReason string           `json:"stop_reason"`
+		Output     []struct {
 			Type    string `json:"type"`
 			Content []struct {
 				Type string `json:"type"`
@@ -96,8 +109,10 @@ func teamCompletion(ctx context.Context, p Provider, key, prompt string, maxToke
 		} `json:"output"`
 		Choices []struct {
 			Message struct {
-				Content string `json:"content"`
+				Content   string `json:"content"`
+				Reasoning string `json:"reasoning_content"`
 			} `json:"message"`
+			FinishReason string `json:"finish_reason"`
 		} `json:"choices"`
 		Content []struct {
 			Type string `json:"type"`
@@ -127,8 +142,17 @@ func teamCompletion(ctx context.Context, p Provider, key, prompt string, maxToke
 	} else if len(body.Choices) > 0 {
 		text = body.Choices[0].Message.Content
 	}
-	if strings.TrimSpace(text) == "" {
-		return "", errors.New("model returned no answer text; increase output tokens or adjust reasoning settings")
+	reason := body.StopReason
+	reasoning := 0
+	if len(body.Choices) > 0 {
+		reason = body.Choices[0].FinishReason
+		reasoning = len(body.Choices[0].Message.Reasoning)
+	}
+	if body.Status == "incomplete" || reason == "max_tokens" {
+		reason = "length"
+	}
+	if err := checkAnswer(ctx, text, reason, reasoning, body.Usage); err != nil {
+		return "", err
 	}
 	if len(text) > 32768 {
 		return "", errors.New("model output exceeds limit")
@@ -136,14 +160,23 @@ func teamCompletion(ctx context.Context, p Provider, key, prompt string, maxToke
 	return redact(text), nil
 }
 func readTeamStream(body io.Reader, progress func(string), redact func(string) string) (string, error) {
-	const limit = 512 * 1024
-	lr := &io.LimitedReader{R: body, N: limit + 1}
+	return readCompletionStream(context.Background(), body, progress, redact)
+}
+func readCompletionStream(ctx context.Context, body io.Reader, progress func(string), redact func(string) string) (string, error) {
+	lr := &io.LimitedReader{R: body, N: 2*1024*1024 + 1}
 	scan := bufio.NewScanner(lr)
-	scan.Buffer(make([]byte, 4096), 65536)
+	scan.Buffer(make([]byte, 4096), 256*1024)
 	var out strings.Builder
 	done := false
 	last := time.Time{}
+	reason := ""
+	reasoning := 0
+	var usage *completionUsage
+	first := true
 	for scan.Scan() {
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
 		line := scan.Text()
 		if !strings.HasPrefix(line, "data:") {
 			continue
@@ -156,31 +189,50 @@ func readTeamStream(body io.Reader, progress func(string), redact func(string) s
 		var item struct {
 			Choices []struct {
 				Delta struct {
-					Content string `json:"content"`
+					Content      string `json:"content"`
+					Reasoning    string `json:"reasoning_content"`
+					ReasoningAlt string `json:"reasoning"`
 				} `json:"delta"`
 				FinishReason *string `json:"finish_reason"`
 			} `json:"choices"`
+			Usage *completionUsage `json:"usage"`
+			Error json.RawMessage  `json:"error"`
 		}
-		if json.Unmarshal([]byte(data), &item) != nil {
-			return "", errors.New("invalid streaming response")
+		if json.Unmarshal([]byte(data), &item) != nil || (len(item.Error) > 0 && string(item.Error) != "null") {
+			return "", errors.New("invalid or error streaming response")
+		}
+		if item.Usage != nil {
+			usage = item.Usage
 		}
 		if len(item.Choices) == 0 {
 			continue
 		}
-		out.WriteString(item.Choices[0].Delta.Content)
+		choice := item.Choices[0]
+		if first && (choice.Delta.Content != "" || choice.Delta.Reasoning != "" || choice.Delta.ReasoningAlt != "") {
+			recordFirstDelta(ctx)
+			first = false
+		}
+		reasoning += len(choice.Delta.Reasoning) + len(choice.Delta.ReasoningAlt)
+		out.WriteString(choice.Delta.Content)
+		if choice.FinishReason != nil {
+			reason = *choice.FinishReason
+		}
 		if out.Len() > 32768 {
-			return "", errors.New("model output exceeds limit")
+			return "", errors.New("model output exceeds display limit; reduce task size")
 		}
 		if time.Since(last) > 100*time.Millisecond {
-			progress(out.String())
+			updateMetrics(ctx, out.Len(), reasoning)
+			if progress != nil {
+				progress(out.String())
+			}
 			last = time.Now()
 		}
 	}
 	if scan.Err() != nil || lr.N <= 0 || !done {
-		return "", errors.New("model stream ended without completion")
+		return "", &retryError{"model stream ended without completion"}
 	}
-	if strings.TrimSpace(out.String()) == "" {
-		return "", errors.New("model returned no answer text")
+	if err := checkAnswer(ctx, out.String(), reason, reasoning, usage); err != nil {
+		return "", err
 	}
 	return redact(out.String()), nil
 }

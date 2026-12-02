@@ -65,6 +65,18 @@ func TestTeamRegistryAndRealHTTPFixture(t *testing.T) {
 	if err != nil || result.ID != run.ID || result.Status != "completed" || result.Calls != 6 || s.teamBusy() {
 		t.Fatalf("run: %+v, %v", result, err)
 	}
+	requests := map[string]bool{}
+	for _, row := range s.debug.snapshot() {
+		if row.RunID != run.ID {
+			t.Fatalf("unmatched run diagnostic: %+v", row)
+		}
+		if row.Kind == "request" && row.RequestID != "" {
+			requests[row.RequestID] = true
+		}
+	}
+	if len(requests) != 6 {
+		t.Fatalf("expected six distinct request IDs, got %d", len(requests))
+	}
 	if err = s.Close(); err != nil {
 		t.Fatal(err)
 	}

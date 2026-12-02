@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"sync"
 	"time"
 )
@@ -28,7 +29,7 @@ type chatRuntime struct {
 
 func (s *Store) provider(id string) (Provider, error) {
 	var p Provider
-	err := s.db.QueryRow("SELECT id,name,endpoint,model,enabled FROM providers WHERE id=?", id).Scan(&p.ID, &p.Name, &p.Endpoint, &p.Model, &p.Enabled)
+	err := s.db.QueryRow("SELECT id,name,endpoint,model,enabled,thinking,report_usage,timeout_seconds FROM providers WHERE id=?", id).Scan(&p.ID, &p.Name, &p.Endpoint, &p.Model, &p.Enabled, &p.Thinking, &p.ReportUsage, &p.TimeoutSeconds)
 	if errors.Is(err, sql.ErrNoRows) {
 		return p, errors.New("provider profile no longer exists")
 	}
@@ -38,6 +39,9 @@ func (s *Store) provider(id string) (Provider, error) {
 	return p, nil
 }
 func (s *Store) SetCredential(p ProviderCredential) error {
+	return s.configureCredential(CredentialSettings{ID: p.ID, Key: p.Key, Remember: false})
+}
+func (s *Store) setSessionCredential(p ProviderCredential) error {
 	if len(p.ID) != 32 || !validKey(p.Key) {
 		return errors.New("invalid API key or provider ID")
 	}
@@ -63,6 +67,14 @@ func (s *Store) keyFor(id, endpoint string) string {
 	if c, ok := s.chat.credentials[id]; ok && c.endpoint == endpoint {
 		return c.key
 	}
+	if persistentCredentials {
+		var cipher []byte
+		if s.db.QueryRow("SELECT cipher FROM provider_secrets WHERE id=? AND endpoint=?", id, endpoint).Scan(&cipher) == nil {
+			if plain, e := cryptCredential(cipher, []byte(id+"|"+endpoint), false); e == nil && validKey(string(plain)) {
+				return string(plain)
+			}
+		}
+	}
 	return ""
 }
 func (s *Store) forgetCredential(id string) {
@@ -82,7 +94,15 @@ func (s *Store) Discover(p DiscoveryParams) (ProviderCheck, error) {
 	if key == "" {
 		key = s.keyFor(p.ID, endpoint)
 	}
-	return checkProvider(endpoint, key)
+	if endpoint == "codex://local" {
+		return checkCodex()
+	}
+	start := time.Now()
+	ctx := s.tracedRequest(context.Background(), "discovery", "", newID())
+	trace(ctx, "request", "model discovery")
+	out, e := checkProviderTraced(ctx, endpoint, key)
+	trace(ctx, "finished", fmt.Sprintf("success=%t elapsed_ms=%d error_class=%s", e == nil, time.Since(start).Milliseconds(), failureClass(e)))
+	return out, e
 }
 func (s *Store) StartChat(p ChatParams) (ChatState, error) {
 	if err := validateChat(p); err != nil {
@@ -105,20 +125,38 @@ func (s *Store) StartChat(p ChatParams) (ChatState, error) {
 	if s.chat.closed || s.chat.job.Status == "running" || s.teamBusy() {
 		return ChatState{}, errors.New("a model request is already running or the core is closing")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), providerTimeout(provider))
 	job := ChatState{ID: newID(), Status: "running"}
 	s.chat.job = job
 	s.chat.cancel = cancel
 	go func() {
 		defer cancel()
 		start := time.Now()
-		text, err := complete(ctx, endpoint, provider.Model, key, p.Messages, p.MaxTokens)
+		ctx = s.tracedRequest(ctx, "chat", job.ID, newID())
+		ctx, stats := collectMetrics(ctx, start)
+		stats.update = func(m InferenceMetrics) {
+			s.chat.mu.Lock()
+			defer s.chat.mu.Unlock()
+			if s.chat.job.ID == job.ID {
+				s.chat.job.Metrics = m
+			}
+		}
+		trace(ctx, "request", fmt.Sprintf("output_limit=%d stream=true", p.MaxTokens))
+		text, err := completeChat(ctx, endpoint, provider.Model, key, p.Messages, p.MaxTokens, provider, func(partial string) {
+			s.chat.mu.Lock()
+			defer s.chat.mu.Unlock()
+			if s.chat.job.ID == job.ID {
+				s.chat.job.Content = redactKeys(partial, []string{key}, true)
+			}
+		})
+		trace(ctx, "finished", fmt.Sprintf("elapsed_ms=%d success=%t error_class=%s", time.Since(start).Milliseconds(), err == nil, failureClass(err)))
 		s.chat.mu.Lock()
 		defer s.chat.mu.Unlock()
 		if s.chat.job.ID != job.ID {
 			return
 		}
 		s.chat.job.DurationMS = time.Since(start).Milliseconds()
+		s.chat.job.Metrics = stats.value
 		switch {
 		case errors.Is(ctx.Err(), context.Canceled):
 			s.chat.job.Status = "cancelled"

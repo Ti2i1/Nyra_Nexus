@@ -1,9 +1,11 @@
 package core
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -17,11 +19,14 @@ import (
 )
 
 type Provider struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Endpoint string `json:"endpoint"`
-	Model    string `json:"model"`
-	Enabled  bool   `json:"enabled"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Endpoint       string `json:"endpoint"`
+	Model          string `json:"model"`
+	Enabled        bool   `json:"enabled"`
+	Thinking       string `json:"thinking"`
+	ReportUsage    bool   `json:"reportUsage"`
+	TimeoutSeconds int    `json:"timeoutSeconds"`
 }
 
 type ProviderCheck struct {
@@ -35,7 +40,7 @@ func boundedText(value string, max int) bool {
 
 func (s *Store) Providers(after string) ([]Provider, error) {
 	rows, err := s.db.Query(
-		"SELECT id,name,endpoint,model,enabled FROM providers WHERE id > ? ORDER BY id LIMIT ?", after, pageSize,
+		"SELECT id,name,endpoint,model,enabled,thinking,report_usage,timeout_seconds FROM providers WHERE id > ? ORDER BY id LIMIT ?", after, pageSize,
 	)
 	if err != nil {
 		return nil, err
@@ -44,7 +49,7 @@ func (s *Store) Providers(after string) ([]Provider, error) {
 	items := make([]Provider, 0)
 	for rows.Next() {
 		var item Provider
-		if err := rows.Scan(&item.ID, &item.Name, &item.Endpoint, &item.Model, &item.Enabled); err != nil {
+		if err := rows.Scan(&item.ID, &item.Name, &item.Endpoint, &item.Model, &item.Enabled, &item.Thinking, &item.ReportUsage, &item.TimeoutSeconds); err != nil {
 			return nil, err
 		}
 		items = append(items, item)
@@ -63,10 +68,22 @@ func (s *Store) SaveProvider(item Provider) (Provider, error) {
 		return Provider{}, err
 	}
 	item.Endpoint = endpoint
+	if item.Thinking != "" && item.Thinking != "off" && item.Thinking != "on" {
+		return Provider{}, errors.New("invalid thinking mode")
+	}
+	if !strings.HasPrefix(endpoint, "http://") && (item.Thinking != "" || item.ReportUsage) {
+		return Provider{}, errors.New("local template/usage options require a loopback HTTP endpoint")
+	}
+	if item.TimeoutSeconds == 0 {
+		item.TimeoutSeconds = 600
+	}
+	if item.TimeoutSeconds < 30 || item.TimeoutSeconds > 1800 {
+		return Provider{}, errors.New("request timeout must be 30–1800 seconds")
+	}
 	if item.ID == "" {
 		item.ID = newID()
-		_, err = s.db.Exec("INSERT INTO providers(id,name,endpoint,model,enabled) VALUES(?,?,?,?,?)",
-			item.ID, item.Name, item.Endpoint, item.Model, item.Enabled)
+		_, err = s.db.Exec("INSERT INTO providers(id,name,endpoint,model,enabled,thinking,report_usage,timeout_seconds) VALUES(?,?,?,?,?,?,?,?)",
+			item.ID, item.Name, item.Endpoint, item.Model, item.Enabled, item.Thinking, item.ReportUsage, item.TimeoutSeconds)
 		_, err = storageResult(nil, err)
 		return item, err
 	}
@@ -74,9 +91,21 @@ func (s *Store) SaveProvider(item Provider) (Provider, error) {
 	if err != nil {
 		return Provider{}, err
 	}
-	result, err := s.db.Exec("UPDATE providers SET name=?,endpoint=?,model=?,enabled=? WHERE id=?",
-		item.Name, item.Endpoint, item.Model, item.Enabled, item.ID)
+	tx, err := s.db.Begin()
+	if err != nil {
+		return Provider{}, err
+	}
+	defer tx.Rollback()
+	result, err := tx.Exec("UPDATE providers SET name=?,endpoint=?,model=?,enabled=?,thinking=?,report_usage=?,timeout_seconds=? WHERE id=?", item.Name, item.Endpoint, item.Model, item.Enabled, item.Thinking, item.ReportUsage, item.TimeoutSeconds, item.ID)
 	if err := requireProvider(result, err); err != nil {
+		return Provider{}, err
+	}
+	if previous.Endpoint != item.Endpoint {
+		if _, err = tx.Exec("DELETE FROM provider_secrets WHERE id=?", item.ID); err != nil {
+			return Provider{}, err
+		}
+	}
+	if err = tx.Commit(); err != nil {
 		return Provider{}, err
 	}
 	if previous.Endpoint != item.Endpoint {
@@ -146,22 +175,27 @@ func CheckProvider(raw string) (ProviderCheck, error) {
 }
 
 func checkProvider(endpoint, key string) (ProviderCheck, error) {
+	return checkProviderTraced(context.Background(), endpoint, key)
+}
+func checkProviderTraced(ctx context.Context, endpoint, key string) (ProviderCheck, error) {
 	if isRemote(endpoint) && key == "" {
-		return ProviderCheck{}, errors.New("remote provider needs a session API key")
+		return ProviderCheck{}, errors.New("remote provider needs an API key")
 	}
 	client := localClient(4 * time.Second)
 	defer client.CloseIdleConnections()
 	start := time.Now()
-	req, err := http.NewRequest(http.MethodGet, endpoint+"/models", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"/models", nil)
 	if err != nil {
 		return ProviderCheck{}, errors.New("invalid model endpoint")
 	}
 	providerAuth(req, endpoint, key)
+	sentAt := time.Now()
 	response, err := client.Do(req)
 	if err != nil {
 		return ProviderCheck{}, errors.New("could not connect to the loopback model endpoint")
 	}
 	defer response.Body.Close()
+	trace(ctx, "http", fmt.Sprintf("status=%d headers_ms=%d", response.StatusCode, time.Since(sentAt).Milliseconds()))
 	if response.StatusCode != http.StatusOK {
 		return ProviderCheck{}, providerHTTPError(response.StatusCode)
 	}
