@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"embed"
 	"errors"
 	"flag"
@@ -11,11 +12,13 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"nyra-nexus/desktop/internal/core"
 	"nyra-nexus/desktop/internal/peer"
@@ -154,12 +157,30 @@ func run() error {
 		return err
 	}
 	desktop := &Desktop{dataDir: *dataDir}
-	return wails.Run(&options.App{
+	app := &options.App{
 		Title: "Nyra_Nexus", Width: 1440, Height: 900, MinWidth: 800, MinHeight: 540,
 		AssetServer: &assetserver.Options{Assets: assets},
 		OnShutdown:  desktop.shutdown,
 		Bind:        []interface{}{desktop},
-	})
+	}
+	if runtime.GOOS == "windows" {
+		var window context.Context
+		ready := make(chan struct{})
+		app.OnStartup = func(ctx context.Context) { window = ctx; close(ready) }
+		key := sha256.Sum256([]byte(strings.ToLower(filepath.Clean(*dataDir))))
+		app.SingleInstanceLock = &options.SingleInstanceLock{
+			UniqueId: fmt.Sprintf("nyra-nexus-%x", key[:16]),
+			OnSecondInstanceLaunch: func(options.SecondInstanceData) {
+				select {
+				case <-ready:
+					wailsruntime.WindowUnminimise(window)
+					wailsruntime.WindowShow(window)
+				default:
+				}
+			},
+		}
+	}
+	return wails.Run(app)
 }
 
 func main() {
