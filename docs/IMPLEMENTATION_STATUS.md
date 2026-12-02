@@ -20,11 +20,21 @@ The existing checkout is the Ti2i1/Nyra_Nexus repository. Its clean starting com
 ### Baseline evidence
 
 - `python3 -m unittest discover -s tests -v` on Windows hit the Microsoft Store alias. `py -3.13 -m unittest discover -s tests -v` ran 11 discovered entries with 8 errors. Six Linux worker test modules could not import `fcntl`, and two console tests attempted Linux-only demo operations. The three Windows console, API and instance-lock checks passed.
-- Ubuntu under WSL2 started with Python 3.14.4, Git and Bubblewrap. The full suite and the fresh demo with mandatory sandbox preflight were started. Results are pending.
+- Running the full suite directly from the Windows-mounted checkout in WSL2 hit the existing Linux-filesystem guard. Repeating `python3 -m unittest discover -s tests -v` in a fresh Linux-filesystem archive of the base revision ran 48 tests with 2 failures and 14 errors. The worker preflight rejected active Windows executable interop, including in the console workflow and sandbox checks. `python3 -m nexus demo .nexus-demo/check` in a separate fresh Linux-filesystem archive hit the same interop guard.
 - Existing research records describe prior environments and study revisions. They do not establish current native Windows isolation, model availability or new release performance.
 
 ### Decisions and continuation
 
 Use the Go/Wails/Svelte baseline for the native control plane, in this repository. Preserve the Python CLI, browser console, research runtime and per-project state through parity testing. Keep new state isolated from the legacy registry and journals until a tested migration or import is available. The blueprint's reference to a prior private-pipe desktop does not match the starting commit.
 
-Next eligible M01 slice: implement a native shell, a separate Go core connected through inherited pipes and a versioned SQLite project registry. Exercise a real project round trip with disposable Git fixtures. A01/A02/A19 are PARTIAL or NOT RUN until the platform and migration checks are recorded. A03–A18 await their respective slices. No package or release is claimed.
+## M01 · Native foundation
+
+The desktop shell, separate pipe core and SQLite registry are implemented under `desktop/`. The core has a protocol handshake, bounded frames, a registry lock and named project/event operations. Registration validates a local Git root without editing the repository. Project insertion and its event commit together. The native registry lives separately from legacy project and task state, with schema version 1. Rollback uses the existing console and data path. See [native desktop](native-desktop.md) for builds and smoke checks.
+
+- PASS · Frontend installation with a lockfile, `npm run check` (0 errors, 0 warnings), `npm run build` on Windows with Node 26.13.0.
+- PASS · `go test -tags production -v ./...` on Windows with Go 1.25.14. The tests cover the registry lock, real Git root registration and duplicate handling, future-schema rejection, IPC checks and replay after a forced child-process crash.
+- PASS · `go build -tags production -ldflags "-H windowsgui" -o dist/Nyra_Nexus.exe .`. The built executable opened its own Windows WebView2 window. An operator-created disposable repository was registered through the UI. Its persisted event was displayed after using **Reconnect core**. The local screenshot is `desktop/dist/windows-m01-dashboard.jpg`.
+- Linux desktop build and launch are BLOCKED locally by the missing Linux GTK/WebKit development toolchain. The Windows/Linux build workflow has been added and has not run.
+- A01/A02/A19 remain PARTIAL. The native core is restricted to registry work, with no task execution, and the original workflow remains in the legacy app. Legacy registry import, upgrade tests, fresh package launches and native execution still require evidence. A03–A18 are not accepted.
+
+Next: continue with the M02 local provider and project configuration surfaces independently of the sandbox gate. For real workflow verification use a native Linux test host or an Ubuntu WSL environment already configured according to [WSL2 prerequisites](wsl2.md). Native Windows execution requires an independently validated isolation backend.

@@ -1,0 +1,98 @@
+package core
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"log"
+
+	"nyra-nexus/desktop/internal/wire"
+)
+
+type Health struct {
+	ProtocolVersion int    `json:"protocolVersion"`
+	SchemaVersion   int    `json:"schemaVersion"`
+	Execution       string `json:"execution"`
+}
+
+type RegisterParams struct {
+	Name string `json:"name"`
+	Root string `json:"root"`
+}
+
+type ProjectCursor struct {
+	After string `json:"after"`
+}
+
+type EventCursor struct {
+	After int64 `json:"after"`
+}
+
+// Serve accepts exactly one desktop peer through its inherited standard I/O.
+// The parent owns the lifetime of those handles. No address or server is exposed.
+func Serve(store *Store, input io.Reader, output io.Writer) error {
+	reader := wire.NewReader(input)
+	var lastID uint64
+	for {
+		var request wire.Request
+		if err := reader.Read(&request); err != nil {
+			if errors.Is(err, io.EOF) {
+				return nil
+			}
+			return err
+		}
+		reply := wire.Response{Version: wire.Version, ID: request.ID}
+		if request.Version != wire.Version || request.ID <= lastID ||
+			(lastID == 0 && request.Method != "engine.hello") {
+			reply.Error = "incompatible IPC handshake or request sequence"
+			return wire.Write(output, reply)
+		}
+		lastID = request.ID
+		result, err := store.dispatch(request)
+		if err != nil {
+			reply.Error = err.Error()
+		} else if reply.Result, err = json.Marshal(result); err != nil {
+			return err
+		}
+		if err := wire.Write(output, reply); err != nil {
+			return err
+		}
+	}
+}
+
+func (s *Store) dispatch(request wire.Request) (any, error) {
+	switch request.Method {
+	case "engine.hello":
+		return Health{ProtocolVersion: wire.Version, SchemaVersion: SchemaVersion, Execution: "unavailable"}, nil
+	case "projects.list":
+		var params ProjectCursor
+		if err := wire.Decode(request.Params, &params); err != nil || len(params.After) > 32 {
+			return nil, errors.New("invalid project cursor")
+		}
+		result, err := s.Projects(params.After)
+		return storageResult(result, err)
+	case "projects.register":
+		var params RegisterParams
+		if err := wire.Decode(request.Params, &params); err != nil {
+			return nil, errors.New("invalid project fields")
+		}
+		return s.Register(params.Name, params.Root)
+	case "events.replay":
+		var params EventCursor
+		if err := wire.Decode(request.Params, &params); err != nil || params.After < 0 {
+			return nil, errors.New("invalid event cursor")
+		}
+		result, err := s.Events(params.After)
+		return storageResult(result, err)
+	default:
+		return nil, errors.New("unknown IPC method")
+	}
+}
+
+func storageResult(value any, err error) (any, error) {
+	if err != nil {
+		log.Print("registry query failed")
+		return nil, errors.New("registry query failed")
+	}
+	return value, nil
+}
