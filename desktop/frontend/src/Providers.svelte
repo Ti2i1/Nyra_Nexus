@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { desktop, type Provider, type ProviderCheck } from './core';
 
-  let { connected }: { connected: boolean } = $props();
+  let { connected, openChat }: { connected: boolean; openChat: (id: string) => void } = $props();
   const empty = (): Provider => ({ id: '', name: '', endpoint: '', model: '', enabled: false });
   let profiles = $state<Provider[]>([]);
   let more = $state(false);
@@ -10,11 +10,15 @@
   let checking = $state<ProviderCheck>();
   let busy = $state(false);
   let error = $state('');
+  let apiKey = $state('');
+  let notice = $state('');
   let confirmRemoval = $state(false);
 
   function edit(profile = empty(), copy = false) {
     draft = copy ? { ...profile, id: '', name: '', enabled: false } : { ...profile };
     checking = undefined;
+    apiKey = '';
+    notice = '';
     confirmRemoval = false;
     error = '';
   }
@@ -29,6 +33,7 @@
     if (!connected || busy) return;
     busy = true;
     error = '';
+    notice = '';
     try {
       await work();
     } catch (cause) {
@@ -41,9 +46,13 @@
   async function save(event: SubmitEvent) {
     event.preventDefault();
     await operation(async () => {
-      const saved = await desktop().SaveProvider(draft);
-      edit(saved);
+      const key = apiKey;
+      const saved = await desktop().SaveProvider($state.snapshot(draft));
+      draft = { ...saved };
       await load();
+      if (key) await desktop().SetProviderCredential(saved.id, key);
+      edit(saved);
+      notice = key ? 'Profile saved. API key set for this core session.' : 'Profile saved.';
     });
   }
 
@@ -58,7 +67,7 @@
   async function discover() {
     checking = undefined;
     await operation(async () => {
-      checking = await desktop().CheckProvider(draft.endpoint);
+      checking = await desktop().DiscoverProvider({ endpoint: draft.endpoint, key: apiKey, id: draft.id });
     });
   }
 
@@ -72,22 +81,24 @@
   <button class="quiet" onclick={() => edit()} disabled={!connected || busy}>New profile</button>
 </div>
 {#if error}<p class="error" role="alert">{error}</p>{/if}
+{#if notice}<p class="notice" role="status">{notice}</p>{/if}
 
 <div class="project-layout">
   <section>
-    <h2>Local provider profiles</h2>
+    <h2>Provider profiles</h2>
     {#if profiles.length}
       <ol>
         {#each profiles as profile (profile.id)}
           <li>
             <div class="profile-heading">
               <strong>{profile.name}</strong>
-              <span class="muted">{profile.enabled ? 'Enabled' : 'Disabled'}</span>
+              <span class="muted">{profile.enabled ? 'Enabled · not a connection test' : 'Disabled'}</span>
             </div>
             <code>{profile.endpoint}</code>
             <span>{profile.model}</span>
             <div class="actions">
               <button class="quiet" disabled={!connected || busy} onclick={() => edit(profile)}>Edit</button>
+              <button class="primary" disabled={!connected || busy || !profile.enabled || profile.endpoint.startsWith("https://")} onclick={() => openChat(profile.id)}>Open chat</button>
               <button class="quiet" disabled={!connected || busy} onclick={() => edit(profile, true)}>Duplicate</button>
             </div>
           </li>
@@ -102,16 +113,22 @@
   </section>
 
   <section>
-    <h2>{draft.id ? 'Edit profile' : 'New local profile'}</h2>
-    <p class="muted details">OpenAI-compatible HTTP on loopback. Model discovery sends a GET request to the configured endpoint.</p>
+    <h2>{draft.id ? 'Edit profile' : 'New provider profile'}</h2>
+    <p class="muted details">Local OpenAI-compatible endpoints or approved HTTPS APIs. Keys stay in the core session only. Remote inference is available through explicitly approved team runs; subscription CLI adapters are not included.</p>
     <form onsubmit={save}>
       <fieldset disabled={!connected || busy}>
+        <label>Quick setup<select value="" onchange={(e) => {const preset=e.currentTarget.value;if(preset){draft.endpoint=preset;checking=undefined;apiKey='';}}}><option value="">Custom / existing</option><option value="http://127.0.0.1:1337/v1">Atomic Chat</option><option value="http://127.0.0.1:11434/v1">Ollama</option><option value="http://127.0.0.1:8080/v1">llama.cpp / gateway</option><option value="https://api.openai.com/v1">OpenAI API</option><option value="https://api.anthropic.com/v1">Claude API</option><option value="https://generativelanguage.googleapis.com/v1beta/openai">Gemini API</option><option value="https://api.x.ai/v1">Grok API</option></select></label>
         <label>Profile name <input bind:value={draft.name} maxlength="90" required /></label>
         <label>Base URL
           <input bind:value={draft.endpoint} oninput={() => (checking = undefined)}
             placeholder="http://127.0.0.1:8080/v1" maxlength="300" required spellcheck="false" />
         </label>
-        <button class="quiet" type="button" disabled={!draft.endpoint} onclick={discover}>Discover models</button>
+        <label>API key (optional)
+          <input type="password" bind:value={apiKey} maxlength="4096" autocomplete="off" placeholder="Bearer token · session only" oninput={() => (checking = undefined)} />
+        </label>
+        <p class="muted">A blank key preserves an existing session key for an unchanged endpoint. Save profile to apply a new key.</p>
+        {#if draft.id}<button type="button" class="quiet" onclick={() => operation(async () => { await desktop().SetProviderCredential(draft.id, ''); apiKey = ''; checking = undefined; notice = 'Session key cleared.'; })}>Clear session key</button>{/if}
+        <button class="quiet" type="button" disabled={!draft.endpoint} onclick={discover}>Test connection / discover models</button>
         {#if checking}
           <p role="status">{checking.models.length} models reported · {checking.durationMs} ms</p>
           {#if checking.models.length}

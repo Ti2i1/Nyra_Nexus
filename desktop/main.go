@@ -30,6 +30,7 @@ var frontend embed.FS
 type Desktop struct {
 	mu      sync.Mutex
 	dataDir string
+	window  context.Context
 	client  *peer.Client
 }
 
@@ -103,6 +104,99 @@ func (d *Desktop) CheckProvider(endpoint string) (core.ProviderCheck, error) {
 	return result, err
 }
 
+func (d *Desktop) SetProviderCredential(id, key string) error {
+	return d.call("providers.credential", core.ProviderCredential{ID: id, Key: key}, &struct{}{})
+}
+func (d *Desktop) DiscoverProvider(p core.DiscoveryParams) (core.ProviderCheck, error) {
+	var result core.ProviderCheck
+	err := d.call("providers.discover", p, &result)
+	return result, err
+}
+func (d *Desktop) StartChat(p core.ChatParams) (core.ChatState, error) {
+	var result core.ChatState
+	err := d.call("chat.start", p, &result)
+	return result, err
+}
+func (d *Desktop) ChatStatus(id string) (core.ChatState, error) {
+	var result core.ChatState
+	err := d.call("chat.status", id, &result)
+	return result, err
+}
+func (d *Desktop) CancelChat(id string) error { return d.call("chat.cancel", id, &struct{}{}) }
+
+func (d *Desktop) ChooseProjectFolder() (string, error) {
+	if d.window == nil {
+		return "", errors.New("window unavailable")
+	}
+	return wailsruntime.OpenDirectoryDialog(d.window, wailsruntime.OpenDialogOptions{Title: "Select existing project repository"})
+}
+func (d *Desktop) RunHistory() ([]core.RunSummary, error) {
+	var result []core.RunSummary
+	err := d.call("team.history", nil, &result)
+	return result, err
+}
+func (d *Desktop) GetTeamRun(id string) (core.TeamRun, error) {
+	var result core.TeamRun
+	err := d.call("team.get", id, &result)
+	return result, err
+}
+func (d *Desktop) GetProposal(id string) (core.Proposal, error) {
+	var result core.Proposal
+	err := d.call("team.proposal", id, &result)
+	return result, err
+}
+func (d *Desktop) ExportProposal(id string) (string, error) {
+	if d.window == nil {
+		return "", errors.New("window unavailable")
+	}
+	path, err := wailsruntime.SaveFileDialog(d.window, wailsruntime.SaveDialogOptions{Title: "Export unverified source proposal", DefaultFilename: "Nyra-proposal.zip", Filters: []wailsruntime.FileFilter{{DisplayName: "ZIP archive", Pattern: "*.zip"}}})
+	if err != nil || path == "" {
+		return path, err
+	}
+	if filepath.Ext(path) == "" {
+		path += ".zip"
+	}
+	err = d.call("team.export", core.ExportParams{RunID: id, Destination: path}, &struct{}{})
+	return path, err
+}
+func (d *Desktop) SystemSample() (core.SystemSample, error) {
+	var result core.SystemSample
+	err := d.call("system.sample", nil, &result)
+	return result, err
+}
+func (d *Desktop) CreateProject(name, root string) (core.Project, error) {
+	var result core.Project
+	err := d.call("projects.create", core.RegisterParams{Name: name, Root: root}, &result)
+	return result, err
+}
+func (d *Desktop) GetTeam(id string) (core.TeamSpec, error) {
+	var result core.TeamSpec
+	err := d.call("teams.get", id, &result)
+	return result, err
+}
+func (d *Desktop) Teams() ([]core.TeamSummary, error) {
+	var result []core.TeamSummary
+	err := d.call("teams.list", nil, &result)
+	return result, err
+}
+func (d *Desktop) SaveTeam(p core.TeamSpec) (core.TeamSpec, error) {
+	var result core.TeamSpec
+	err := d.call("teams.save", p, &result)
+	return result, err
+}
+func (d *Desktop) RemoveTeam(id string) error { return d.call("teams.remove", id, &struct{}{}) }
+func (d *Desktop) StartTeam(p core.TeamRunParams) (core.TeamRun, error) {
+	var result core.TeamRun
+	err := d.call("team.start", p, &result)
+	return result, err
+}
+func (d *Desktop) TeamStatus() (core.TeamRun, error) {
+	var result core.TeamRun
+	err := d.call("team.status", nil, &result)
+	return result, err
+}
+func (d *Desktop) CancelTeam() error { return d.call("team.cancel", nil, &struct{}{}) }
+
 func (d *Desktop) shutdown(context.Context) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -161,12 +255,13 @@ func run() error {
 		Title: "Nyra_Nexus", Width: 1440, Height: 900, MinWidth: 800, MinHeight: 540,
 		AssetServer: &assetserver.Options{Assets: assets},
 		OnShutdown:  desktop.shutdown,
+		OnStartup:   func(ctx context.Context) { desktop.window = ctx },
 		Bind:        []interface{}{desktop},
 	}
 	if runtime.GOOS == "windows" {
 		var window context.Context
 		ready := make(chan struct{})
-		app.OnStartup = func(ctx context.Context) { window = ctx; close(ready) }
+		app.OnStartup = func(ctx context.Context) { window = ctx; desktop.window = ctx; close(ready) }
 		key := sha256.Sum256([]byte(strings.ToLower(filepath.Clean(*dataDir))))
 		app.SingleInstanceLock = &options.SingleInstanceLock{
 			UniqueId: fmt.Sprintf("nyra-nexus-%x", key[:16]),

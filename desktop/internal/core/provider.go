@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -59,7 +58,7 @@ func (s *Store) SaveProvider(item Provider) (Provider, error) {
 	if !boundedText(item.Name, 90) || !boundedText(item.Model, 240) {
 		return Provider{}, errors.New("enter a name and a model ID")
 	}
-	endpoint, err := loopbackEndpoint(item.Endpoint)
+	endpoint, err := approvedEndpoint(item.Endpoint)
 	if err != nil {
 		return Provider{}, err
 	}
@@ -71,14 +70,28 @@ func (s *Store) SaveProvider(item Provider) (Provider, error) {
 		_, err = storageResult(nil, err)
 		return item, err
 	}
+	previous, err := s.provider(item.ID)
+	if err != nil {
+		return Provider{}, err
+	}
 	result, err := s.db.Exec("UPDATE providers SET name=?,endpoint=?,model=?,enabled=? WHERE id=?",
 		item.Name, item.Endpoint, item.Model, item.Enabled, item.ID)
-	return item, requireProvider(result, err)
+	if err := requireProvider(result, err); err != nil {
+		return Provider{}, err
+	}
+	if previous.Endpoint != item.Endpoint {
+		s.forgetCredential(item.ID)
+	}
+	return item, nil
 }
 
 func (s *Store) RemoveProvider(id string) error {
 	result, err := s.db.Exec("DELETE FROM providers WHERE id = ?", id)
-	return requireProvider(result, err)
+	if err := requireProvider(result, err); err != nil {
+		return err
+	}
+	s.forgetCredential(id)
+	return nil
 }
 
 func requireProvider(result sql.Result, err error) error {
@@ -129,23 +142,28 @@ func CheckProvider(raw string) (ProviderCheck, error) {
 	if err != nil {
 		return ProviderCheck{}, err
 	}
-	transport := &http.Transport{DisableKeepAlives: true}
-	defer transport.CloseIdleConnections()
-	client := &http.Client{
-		Transport: transport,
-		Timeout:   4 * time.Second,
-		CheckRedirect: func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		},
+	return checkProvider(endpoint, "")
+}
+
+func checkProvider(endpoint, key string) (ProviderCheck, error) {
+	if isRemote(endpoint) && key == "" {
+		return ProviderCheck{}, errors.New("remote provider needs a session API key")
 	}
+	client := localClient(4 * time.Second)
+	defer client.CloseIdleConnections()
 	start := time.Now()
-	response, err := client.Get(endpoint + "/models")
+	req, err := http.NewRequest(http.MethodGet, endpoint+"/models", nil)
+	if err != nil {
+		return ProviderCheck{}, errors.New("invalid model endpoint")
+	}
+	providerAuth(req, endpoint, key)
+	response, err := client.Do(req)
 	if err != nil {
 		return ProviderCheck{}, errors.New("could not connect to the loopback model endpoint")
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return ProviderCheck{}, fmt.Errorf("model discovery returned HTTP %d", response.StatusCode)
+		return ProviderCheck{}, providerHTTPError(response.StatusCode)
 	}
 	const max = 64 * 1024
 	data, err := io.ReadAll(io.LimitReader(response.Body, max+1))

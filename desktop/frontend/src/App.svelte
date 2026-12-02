@@ -2,8 +2,13 @@
   import { onMount } from 'svelte';
   import { desktop, type CoreEvent, type Health, type Project } from './core';
   import Providers from './Providers.svelte';
+  import Chat from './Chat.svelte';
+  import TeamWorkspace from './TeamWorkspace.svelte';
 
-  let page = $state<'dashboard' | 'projects' | 'providers'>('dashboard');
+  let page = $state<'dashboard' | 'projects' | 'providers' | 'chat' | 'team'>('dashboard');
+  let selectedProvider = $state('');
+  let requestedProject = $state('');
+  let createNew = $state(false);
   let health = $state<Health | undefined>();
   let error = $state('');
   let busy = $state(false);
@@ -75,7 +80,8 @@
     busy = true;
     error = '';
     try {
-      await desktop().RegisterProject(name, root);
+      if (createNew) await desktop().CreateProject(name, root);
+      else await desktop().RegisterProject(name, root);
       name = '';
       root = '';
       await loadProjects();
@@ -107,7 +113,7 @@
 </script>
 
 <header class="topbar">
-  <div class="brand"><span class="mark" aria-hidden="true">N</span>Nyra_Nexus</div>
+  <div class="brand"><span class="mark" aria-hidden="true">N</span><span>Nyra_Nexus <small> / DEVELOPMENT WORKSPACE</small></span></div>
   <div class="connection">
     <span class:online={health} class="connection-dot" aria-hidden="true"></span>
     {health ? 'Core connected' : busy ? 'Connecting' : 'Core disconnected'}
@@ -118,11 +124,14 @@
 <div class="shell">
   <nav aria-label="Workspace">
     <button class:active={page === 'dashboard'} aria-current={page === 'dashboard' ? 'page' : undefined}
-      onclick={() => (page = 'dashboard')}>Dashboard</button>
+      onclick={() => (page = 'dashboard')}><span aria-hidden="true">▦</span> Dashboard</button>
     <button class:active={page === 'projects'} aria-current={page === 'projects' ? 'page' : undefined}
-      onclick={() => (page = 'projects')}>Projects</button>
+      onclick={() => (page = 'projects')}><span aria-hidden="true">▱</span> Projects</button>
     <button class:active={page === 'providers'} aria-current={page === 'providers' ? 'page' : undefined}
-      onclick={() => (page = 'providers')}>Providers</button>
+      onclick={() => (page = 'providers')}><span aria-hidden="true">◈</span> Providers</button>
+    <button class:active={page === 'chat'} aria-current={page === 'chat' ? 'page' : undefined} onclick={() => { selectedProvider = ''; page = 'chat'; }}><span aria-hidden="true">▤</span> Chat</button>
+    <button class:active={page === 'team'} aria-current={page === 'team' ? 'page' : undefined} onclick={() => (page = 'team')}><span aria-hidden="true">⌘</span> Agent workspace</button>
+    <div class="nav-note">LOCAL WORKSPACE<br/><span>Model collaboration · no shell</span></div>
   </nav>
 
   <main>
@@ -135,6 +144,11 @@
         <h1>Dashboard</h1>
         <button class="quiet" disabled={busy} onclick={connect}>Reconnect core</button>
       </div>
+      <div class="welcome">
+        <div><p class="eyebrow">LOCAL-FIRST / DEVELOPMENT BUILD</p><h2>Bring your models into one workspace.</h2><p>Connect providers, create a team and follow real model collaboration. Native code execution remains gated.</p></div>
+        <div class="toolbar"><button class="primary" onclick={() => (page = 'team')}>Open agent workspace →</button><button class="quiet" onclick={() => { selectedProvider = ''; page = 'chat'; }}>Model chat</button></div>
+      </div>
+      <details class="engine-details"><summary>Core diagnostics & project events</summary>
       <div class="dashboard">
         <section>
           <h2>Engine</h2>
@@ -162,6 +176,7 @@
           {/if}
         </section>
       </div>
+      </details>
     {:else if page === 'projects'}
       <div class="heading"><h1>Projects</h1></div>
       <div class="project-layout">
@@ -170,7 +185,7 @@
           {#if projects.length}
             <ol>
               {#each projects as project (project.id)}
-                <li><strong>{project.name}</strong><code>{project.root}</code></li>
+                <li><strong>{project.name}</strong><code>{project.root}</code><button class="quiet" onclick={() => {requestedProject=project.id;page='team';}}>Open agent workspace</button></li>
               {/each}
             </ol>
             {#if moreProjects}
@@ -181,16 +196,20 @@
           {/if}
         </section>
         <section>
-          <h2>Register a local repository</h2>
+          <h2>{createNew ? 'Create a new Git project' : 'Register a local repository'}</h2>
+          <label class="consent"><input type="checkbox" bind:checked={createNew}/> Create a new repository (new directory only)</label>
           <form onsubmit={register}>
             <label>Project name <input bind:value={name} maxlength="90" required /></label>
-            <label>Git repository path <input bind:value={root} maxlength="4096" required spellcheck="false" /></label>
-            <button class="primary" type="submit" disabled={!health || busy}>Register project</button>
+            <label>{createNew ? 'Absolute path to new folder' : 'Git repository path'} <input bind:value={root} maxlength="4096" required spellcheck="false" /></label>
+            {#if !createNew}<button class="quiet" type="button" disabled={!health||busy} onclick={async()=>{try{const picked=await desktop().ChooseProjectFolder();if(picked)root=picked;}catch(cause){report(cause);}}}>Browse folder…</button>{/if}
+            <button class="primary" type="submit" disabled={!health || busy}>{createNew ? 'Create project' : 'Register project'}</button>
           </form>
         </section>
       </div>
-    {:else}
-      <Providers connected={!!health} />
+    {:else if page === 'providers'}
+      <Providers connected={!!health} openChat={(id) => { selectedProvider = id; page = 'chat'; }} />
     {/if}
+    <div hidden={page !== 'team' && page !== 'dashboard'}><TeamWorkspace connected={!!health} {projects} active={page === 'team' || page === 'dashboard'} {requestedProject}/></div>
+    <div hidden={page !== 'chat'}><Chat connected={!!health} active={page === 'chat'} requestedProvider={selectedProvider} /></div>
   </main>
 </div>

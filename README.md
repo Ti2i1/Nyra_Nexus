@@ -14,6 +14,8 @@
 
 Nyra_Nexus is a local-first workbench for collaborative software development. Its Arctic Bloom desktop connects to a private Go core that stores registered Git projects and provider profiles in SQLite.
 
+> **Development candidate: team collaboration pilot.** See [local team pilot](docs/local-team-pilot.md) for the actual scope, build instructions and limitations. The source update adds authenticated chat, bounded model-team collaboration, live output and a review-only source ZIP export; native agent execution is not yet accepted.
+
 ## Try the Windows development build
 
 In this development checkout, double-click **`releases/windows/Nyra_Nexus.exe`**. The application opens its own window, starts its core and initializes the registry. Windows needs WebView2, and project registration uses Git. Model discovery uses a separately configured loopback service. See the [build and installation guide](docs/native-desktop.md) and [verified capabilities](docs/IMPLEMENTATION_STATUS.md).

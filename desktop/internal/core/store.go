@@ -18,7 +18,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-const SchemaVersion = 2
+const SchemaVersion = 3
 const pageSize = 50
 
 type Project struct {
@@ -36,8 +36,11 @@ type Event struct {
 }
 
 type Store struct {
-	db   *sql.DB
-	lock *os.File
+	db    *sql.DB
+	lock  *os.File
+	chat  chatRuntime
+	team  teamRuntime
+	meter systemMeter
 }
 
 // Open keeps the native registry separate from the legacy project and task files.
@@ -116,9 +119,14 @@ var registryMigrations = [...]string{
 		enabled INTEGER NOT NULL CHECK(enabled IN (0,1))
 	);
 	PRAGMA user_version = 2;`,
+	`CREATE TABLE teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, spec TEXT NOT NULL);
+ CREATE TABLE team_runs (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, snapshot TEXT NOT NULL);
+ PRAGMA user_version = 3;`,
 }
 
 func (s *Store) Close() error {
+	s.closeChat()
+	s.closeTeam()
 	return errors.Join(s.db.Close(), s.lock.Close())
 }
 

@@ -37,9 +37,9 @@ try {
         commit = $revision
         sha256 = $hash
         platform = 'Windows amd64 with WebView2'
-        capabilities = @('Project registry', 'Local provider profiles', 'Loopback model discovery', 'SQLite migration and backup')
+        capabilities = @('Project creation and registry', 'Authenticated local and approved remote provider profiles', 'Session-only credentials', 'Direct local chat', 'Two to eight configurable agents, sequential text collaboration', 'Agent consoles and actual handoff graph', 'Run history and unverified source proposal ZIP export', 'Host CPU/RAM and optional NVIDIA telemetry', 'SQLite migration and backup')
         tests = @('svelte-check', 'vite build', 'window launch and duplicate-instance smoke', 'go test -count=1 -tags production ./...')
-        limitations = @('Native candidate execution unavailable', 'Live model workflow pending')
+        limitations = @('Native shell/candidate execution and independent verification unavailable', 'Live provider and UI workflow pending operator test', 'Local team streaming only when endpoint supports SSE', 'No persistent direct chat history or full cost accounting', 'Credentials must be re-entered after core restart', 'Linux release packages pending')
     } | ConvertTo-Json | Set-Content -Encoding utf8 -LiteralPath (Join-Path $destination 'build.json')
     Write-Output "$binary  $hash"
 } finally { Pop-Location }

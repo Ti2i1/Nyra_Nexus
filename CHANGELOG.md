@@ -23,3 +23,9 @@ First private source release under the Nyra_Nexus name.
 - Installation, target-hardware notes, an automated Linux CI workflow and project policies.
 
 The Python package and console names carry forward from development. Live provider authentication and billing, the target RTX 2060 Super and WSL2 deployment still require verification. [Verification record](docs/verification.md) · [Research](research/README.md)
+
+### Unreleased team pilot (source candidate)
+
+- Authenticated local model chat; editable 2–8-member teams with configurable lead/worker profiles, automatic suggested roles and bounded real-response handoffs.
+- Dashboard collaboration graph, model-output consoles, run history, CPU/RAM and optional NVIDIA telemetry; explicit source proposal ZIP export and new Git project initialization.
+- Source fixture tests only; native Windows launch/build, live-model tests, paid-provider verification, safe native execution and full release gates are pending. See `docs/local-team-pilot.md`.

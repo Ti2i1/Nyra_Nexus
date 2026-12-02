@@ -71,6 +71,64 @@ func (s *Store) dispatch(request wire.Request) (any, error) {
 		}
 		result, err := s.Projects(params.After)
 		return storageResult(result, err)
+	case "projects.create":
+		var p RegisterParams
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid project fields")
+		}
+		return s.CreateProject(p.Name, p.Root)
+	case "system.sample":
+		return s.meter.sample(), nil
+	case "teams.list":
+		return s.Teams()
+	case "teams.get":
+		var id string
+		if wire.Decode(request.Params, &id) != nil || len(id) != 32 {
+			return nil, errors.New("invalid team ID")
+		}
+		return s.teamSpec(id)
+	case "teams.save":
+		var p TeamSpec
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid team")
+		}
+		return s.SaveTeam(p)
+	case "teams.remove":
+		var id string
+		if wire.Decode(request.Params, &id) != nil || len(id) != 32 {
+			return nil, errors.New("invalid team ID")
+		}
+		return struct{}{}, s.RemoveTeam(id)
+	case "team.start":
+		var p TeamRunParams
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid team run")
+		}
+		return s.StartTeam(p)
+	case "team.history":
+		return s.RunHistory()
+	case "team.get":
+		var id string
+		if wire.Decode(request.Params, &id) != nil {
+			return nil, errors.New("invalid run ID")
+		}
+		return s.GetTeamRun(id)
+	case "team.proposal":
+		var id string
+		if wire.Decode(request.Params, &id) != nil {
+			return nil, errors.New("invalid run ID")
+		}
+		return s.GetProposal(id)
+	case "team.export":
+		var p ExportParams
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid export parameters")
+		}
+		return struct{}{}, s.ExportProposal(p)
+	case "team.status":
+		return s.TeamStatus()
+	case "team.cancel":
+		return struct{}{}, s.CancelTeam()
 	case "projects.register":
 		var params RegisterParams
 		if err := wire.Decode(request.Params, &params); err != nil {
@@ -109,6 +167,36 @@ func (s *Store) dispatch(request wire.Request) (any, error) {
 			return nil, errors.New("invalid provider endpoint")
 		}
 		return CheckProvider(endpoint)
+	case "providers.credential":
+		var p ProviderCredential
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid credential request")
+		}
+		return struct{}{}, s.SetCredential(p)
+	case "providers.discover":
+		var p DiscoveryParams
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid discovery request")
+		}
+		return s.Discover(p)
+	case "chat.start":
+		var p ChatParams
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid chat request")
+		}
+		return s.StartChat(p)
+	case "chat.status":
+		var id string
+		if wire.Decode(request.Params, &id) != nil {
+			return nil, errors.New("invalid chat ID")
+		}
+		return s.ChatStatus(id)
+	case "chat.cancel":
+		var id string
+		if wire.Decode(request.Params, &id) != nil {
+			return nil, errors.New("invalid chat ID")
+		}
+		return struct{}{}, s.CancelChat(id)
 	default:
 		return nil, errors.New("unknown IPC method")
 	}
