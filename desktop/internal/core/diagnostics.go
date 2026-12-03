@@ -169,6 +169,9 @@ func failureClass(err error) string {
 	if errors.As(err, &auth) {
 		return auth.kind
 	}
+	if kind := providerFailureKind(err); kind != "" {
+		return kind
+	}
 	if canRetry(err) {
 		return "retryable"
 	}

@@ -272,16 +272,20 @@ func (d *Desktop) ExportDebug() (string, error) {
 	if e != nil || path == "" {
 		return "", e
 	}
-	file, e := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-	if e != nil {
-		return "", errors.New("choose a new debug report filename")
-	}
-	_, e = file.Write(data)
-	closeErr := file.Close()
-	if e != nil {
+	replace := false
+	if _, e := os.Lstat(path); e == nil {
+		answer, err := wailsruntime.MessageDialog(d.window, wailsruntime.MessageDialogOptions{Type: wailsruntime.QuestionDialog, Title: "Replace debug report?", Message: "Replace the selected existing debug report with the current one?", Buttons: []string{"Yes", "No"}, DefaultButton: "No", CancelButton: "No"})
+		if err != nil || answer != "Yes" {
+			return "", err
+		}
+		replace = true
+	} else if !os.IsNotExist(e) {
 		return "", e
 	}
-	return path, closeErr
+	if e := core.WriteDebugReport(path, data, replace); e != nil {
+		return "", e
+	}
+	return path, nil
 }
 func (d *Desktop) shutdown(context.Context) {
 	d.mu.Lock()

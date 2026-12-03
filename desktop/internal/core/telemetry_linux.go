@@ -2,7 +2,6 @@ package core
 
 import (
 	"os"
-	"os/exec"
 	"strconv"
 	"strings"
 )
@@ -54,4 +53,3 @@ func nvidiaSMIPath() string {
 	}
 	return ""
 }
-func hideTelemetryConsole(c *exec.Cmd) {}

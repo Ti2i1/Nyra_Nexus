@@ -459,7 +459,7 @@ func (s *Store) startTeam(p TeamRunParams, resume *TaskCheckpoint, prior TeamRun
 			if e != nil && strings.HasPrefix(providers[providerIndex].Endpoint, "http://") && errors.Is(callCtx.Err(), context.DeadlineExceeded) && parent.Err() == nil {
 				return "", &retryError{"local request timed out; retry within approved budget"}
 			}
-			if e != nil && !strings.HasPrefix(providers[providerIndex].Endpoint, "http://") {
+			if e != nil && !strings.HasPrefix(providers[providerIndex].Endpoint, "http://") && providerFailureKind(e) == "" {
 				return "", errors.New(e.Error())
 			}
 			return text, e

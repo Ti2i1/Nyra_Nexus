@@ -86,6 +86,9 @@ func teamCompletion(ctx context.Context, p Provider, key, prompt string, maxToke
 	defer resp.Body.Close()
 	trace(ctx, "http", fmt.Sprintf("status=%d headers_ms=%d", resp.StatusCode, time.Since(sentAt).Milliseconds()))
 	if resp.StatusCode != 200 {
+		if resp.StatusCode == 429 && isRemote(endpoint) {
+			return "", &providerFailure{"provider_rate_limit", "External provider returned HTTP 429; pause this provider and resume later"}
+		}
 		return "", providerHTTPError(resp.StatusCode)
 	}
 	if strings.Contains(resp.Header.Get("Content-Type"), "text/event-stream") {
@@ -198,8 +201,16 @@ func readCompletionStream(ctx context.Context, body io.Reader, progress func(str
 			Usage *completionUsage `json:"usage"`
 			Error json.RawMessage  `json:"error"`
 		}
-		if json.Unmarshal([]byte(data), &item) != nil || (len(item.Error) > 0 && string(item.Error) != "null") {
-			return "", errors.New("invalid or error streaming response")
+		if json.Unmarshal([]byte(data), &item) != nil {
+			trace(ctx, "stream.error", "class=invalid_json")
+			return "", &retryError{"invalid streaming JSON; retry within approved local allowance"}
+		}
+		if len(item.Error) > 0 && string(item.Error) != "null" {
+			if e := classifiedProviderError(string(item.Error)); e != nil {
+				return "", e
+			}
+			trace(ctx, "stream.error", "class=provider_error")
+			return "", &retryError{"provider returned an error during streaming; retry within approved local allowance"}
 		}
 		if item.Usage != nil {
 			usage = item.Usage

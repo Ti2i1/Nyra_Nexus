@@ -109,7 +109,7 @@ func interpretCodexLogin(ctxErr, processErr error, code int, output string) erro
 }
 
 func codexLogin(ctx context.Context, path, dir string, env []string) error {
-	cmd := exec.CommandContext(ctx, path, "login", "status")
+	cmd := backgroundCommand(ctx, path, "login", "status")
 	cmd.Dir = dir
 	cmd.Env = env
 	cmd.WaitDelay = time.Second
@@ -254,11 +254,12 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 	args = append(args, "-")
 	callCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	cmd := exec.CommandContext(callCtx, path, args...)
+	cmd := backgroundCommand(callCtx, path, args...)
 	cmd.Dir = dir
 	cmd.Env = env
 	cmd.Stdin = strings.NewReader(codexBrokerPrompt(prompt))
-	cmd.Stderr = io.Discard
+	stderr := &limitedText{max: 32 * 1024}
+	cmd.Stderr = stderr
 	cmd.WaitDelay = 2 * time.Second
 	stdout, e := cmd.StdoutPipe()
 	if e != nil {
@@ -279,7 +280,7 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 		}
 	}()
 	answer, parseErr := readCodexEvents(ctx, stdout, progress, redact)
-	if parseErr != nil {
+	if parseErr != nil && providerFailureKind(parseErr) != "cli_incomplete" {
 		cancel()
 	}
 	waitErr := cmd.Wait()
@@ -288,17 +289,16 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 		code = cmd.ProcessState.ExitCode()
 	}
 	trace(ctx, "cli", fmt.Sprintf("process exit=%d", code))
-	if parseErr != nil || waitErr != nil {
-		codexAuth.invalidate(key)
-	}
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}
-	if parseErr != nil {
-		return "", parseErr
-	}
-	if waitErr != nil {
-		return "", errors.New("Codex exited unsuccessfully; check terminal login, sandbox and usage limits")
+	if err := codexExitFailure(code, parseErr, waitErr, stderr.b.String()); err != nil {
+		kind := providerFailureKind(err)
+		if kind != "provider_quota" && kind != "provider_rate_limit" && kind != "cli_interrupted" {
+			codexAuth.invalidate(key)
+		}
+		trace(ctx, "cli.failure", "class="+failureClass(err))
+		return "", err
 	}
 	return answer, nil
 }
@@ -306,7 +306,7 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 // Native CLI actions remain disabled; Nyra's broker executes all explicitly
 // offered tools, including candidate writes and delegation, on the next turn.
 func codexBrokerPrompt(prompt string) string {
-	return "You are a Nyra development agent. Use ALL NYRA_TOOL capabilities offered in the task below, including creating/editing candidate files, delegation, peer messages and verification when offered. To execute a Nyra tool, output its NYRA_TOOL request as your entire final message. Nyra executes it and returns its real result in the next request. You are NOT restricted to read-only Nyra tools. Do not invoke native Codex tools or attempt to access the temporary CLI environment; its sandbox is separate from the Nyra workspace. Follow the actual task and use available broker tools to implement, not just propose.\n" + prompt
+	return "You are a Nyra development agent. Use ALL NYRA_TOOL capabilities offered in the task below, including creating/editing candidate files, delegation, peer messages and verification when offered. To execute Nyra tools, output one NYRA_TOOL request or one NYRA_TOOLS JSON array of independent operations as your entire final message. Nyra executes them and returns actual results in the next request. Prefer batching independent operations; avoid polling state already supplied. You are NOT restricted to read-only Nyra tools. Do not invoke native Codex tools or attempt to access the temporary CLI environment; its sandbox is separate from the Nyra workspace. Follow the actual task and use available broker tools to implement, not just propose.\n" + prompt
 }
 func readCodexEvents(ctx context.Context, r io.Reader, progress func(string), redact func(string) string) (string, error) {
 	lr := &io.LimitedReader{R: r, N: 2*1024*1024 + 1}
@@ -319,8 +319,10 @@ func readCodexEvents(ctx context.Context, r io.Reader, progress func(string), re
 			return "", ctx.Err()
 		}
 		var e struct {
-			Type string `json:"type"`
-			Item struct {
+			Type    string          `json:"type"`
+			Message string          `json:"message"`
+			Error   json.RawMessage `json:"error"`
+			Item    struct {
 				Type string `json:"type"`
 				Text string `json:"text"`
 			} `json:"item"`
@@ -335,7 +337,10 @@ func readCodexEvents(ctx context.Context, r io.Reader, progress func(string), re
 		}
 		switch e.Type {
 		case "error", "turn.failed":
-			return "", errors.New("Codex reported a failed turn; check CLI authentication, usage and sandbox")
+			if failure := classifiedProviderError(e.Message + " " + string(e.Error)); failure != nil {
+				return "", failure
+			}
+			return "", &providerFailure{"cli_failed_turn", "Codex reported a failed turn; check CLI authentication, usage and sandbox"}
 		case "item.started", "item.completed":
 			switch e.Item.Type {
 			case "agent_message":
@@ -363,8 +368,11 @@ func readCodexEvents(ctx context.Context, r io.Reader, progress func(string), re
 			}
 		}
 	}
-	if sc.Err() != nil || lr.N <= 0 || !done || strings.TrimSpace(answer) == "" {
-		return "", errors.New("Codex stream ended without a complete final answer")
+	if sc.Err() != nil || lr.N <= 0 {
+		return "", &providerFailure{"cli_stream_invalid", "Codex stream exceeded its buffer or could not be read"}
+	}
+	if !done || strings.TrimSpace(answer) == "" {
+		return "", &providerFailure{"cli_incomplete", "Codex stream ended without a complete final answer"}
 	}
 	return redact(answer), nil
 }

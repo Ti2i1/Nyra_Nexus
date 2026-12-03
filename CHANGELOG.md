@@ -1,5 +1,18 @@
 # Changelog
 
+## Update 09.4 — Tool efficiency, provider fallback and debug export (source hotfix)
+
+- Permit user-confirmed replacement of an existing debug report; write a complete temporary report before replacing the old file.
+- Add `NYRA_TOOLS` batches of up to eight independent operations, with individual receipts, existing tool allowances, checkpointing and stop-on-error. Supply current task state, inbox and candidate file manifest automatically.
+- Distinguish reported provider quota/rate limits, Windows CLI interruption, incomplete turns and stream errors without logging raw provider error text. Retry malformed local streams only within the configured retry allowance.
+- In task mode, the existing continue-on-worker-failure option also permits switching an unavailable external-provider agent to an already approved local profile. Keep the logical agent, task IDs and existing candidate receipts. Pause that provider lane for the run; never retry the same Codex quota via another Codex profile. Without an approved fallback, preserve the draft/checkpoint.
+- The original budget, project isolation, egress approvals and build/test gates remain unchanged. Actual provider availability, model usage of batches, native Windows dialog behavior and production SQLite checkpoint persistence require platform acceptance.
+
+## Update 09.3 — Quiet Windows subprocesses (source hotfix)
+
+- Route non-interactive Codex login and inference, Docker CLI, project Git and NVIDIA telemetry through a shared background command helper. Windows uses CREATE_NO_WINDOW and HideWindow; existing pipes, exit codes, environment and cancellation are preserved. Other platforms retain normal process behavior.
+- Keep user-launched terminals and the existing desktop/core IPC unchanged. Add subprocess I/O, cancellation and Windows creation flag tests.
+
 ## Update 09.2 — Git project registry reliability (source hotfix)
 
 - Increase the bounded timeout for local Git project initialization and root discovery from four to thirty seconds.

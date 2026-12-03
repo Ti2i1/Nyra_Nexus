@@ -19,7 +19,7 @@ const projectGitTimeout = 30 * time.Second
 func runProjectGit(dir string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), projectGitTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd := backgroundCommand(ctx, "git", args...)
 	cmd.Dir = dir
 	cmd.WaitDelay = 2 * time.Second
 	for _, entry := range os.Environ() {

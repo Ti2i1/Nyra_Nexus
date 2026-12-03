@@ -37,7 +37,7 @@ func localDockerHost() string {
 }
 func (d dockerWorkspace) command(ctx context.Context, args ...string) *exec.Cmd {
 	// Explicit local engine; do not inherit DOCKER_HOST/CONTEXT or API keys.
-	cmd := exec.CommandContext(ctx, d.path, append([]string{"--host", d.host}, args...)...)
+	cmd := backgroundCommand(ctx, d.path, append([]string{"--host", d.host}, args...)...)
 	var env []string
 	for _, v := range codexEnv() {
 		k, _, _ := strings.Cut(v, "=")

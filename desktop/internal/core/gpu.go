@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/csv"
 	"errors"
-	"os/exec"
 	"strconv"
 	"strings"
 	"time"
@@ -52,8 +51,7 @@ func sampleGPU() ([]GPUCounter, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, path, "--query-gpu=index,name,utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits")
-	hideTelemetryConsole(cmd)
+	cmd := backgroundCommand(ctx, path, "--query-gpu=index,name,utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits")
 	raw, err := cmd.Output()
 	if err != nil {
 		return nil, errors.New("NVIDIA driver telemetry unavailable")

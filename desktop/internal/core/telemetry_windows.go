@@ -2,7 +2,6 @@ package core
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"syscall"
 	"unsafe"
@@ -46,7 +45,4 @@ func nvidiaSMIPath() string {
 		}
 	}
 	return ""
-}
-func hideTelemetryConsole(c *exec.Cmd) {
-	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
 }
