@@ -103,7 +103,10 @@ func (s *Store) Discover(p DiscoveryParams) (ProviderCheck, error) {
 	}
 	if endpoint == "codex://local" {
 		start := time.Now()
-		out, e := checkCodex()
+		ctx := s.tracedRequest(context.Background(), "discovery", "", newID())
+		trace(ctx, "request", "Codex login status (no model call)")
+		out, e := checkCodex(ctx)
+		trace(ctx, "finished", fmt.Sprintf("success=%t elapsed_ms=%d error_class=%s", e == nil, time.Since(start).Milliseconds(), failureClass(e)))
 		record(out, e, start)
 		return out, e
 	}

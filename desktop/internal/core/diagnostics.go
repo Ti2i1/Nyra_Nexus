@@ -165,6 +165,10 @@ func failureClass(err error) string {
 	if errors.Is(err, context.DeadlineExceeded) {
 		return "deadline"
 	}
+	var auth *codexAuthError
+	if errors.As(err, &auth) {
+		return auth.kind
+	}
 	if canRetry(err) {
 		return "retryable"
 	}

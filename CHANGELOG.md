@@ -1,5 +1,11 @@
 # Changelog
 
+## Update 09.1 — Codex login reliability (source hotfix)
+
+- Cache confirmed ChatGPT CLI login for five minutes in memory, scoped to the executable and environment. Explicit discovery always refreshes.
+- Retry transient login status process failures and timeouts once, without retrying paid inference. Distinguish auth failures, timeout, process exit and unknown status. Invalidate confirmation after failed CLI execution.
+- Correlate sanitized login diagnostics with requests and allow explicit provider discovery sufficient IPC time. Existing candidate checkpoints remain compatible.
+
 ## Update 09 — Workspace autonomy and lead supervision (source candidate)
 
 - Start empty registered folders without placeholder files; optional automatic workspace source selection and full initial task goal.

@@ -71,7 +71,13 @@ func (c *Client) Call(method string, params, result any) error {
 		}
 		received <- exchange{reply, err}
 	}()
-	timer := time.NewTimer(10 * time.Second)
+	timeout := 10 * time.Second
+	// Explicit Codex discovery can perform two bounded login status probes.
+	// Do not kill the core while its legitimate authentication check is running.
+	if method == "providers.discover" {
+		timeout = 40 * time.Second
+	}
+	timer := time.NewTimer(timeout)
 	defer timer.Stop()
 	select {
 	case <-timer.C:

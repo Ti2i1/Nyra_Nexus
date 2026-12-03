@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -58,20 +59,160 @@ func (w *limitedText) Write(p []byte) (int, error) {
 	}
 	return len(p), nil
 }
-func codexLogin(ctx context.Context, path, dir string) error {
+
+// Keep login checks separate from paid model calls. Only an explicit positive
+// ChatGPT status is cacheable; never accept an API-key login or an unknown result.
+const codexAuthTTL = 5 * time.Minute
+const codexAuthProbeTimeout = 12 * time.Second
+
+type codexAuthError struct {
+	kind string
+	exit int
+}
+
+func (e *codexAuthError) Error() string {
+	switch e.kind {
+	case "authentication":
+		return "Codex CLI is not logged in with ChatGPT; run codex login status and select ChatGPT login if needed"
+	case "cli_auth_timeout":
+		return "Codex login status timed out; this does not mean you are logged out. Retry the provider check or resume the task"
+	case "cli_auth_process":
+		return fmt.Sprintf("Codex login status process failed (exit=%d); check the CLI in your terminal", e.exit)
+	default:
+		return "Codex login status returned an unrecognized result; check the CLI version and login status in your terminal"
+	}
+}
+
+func interpretCodexLogin(ctxErr, processErr error, code int, output string) error {
+	if errors.Is(ctxErr, context.Canceled) {
+		return context.Canceled
+	}
+	if errors.Is(ctxErr, context.DeadlineExceeded) {
+		return &codexAuthError{"cli_auth_timeout", code}
+	}
+	positive, negative := false, false
+	for _, line := range strings.Split(strings.ToLower(output), "\n") {
+		line = strings.TrimSpace(line)
+		positive = positive || line == "logged in using chatgpt"
+		negative = negative || line == "not logged in" || strings.HasPrefix(line, "logged in using an api key") || strings.HasPrefix(line, "logged in using api key")
+	}
+	if negative {
+		return &codexAuthError{"authentication", code}
+	}
+	if processErr != nil || code != 0 {
+		return &codexAuthError{"cli_auth_process", code}
+	}
+	if !positive {
+		return &codexAuthError{"cli_auth_unknown", code}
+	}
+	return nil
+}
+
+func codexLogin(ctx context.Context, path, dir string, env []string) error {
 	cmd := exec.CommandContext(ctx, path, "login", "status")
 	cmd.Dir = dir
-	cmd.Env = codexEnv()
+	cmd.Env = env
 	cmd.WaitDelay = time.Second
 	out := &limitedText{max: 8192}
 	cmd.Stdout = out
 	cmd.Stderr = out
-	if cmd.Run() != nil || !strings.Contains(strings.ToLower(out.b.String()), "logged in using chatgpt") {
-		return errors.New("Codex ChatGPT login not confirmed; run codex login status and sign in with ChatGPT in the terminal")
+	err := cmd.Run()
+	code := -1
+	if cmd.ProcessState != nil {
+		code = cmd.ProcessState.ExitCode()
 	}
-	return nil
+	return interpretCodexLogin(ctx.Err(), err, code, out.b.String())
 }
-func checkCodex() (ProviderCheck, error) {
+
+type codexAuthCache struct {
+	gate    chan struct{}
+	mu      sync.Mutex
+	key     string
+	until   time.Time
+	probe   func(context.Context, string, string, []string) error
+	timeout time.Duration
+}
+
+func newCodexAuthCache(probe func(context.Context, string, string, []string) error, timeout time.Duration) *codexAuthCache {
+	return &codexAuthCache{gate: make(chan struct{}, 1), probe: probe, timeout: timeout}
+}
+
+var codexAuth = newCodexAuthCache(codexLogin, codexAuthProbeTimeout)
+
+func codexAuthKey(path string, env []string) string {
+	// In-memory only; not logged or persisted. Include the CLI/auth environment.
+	return path + "\x00" + strings.Join(env, "\x00")
+}
+func (a *codexAuthCache) invalidate(key string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.key == key {
+		a.key, a.until = "", time.Time{}
+	}
+}
+func (a *codexAuthCache) confirm(ctx context.Context, path, dir string, env []string, force bool) error {
+	key := codexAuthKey(path, env)
+	// Serialize checks, not inference. Waiting is cancellable.
+	select {
+	case a.gate <- struct{}{}:
+		defer func() { <-a.gate }()
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	a.mu.Lock()
+	cached := !force && a.key == key && time.Now().Before(a.until)
+	if force && a.key == key {
+		a.key, a.until = "", time.Time{}
+	}
+	a.mu.Unlock()
+	if cached {
+		trace(ctx, "cli.auth", "result=cached_chatgpt")
+		return nil
+	}
+	var err error
+	for attempt := 1; attempt <= 2; attempt++ {
+		start := time.Now()
+		probeCtx, cancel := context.WithTimeout(ctx, a.timeout)
+		err = a.probe(probeCtx, path, dir, env)
+		cancel()
+		kind, exit := failureClass(err), -1
+		if err == nil {
+			kind, exit = "confirmed_chatgpt", 0
+		}
+		var status *codexAuthError
+		if errors.As(err, &status) {
+			exit = status.exit
+		}
+		trace(ctx, "cli.auth", fmt.Sprintf("attempt=%d result=%s exit=%d elapsed_ms=%d", attempt, kind, exit, time.Since(start).Milliseconds()))
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if err == nil {
+			a.mu.Lock()
+			a.key, a.until = key, time.Now().Add(codexAuthTTL)
+			a.mu.Unlock()
+			return nil
+		}
+		a.invalidate(key)
+		// Retry only transient status failures, never model generation or
+		// confirmed non-ChatGPT login. Unknown output needs operator inspection.
+		if kind != "cli_auth_timeout" && kind != "cli_auth_process" {
+			break
+		}
+		if attempt == 1 {
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-time.After(250 * time.Millisecond):
+			}
+		}
+	}
+	return err
+}
+func checkCodex(ctx context.Context) (ProviderCheck, error) {
 	start := time.Now()
 	path, e := codexPath()
 	if e != nil {
@@ -82,9 +223,10 @@ func checkCodex() (ProviderCheck, error) {
 		return ProviderCheck{}, errors.New("could not prepare CLI check")
 	}
 	defer os.RemoveAll(dir)
-	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	// The peer RPC has a longer deadline for explicit provider discovery.
+	ctx, cancel := context.WithTimeout(ctx, 28*time.Second)
 	defer cancel()
-	if e = codexLogin(ctx, path, dir); e != nil {
+	if e = codexAuth.confirm(ctx, path, dir, codexEnv(), true); e != nil {
 		return ProviderCheck{}, e
 	}
 	return ProviderCheck{Models: []string{"default"}, DurationMS: time.Since(start).Milliseconds()}, nil
@@ -99,9 +241,9 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 		return "", errors.New("could not prepare CLI workspace")
 	}
 	defer os.RemoveAll(dir)
-	authCtx, cancelAuth := context.WithTimeout(ctx, 4*time.Second)
-	e = codexLogin(authCtx, path, dir)
-	cancelAuth()
+	env := codexEnv()
+	key := codexAuthKey(path, env)
+	e = codexAuth.confirm(ctx, path, dir, env, false)
 	if e != nil {
 		return "", e
 	}
@@ -114,7 +256,7 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 	defer cancel()
 	cmd := exec.CommandContext(callCtx, path, args...)
 	cmd.Dir = dir
-	cmd.Env = codexEnv()
+	cmd.Env = env
 	cmd.Stdin = strings.NewReader(codexBrokerPrompt(prompt))
 	cmd.Stderr = io.Discard
 	cmd.WaitDelay = 2 * time.Second
@@ -123,6 +265,7 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 		return "", errors.New("could not open Codex event pipe")
 	}
 	if e = cmd.Start(); e != nil {
+		codexAuth.invalidate(key)
 		return "", errors.New("could not start Codex CLI")
 	}
 	trace(ctx, "cli", "Codex process started; read-only requested; no API key supplied")
@@ -145,6 +288,9 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 		code = cmd.ProcessState.ExitCode()
 	}
 	trace(ctx, "cli", fmt.Sprintf("process exit=%d", code))
+	if parseErr != nil || waitErr != nil {
+		codexAuth.invalidate(key)
+	}
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}
