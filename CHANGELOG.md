@@ -1,5 +1,11 @@
 # Changelog
 
+## Update 09.2 — Git project registry reliability (source hotfix)
+
+- Increase the bounded timeout for local Git project initialization and root discovery from four to thirty seconds.
+- Report Git timeouts, missing executables and process exit failures separately, retaining a bounded local stderr diagnostic.
+- Preserve the existing Git environment isolation and all build test gates; add real Git registry subprocess and error classification tests.
+
 ## Update 09.1 — Codex login reliability (source hotfix)
 
 - Cache confirmed ChatGPT CLI login for five minutes in memory, scoped to the executable and environment. Explicit discovery always refreshes.

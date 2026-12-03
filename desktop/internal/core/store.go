@@ -1,14 +1,12 @@
 package core
 
 import (
-	"context"
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -246,22 +244,9 @@ func repositoryRoot(path string) (string, error) {
 	if err != nil || !dir.IsDir() {
 		return "", invalid
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "git", "rev-parse", "--show-toplevel")
-	cmd.Dir = path
-	for _, entry := range os.Environ() {
-		if !strings.HasPrefix(strings.ToUpper(entry), "GIT_") {
-			cmd.Env = append(cmd.Env, entry)
-		}
-	}
-	cmd.Env = append(cmd.Env, "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_TERMINAL_PROMPT=0")
-	output, err := cmd.Output()
-	if errors.Is(err, exec.ErrNotFound) {
-		return "", errors.New("install Git and make it available on PATH")
-	}
+	output, err := runProjectGit(path, "rev-parse", "--show-toplevel")
 	if err != nil {
-		return "", invalid
+		return "", fmt.Errorf("%w: %w", invalid, err)
 	}
 	root, err := filepath.EvalSymlinks(strings.TrimRight(string(output), "\r\n"))
 	if err != nil {

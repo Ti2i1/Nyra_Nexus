@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -602,17 +601,8 @@ func (s *Store) CreateProject(name, path string) (Project, error) {
 	if err = os.Mkdir(path, 0700); err != nil {
 		return Project{}, err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "git", "-c", "init.templateDir=", "init", "--quiet", path)
-	for _, e := range os.Environ() {
-		if !strings.HasPrefix(strings.ToUpper(e), "GIT_") {
-			cmd.Env = append(cmd.Env, e)
-		}
-	}
-	cmd.Env = append(cmd.Env, "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_TERMINAL_PROMPT=0")
-	if err = cmd.Run(); err != nil {
-		return Project{}, errors.New("git init failed; check Git installation and the new directory")
+	if _, err = runProjectGit(path, "-c", "init.templateDir=", "init", "--quiet", path); err != nil {
+		return Project{}, err
 	}
 	return s.Register(name, path)
 }
