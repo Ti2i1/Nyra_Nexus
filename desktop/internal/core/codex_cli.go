@@ -115,7 +115,7 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 	cmd := exec.CommandContext(callCtx, path, args...)
 	cmd.Dir = dir
 	cmd.Env = codexEnv()
-	cmd.Stdin = strings.NewReader("Text-only planning and review. Do not invoke Codex tools, read files, execute commands or modify the environment. Respond only using the supplied context. If Nyra offers a read-only snapshot tool, you may output its text request instead; do not invoke a native CLI tool.\n" + prompt)
+	cmd.Stdin = strings.NewReader(codexBrokerPrompt(prompt))
 	cmd.Stderr = io.Discard
 	cmd.WaitDelay = 2 * time.Second
 	stdout, e := cmd.StdoutPipe()
@@ -155,6 +155,12 @@ func codexCompletion(ctx context.Context, model, prompt string, progress func(st
 		return "", errors.New("Codex exited unsuccessfully; check terminal login, sandbox and usage limits")
 	}
 	return answer, nil
+}
+
+// Native CLI actions remain disabled; Nyra's broker executes all explicitly
+// offered tools, including candidate writes and delegation, on the next turn.
+func codexBrokerPrompt(prompt string) string {
+	return "You are a Nyra development agent. Use ALL NYRA_TOOL capabilities offered in the task below, including creating/editing candidate files, delegation, peer messages and verification when offered. To execute a Nyra tool, output its NYRA_TOOL request as your entire final message. Nyra executes it and returns its real result in the next request. You are NOT restricted to read-only Nyra tools. Do not invoke native Codex tools or attempt to access the temporary CLI environment; its sandbox is separate from the Nyra workspace. Follow the actual task and use available broker tools to implement, not just propose.\n" + prompt
 }
 func readCodexEvents(ctx context.Context, r io.Reader, progress func(string), redact func(string) string) (string, error) {
 	lr := &io.LimitedReader{R: r, N: 2*1024*1024 + 1}
@@ -199,7 +205,7 @@ func readCodexEvents(ctx context.Context, r io.Reader, progress func(string), re
 				}
 			case "reasoning", "todo_list", "plan": // Only status metadata, no raw reasoning output.
 			default:
-				return "", errors.New("Codex attempted a tool action or emitted an unknown item in text-only mentor mode; run stopped")
+				return "", errors.New("Codex attempted a tool action or emitted an unknown item outside Nyra broker mode; run stopped")
 			}
 		case "turn.completed":
 			done = true

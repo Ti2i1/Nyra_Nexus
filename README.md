@@ -14,7 +14,7 @@
 
 Nyra_Nexus is a local-first workbench for collaborative software development. Its Arctic Bloom desktop connects to a private Go core that stores registered folder/Git projects and provider profiles in SQLite.
 
-> **Development candidate: personalization and peer communication (Update 08).** See [settings and signing](docs/settings-and-signing.md). The settings page controls recommended or custom limits and Arctic Bloom appearance; task agents can send direct messages and inspect the roster. The native desktop now offers multiple leads, adaptive workers, source-grounded candidate edits, a dependency queue, dynamic runtime worker lifecycle and resumable SQLite checkpoints. See [task engine pilot](docs/task-engine-pilot.md) for the actual scope and limitations. Native agent code execution and production Windows acceptance are still open.
+> **Development candidate: workspace autonomy (Update 09).** Empty projects can start immediately, folder-level source approval replaces manual selection, and Codex can request the same brokered edit and delegation tools as other agents. Leads can retry or withdraw assignments. Optional experimental local Docker commands operate on disposable candidate copies. See [workspace runtime](docs/workspace-runtime.md) for scope, setup and remaining limitations.
 
 ## Try the Windows development build
 

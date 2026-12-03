@@ -8,7 +8,7 @@ import (
 
 func hasUnfinishedTasks(ts []TaskRecord) bool {
 	for _, t := range ts {
-		if !taskDone(t.Status) {
+		if !taskResolved(t.Status) {
 			return true
 		}
 	}
@@ -125,7 +125,7 @@ func (s *Store) ResumeInfo(id string) (ResumeInfo, error) {
 	if e != nil {
 		return ResumeInfo{}, e
 	}
-	info := ResumeInfo{ID: id, Goal: cp.Params.Goal, Files: cp.Params.ApprovedFiles, RemainingCalls: v.MaxCalls - v.Calls}
+	info := ResumeInfo{ID: id, Goal: cp.Params.Goal, Files: cp.Params.ApprovedFiles, RemainingCalls: v.MaxCalls - v.Calls, SandboxImage: cp.Params.SandboxImage, SandboxNetwork: cp.Params.SandboxNetwork}
 	seen := map[string]bool{}
 	for _, p := range cp.Providers {
 		if !seen[p.Endpoint] {

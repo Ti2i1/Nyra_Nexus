@@ -146,7 +146,7 @@ func TestPipeEnforcesMethodAllowlistAndFrameLimit(t *testing.T) {
 	if err := reader.Read(new(wire.Response)); err != io.EOF {
 		t.Fatalf("expected end of stream, got %v", err)
 	}
-	if err := Serve(store, strings.NewReader(strings.Repeat("x", 600_000)), io.Discard); err == nil {
+	if err := Serve(store, strings.NewReader(strings.Repeat("x", 2_200_000)), io.Discard); err == nil {
 		t.Fatal("oversized frame accepted")
 	}
 }

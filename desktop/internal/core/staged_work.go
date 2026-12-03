@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
@@ -16,7 +17,7 @@ import (
 )
 
 // A candidate is a disposable in-memory overlay, not a filesystem sandbox.
-// Only approved source is readable. No command, project write or integration
+// Only approved source is readable. Optional container commands use a disposable copy. No host project write or integration
 // is performed by these tools. Compare-and-swap prevents stale parallel edits.
 type stagedWork struct {
 	mu        sync.Mutex
@@ -25,10 +26,11 @@ type stagedWork struct {
 	changed   map[string]string
 	revisions map[string]int
 	reads     map[int]map[string]int
+	executor  workspaceExecutor
 }
 
 func newStagedWork(t *projectTools) *stagedWork {
-	return &stagedWork{source: t.files, root: t.root, changed: map[string]string{}, revisions: map[string]int{}, reads: map[int]map[string]int{}}
+	return &stagedWork{source: t.files, root: t.root, executor: t.executor, changed: map[string]string{}, revisions: map[string]int{}, reads: map[int]map[string]int{}}
 }
 func (w *stagedWork) snapshotLocked() map[string]string {
 	out := make(map[string]string, len(w.source)+len(w.changed))
@@ -41,7 +43,7 @@ func (w *stagedWork) snapshotLocked() map[string]string {
 	return out
 }
 func (w *stagedWork) proposalLocked() (Proposal, error) {
-	p := Proposal{Summary: "Staged by actual tool calls on the approved snapshot. No build, tests or repository changes were executed. New paths are checked for collisions when a registered project root is available."}
+	p := Proposal{Summary: "Staged by actual tool calls on the approved snapshot. This file export is not a build/test report; see separate command receipts. The original repository was not modified. New paths are checked for collisions when a registered project root is available."}
 	t := &projectTools{files: w.changed}
 	for _, path := range t.names() {
 		p.Files = append(p.Files, ProposedFile{Path: path, Content: w.changed[path]})
@@ -55,10 +57,10 @@ func (w *stagedWork) proposalLocked() (Proposal, error) {
 	if e != nil {
 		return Proposal{}, e
 	}
-	if len(data) > 23500 {
+	if len(data) > candidateJSONLimit {
 		return Proposal{}, errors.New("candidate exceeds export size; narrow the task")
 	}
-	return parseProposal(string(data))
+	return parseStagedProposal(string(data))
 }
 func (w *stagedWork) report() (string, int, error) {
 	w.mu.Lock()
@@ -69,6 +71,15 @@ func (w *stagedWork) report() (string, int, error) {
 	}
 	b, e := json.Marshal(p)
 	return string(b), len(p.Files), e
+}
+func (w *stagedWork) runCommand(ctx context.Context, command string) (string, bool, error) {
+	if w.executor == nil {
+		return "", false, errors.New("container execution not enabled for this run")
+	}
+	w.mu.Lock()
+	files := w.snapshotLocked()
+	w.mu.Unlock()
+	return w.executor.run(ctx, files, command)
 }
 func (w *stagedWork) count() int { w.mu.Lock(); defer w.mu.Unlock(); return len(w.changed) }
 
@@ -128,28 +139,35 @@ func (w *stagedWork) call(agent int, q projectToolRequest) (result string, read,
 		}
 		result, err = checkCandidate(q.Path, data)
 		return result, false, false, err
-	case "stage_replace", "stage_create":
+	case "stage_replace", "stage_create", "stage_write":
 		if !safeProposalPath(q.Path) || !approvedSourceName(q.Path) || q.Query != "" || q.Start != 0 || q.End != 0 {
 			return "", false, false, errors.New("invalid candidate path or arguments")
 		}
 		old, exists := view[q.Path]
 		next := ""
-		if q.Name == "stage_replace" {
+		if q.Name == "stage_replace" || (q.Name == "stage_write" && exists) {
 			version, observed := w.reads[agent][q.Path]
 			if !exists || !observed || version != w.revisions[q.Path] {
 				return "", false, false, errors.New("read the current candidate file first; stale or missing source")
 			}
-			if q.Old == "" || q.Old == q.New || q.Content != "" || strings.Count(old, q.Old) != 1 {
-				return "", false, false, errors.New("old text must match exactly once and replacement must differ")
+			if q.Name == "stage_write" {
+				if q.Old != "" || q.New != "" || q.Content == old {
+					return "", false, false, errors.New("stage_write needs changed complete content only")
+				}
+				next = q.Content
+			} else {
+				if q.Old == "" || q.Old == q.New || q.Content != "" || strings.Count(old, q.Old) != 1 {
+					return "", false, false, errors.New("old text must match exactly once and replacement must differ")
+				}
+				next = strings.Replace(old, q.Old, q.New, 1)
 			}
-			next = strings.Replace(old, q.Old, q.New, 1)
 		} else {
 			for path := range view {
 				if strings.EqualFold(path, q.Path) {
 					return "", false, false, errors.New("candidate path already exists; read and replace instead")
 				}
 			}
-			if q.Old != "" || q.New != "" || q.Content == "" {
+			if q.Old != "" || q.New != "" || (q.Name == "stage_create" && q.Content == "") {
 				return "", false, false, errors.New("stage_create needs nonempty content only")
 			}
 			if e := newCandidatePath(w.root, q.Path); e != nil {
@@ -157,7 +175,7 @@ func (w *stagedWork) call(agent int, q projectToolRequest) (result string, read,
 			}
 			next = q.Content
 		}
-		if len(next) > 20*1024 || !utf8.ValidString(next) || strings.ContainsRune(next, 0) {
+		if len(next) > candidateByteLimit || !utf8.ValidString(next) || strings.ContainsRune(next, 0) {
 			return "", false, false, errors.New("candidate must be ordinary text within export size")
 		}
 		prev, had := w.changed[q.Path]
@@ -192,7 +210,7 @@ func (w *stagedWork) call(agent int, q projectToolRequest) (result string, read,
 }
 
 const stagedInstructions = `
-Candidate edit mode: tools act on a shared in-memory candidate only. No shell, no real tests and no repository writes. For existing files, first call read_file or read_lines on the exact file; then return a single line NYRA_TOOL {"name":"stage_replace","path":"relative/path","old":"exact unique existing text","new":"replacement text"}. Escape line breaks inside JSON. For a proposed new source file use NYRA_TOOL {"name":"stage_create","path":"relative/path","content":"complete text"}. New paths must not collide with existing project files. After an edit, read the current revision before editing it again. Concurrent stale edits are rejected. Use tool calls, not code blocks, to change the candidate. A tool request must be the entire response; do not prepend ROLE or WORKERS until the tool sequence is finished. Keep changes small (20 KiB total candidate export). Return a concise summary of concrete work and remaining checks. If no evidence or task is blocked, start with BLOCKED: and explain; never invent code or test results. You may call NYRA_TOOL {"name":"check_candidate","path":"relative/path"} for actual Go or JSON syntax checks. Unsupported types remain unchecked. Fix errors by reading and editing again. No runtime test can be marked passed by a model.`
+Candidate edit mode: tools act on a shared in-memory candidate only. No host shell or direct repository writes. If the optional container tool is offered separately, it can execute commands on a disposable workspace copy. For existing files, first call read_file or read_lines on the exact file; then return a single line NYRA_TOOL {"name":"stage_replace","path":"relative/path","old":"exact unique existing text","new":"replacement text"}. Escape line breaks inside JSON. For a new source file use NYRA_TOOL {"name":"stage_create","path":"relative/path","content":"complete text"}. You may also use NYRA_TOOL {"name":"stage_write","path":"relative/path","content":"complete text"} to create a file or replace all of an existing file after reading its current revision. Empty files are allowed with stage_write. New paths must not collide with existing project files. After an edit, read the current revision before editing it again. Concurrent stale edits are rejected. Use tool calls, not code blocks, to change the candidate. A tool request must be the entire response; do not prepend ROLE or WORKERS until the tool sequence is finished. Candidate capacity is 256 KiB of changed text across up to 64 files (individual tool requests still have a 24 KiB JSON limit). Use incremental exact replacements for larger files. Return a concise summary of concrete work and remaining checks. If no evidence or task is blocked, start with BLOCKED: and explain; never invent code or test results. You may call NYRA_TOOL {"name":"check_candidate","path":"relative/path"} for actual Go or JSON syntax checks. Unsupported types remain unchecked. Fix errors by reading and editing again. Never claim tests passed without actual execution results. Static checks do not prove runtime behavior.`
 
 // Core-selected context reduces tool-discovery overhead on small models. It is
 // deliberately not a read receipt for compare-and-swap edits: the model must
@@ -282,7 +300,7 @@ func materializeCandidate(parent string, p Proposal) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	p, err = parseProposal(string(raw))
+	p, err = parseStagedProposal(string(raw))
 	if err != nil {
 		return "", err
 	}

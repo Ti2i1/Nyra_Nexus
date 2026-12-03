@@ -11,7 +11,7 @@ import (
 )
 
 const Version = 1
-const maxFrame = 512 * 1024
+const maxFrame = 2 * 1024 * 1024 // bounded larger candidate exports
 
 type Request struct {
 	Version int             `json:"version"`

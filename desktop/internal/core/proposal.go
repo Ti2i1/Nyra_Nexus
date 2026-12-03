@@ -26,13 +26,22 @@ type ExportParams struct {
 
 // Proposals are untrusted data. A ZIP can be exported only on explicit operator
 // action; no file is written into a repository, opened or executed by the core.
+const candidateByteLimit = 256 * 1024
+const candidateJSONLimit = 512 * 1024
+
 func parseProposal(raw string) (Proposal, error) {
+	return parseProposalLimits(raw, 24*1024, 20*1024, 20, 4000)
+}
+func parseStagedProposal(raw string) (Proposal, error) {
+	return parseProposalLimits(raw, candidateJSONLimit, candidateByteLimit, 64, 20000)
+}
+func parseProposalLimits(raw string, jsonLimit, byteLimit, fileLimit, summaryLimit int) (Proposal, error) {
 	var p Proposal
 	raw = strings.TrimSpace(raw)
 	if strings.HasPrefix(raw, "```json\n") && strings.HasSuffix(raw, "```") {
 		raw = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(raw, "```json\n"), "```"))
 	}
-	if len(raw) > 24*1024 || !utf8.ValidString(raw) {
+	if len(raw) > jsonLimit || !utf8.ValidString(raw) {
 		return p, errors.New("proposal exceeds limit")
 	}
 	decoder := json.NewDecoder(strings.NewReader(raw))
@@ -40,8 +49,8 @@ func parseProposal(raw string) (Proposal, error) {
 	if err := decoder.Decode(&p); err != nil || decoder.Decode(new(any)) != io.EOF {
 		return Proposal{}, errors.New("lead did not return a valid structured file proposal")
 	}
-	if len(p.Summary) > 4000 || len(p.Files) == 0 || len(p.Files) > 20 {
-		return Proposal{}, errors.New("proposal must contain 1–20 files and a bounded summary")
+	if len(p.Summary) > summaryLimit || len(p.Files) == 0 || len(p.Files) > fileLimit {
+		return Proposal{}, errors.New("proposal exceeds file count or summary limit")
 	}
 	names := map[string]bool{}
 	total := 0
@@ -56,8 +65,8 @@ func parseProposal(raw string) (Proposal, error) {
 		}
 		names[name] = true
 	}
-	if total > 20*1024 {
-		return Proposal{}, errors.New("proposed files exceed 20 KiB")
+	if total > byteLimit {
+		return Proposal{}, errors.New("proposed files exceed configured byte limit")
 	}
 	for name := range names {
 		parts := strings.Split(name, "/")
@@ -136,6 +145,9 @@ func (s *Store) GetProposal(id string) (Proposal, error) {
 	}
 	if v.Status != "completed" && !(v.TaskMode && v.Status != "running" && v.Report != "") {
 		return Proposal{}, errors.New("only completed runs can supply a file proposal")
+	}
+	if v.StageEdits {
+		return parseStagedProposal(v.Report)
 	}
 	return parseProposal(v.Report)
 }

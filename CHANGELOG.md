@@ -1,5 +1,14 @@
 # Changelog
 
+## Update 09 — Workspace autonomy and lead supervision (source candidate)
+
+- Start empty registered folders without placeholder files; optional automatic workspace source selection and full initial task goal.
+- Remove Codex broker read-only contradiction; offer actual Nyra candidate writes and delegation.
+- Add revision-aware full-file writes, larger candidate and tool/task allowances, partial draft exports, lead retry/withdraw and one recovery review.
+- Deduplicate unchanged provider health events.
+- Optional experimental Docker command tool using an operator-selected installed Linux image, no host mounts, network off by default. Disposable command changes are not imported.
+- See `docs/workspace-runtime.md` for limits and acceptance requirements.
+
 ## Update 08 — Settings, direct peer messages and Windows resources (source candidate)
 
 - Local preferences with Auto/Minimum/Custom numeric controls, palette overrides, saved defaults, density, font/console sizing, reduced motion and preference import/export.

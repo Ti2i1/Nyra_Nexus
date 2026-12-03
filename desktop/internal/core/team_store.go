@@ -203,18 +203,46 @@ func (s *Store) startTeam(p TeamRunParams, resume *TaskCheckpoint, prior TeamRun
 	if spec.Continuous && !p.ApproveContinuous {
 		return TeamRun{}, errors.New("explicit continuous-run approval required")
 	}
-	if spec.RequireEvidence && (len(p.ApprovedFiles) == 0 || spec.ToolCalls == 0) {
-		return TeamRun{}, errors.New("select real project source files and enable read tools, or switch off require-source mode for a new-project brainstorming run")
-	}
 	var tools *projectTools
-	if len(p.ApprovedFiles) > 0 {
+	workspaceLimited := false
+	if p.Workspace {
 		if spec.ToolCalls == 0 {
-			return TeamRun{}, errors.New("enable a read-tool budget before selecting project files")
+			return TeamRun{}, errors.New("workspace mode requires a tool allowance")
+		}
+		tools, workspaceLimited, err = snapshotWorkspace(projectRoot)
+		if err != nil {
+			return TeamRun{}, err
+		}
+		p.ApprovedFiles = tools.names() // persist exactly what was approved for this run
+	} else if len(p.ApprovedFiles) > 0 {
+		if spec.ToolCalls == 0 {
+			return TeamRun{}, errors.New("enable tools before selecting project files")
 		}
 		tools, err = snapshotProjectFiles(projectRoot, p.ApprovedFiles)
 		if err != nil {
 			return TeamRun{}, err
 		}
+	} else if spec.StageEdits {
+		// A registered empty project does not need a dummy README.
+		tools, err = emptyProjectSnapshot(projectRoot)
+		if err != nil {
+			return TeamRun{}, err
+		}
+	} else if spec.RequireEvidence {
+		return TeamRun{}, errors.New("select sources or enable workspace access for existing-project inspection")
+	}
+	if p.SandboxImage != "" {
+		if !spec.StageEdits || tools == nil {
+			return TeamRun{}, errors.New("container commands require candidate editing mode")
+		}
+		executor, e := prepareDockerWorkspace(p.SandboxImage, p.SandboxNetwork)
+		if e != nil {
+			return TeamRun{}, e
+		}
+		p.SandboxImage = executor.image // pin exact local image, not mutable tag
+		tools.executor = executor
+	} else if p.SandboxNetwork {
+		return TeamRun{}, errors.New("container network requires a container image")
 	}
 	if resume != nil && sourceFingerprint(tools) != resume.SourceHash {
 		return TeamRun{}, errors.New("Approved source changed since checkpoint. Start a new run instead; no saved changes were applied.")
@@ -238,7 +266,7 @@ func (s *Store) startTeam(p TeamRunParams, resume *TaskCheckpoint, prior TeamRun
 		}
 		spec.Agents[i].lane = inferenceLane(v.Endpoint)
 		if v.Endpoint == "codex://local" && !p.ApproveCLI {
-			return TeamRun{}, errors.New("explicit Codex CLI approval is required; usage and read-only sandbox limitations apply")
+			return TeamRun{}, errors.New("explicit Codex CLI approval is required; quota and Nyra broker scope apply")
 		}
 		key := s.keyFor(v.ID, v.Endpoint)
 		if isRemote(v.Endpoint) && key == "" {
@@ -376,7 +404,7 @@ func (s *Store) startTeam(p TeamRunParams, resume *TaskCheckpoint, prior TeamRun
 		ctx, cancel = context.WithTimeout(context.Background(), time.Duration(v.MaxCalls)*maxTimeout+time.Minute)
 	}
 	ctx = s.tracedRequest(ctx, "team", v.ID, "")
-	trace(ctx, "run.started", fmt.Sprintf("agents=%d rounds=%d max_calls=%d output_limit=%d approved_files=%d", len(spec.Agents), spec.Rounds, maxCalls, spec.MaxTokens, len(p.ApprovedFiles)))
+	trace(ctx, "run.started", fmt.Sprintf("agents=%d rounds=%d max_calls=%d output_limit=%d approved_files=%d workspace=%t limited=%t container=%t container_network=%t", len(spec.Agents), spec.Rounds, maxCalls, spec.MaxTokens, len(p.ApprovedFiles), p.Workspace, workspaceLimited, p.SandboxImage != "", p.SandboxNetwork))
 	s.team.run = v
 	s.team.taskState = state
 	// The initial IPC response must not share mutable backing arrays with the run.
@@ -440,8 +468,8 @@ func (s *Store) startTeam(p TeamRunParams, resume *TaskCheckpoint, prior TeamRun
 		// Stage-edit mode writes only validated candidate files into a fresh
 		// private local folder, never into the registered project itself.
 		final := s.team.snapshot()
-		if final.StageEdits && final.Status == "completed" {
-			proposal, e := parseProposal(final.Report)
+		if final.StageEdits && final.Report != "" && final.StagedFiles > 0 && (final.Status == "completed" || final.TaskMode) {
+			proposal, e := parseStagedProposal(final.Report)
 			var path string
 			if e == nil {
 				path, e = materializeCandidate(filepath.Dir(s.lock.Name()), proposal)

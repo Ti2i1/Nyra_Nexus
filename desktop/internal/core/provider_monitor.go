@@ -111,6 +111,7 @@ func (m *providerMonitor) inspect(p Provider, key string, probe bool, debug *deb
 				return
 			}
 			v.probing = false
+			previousState := v.status.State
 			v.status.CheckedAt = time.Now().UTC().Format(time.RFC3339Nano)
 			v.status.LatencyMS = time.Since(start).Milliseconds()
 			v.status.Detail = "Metadata check; not generation"
@@ -129,7 +130,7 @@ func (m *providerMonitor) inspect(p Provider, key string, probe bool, debug *deb
 					}
 				}
 			}
-			if debug != nil {
+			if debug != nil && previousState != v.status.State {
 				debug.add("providers", "health", fmt.Sprintf("profile=%s state=%s elapsed_ms=%d", p.ID, v.status.State, v.status.LatencyMS))
 			}
 		}()
