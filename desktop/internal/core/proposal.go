@@ -134,7 +134,7 @@ func (s *Store) GetProposal(id string) (Proposal, error) {
 	if err != nil {
 		return Proposal{}, err
 	}
-	if v.Status != "completed" {
+	if v.Status != "completed" && !(v.TaskMode && v.Status != "running" && v.Report != "") {
 		return Proposal{}, errors.New("only completed runs can supply a file proposal")
 	}
 	return parseProposal(v.Report)

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "build": "vite build"
+    "build": "vite build",
+    "test:settings": "node tests/settings.test.cjs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.3.2",

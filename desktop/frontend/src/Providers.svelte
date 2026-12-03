@@ -1,9 +1,11 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+ import {value} from './settings';
+ import ProviderHealth from './ProviderHealth.svelte';
   import { desktop, type Provider, type ProviderCheck, type CredentialStatus } from './core';
 
   let { connected, openChat }: { connected: boolean; openChat: (id: string) => void } = $props();
-  const empty = (): Provider => ({ id: '', name: '', endpoint: '', model: '', enabled: false, thinking:'',reportUsage:false,timeoutSeconds:600 });
+  const empty = (): Provider => ({ id: '', name: '', endpoint: '', model: '', enabled: false, thinking:'',reportUsage:false,timeoutSeconds:value('providerTimeout') });
   let profiles = $state<Provider[]>([]);
   let more = $state(false);
   let draft = $state(empty());
@@ -88,6 +90,7 @@
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 {#if notice}<p class="notice" role="status">{notice}</p>{/if}
 
+<ProviderHealth providers={profiles} {connected}/>
 <div class="project-layout">
   <section>
     <h2>Provider profiles</h2>
@@ -147,7 +150,7 @@
           {/if}
         {/if}
         <label>Model ID <input bind:value={draft.model} maxlength="240" required spellcheck="false" /></label>
-        <details><summary>Inference settings</summary>{#if draft.endpoint.startsWith('http://')}<label>Thinking (llama.cpp-compatible, optional)<select bind:value={draft.thinking}><option value="">Server default</option><option value="off">Off · request fast final answer</option><option value="on">On · request reasoning</option></select></label><p class="muted">Sent as chat_template_kwargs.enable_thinking; support depends on the server and model. No change to Atomic Chat configuration.</p><label class="checkbox"><input type="checkbox" bind:checked={draft.reportUsage}/> Request token usage in SSE stream</label><p class="muted">Turn off if your gateway rejects stream_options.</p>{/if}<label>Timeout per request (seconds)<input type="number" min="30" max="1800" step="30" bind:value={draft.timeoutSeconds} required/></label></details>
+        <details><summary>Inference settings</summary>{#if draft.endpoint.startsWith('http://')}<label>Thinking (llama.cpp-compatible, optional)<select bind:value={draft.thinking}><option value="">Server default</option><option value="off">Off · request fast final answer</option><option value="on">On · request reasoning</option></select></label><p class="muted">Sent as chat_template_kwargs.enable_thinking; support depends on the server and model. No change to Atomic Chat configuration.</p><label class="checkbox"><input type="checkbox" bind:checked={draft.reportUsage}/> Request token usage in SSE stream</label><p class="muted">Turn off if your gateway rejects stream_options.</p>{/if}<label>Timeout per request (seconds)<input type="number" min="30" max="1800" step="1" bind:value={draft.timeoutSeconds} required/></label></details>
  <label class="checkbox"><input type="checkbox" bind:checked={draft.enabled} /> Enable profile</label>
         <div class="actions">
           <button class="primary" type="submit">Save profile</button>

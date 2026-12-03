@@ -129,6 +129,7 @@ func (s *Store) RunHistory() ([]RunSummary, error) {
 func markInterrupted(v TeamRun) TeamRun {
 	if v.Status == "running" {
 		v.Status = "interrupted"
+		v.ActiveCalls = 0
 		v.Error = "Core restarted; this run was not resumed."
 		for i := range v.Agents {
 			if v.Agents[i].Status == "running" || v.Agents[i].Status == "queued" || v.Agents[i].Status == "retrying" {
@@ -173,7 +174,8 @@ func (s *Store) TeamStatus() (TeamRun, error) {
 	err = json.Unmarshal([]byte(raw), &v)
 	return markInterrupted(v), err
 }
-func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
+func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) { return s.startTeam(p, nil, TeamRun{}) }
+func (s *Store) startTeam(p TeamRunParams, resume *TaskCheckpoint, prior TeamRun) (TeamRun, error) {
 	if len(p.TeamID) != 32 || len(p.ProjectID) != 32 || strings.TrimSpace(p.Goal) == "" || len(p.Goal) > 4000 || len(p.Context) > 6000 {
 		return TeamRun{}, errors.New("select a team and project, and enter a bounded goal/context")
 	}
@@ -184,12 +186,25 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 	if err := s.db.QueryRow("SELECT name,root FROM projects WHERE id=?", p.ProjectID).Scan(&projectName, &projectRoot); err != nil {
 		return TeamRun{}, errors.New("project not registered")
 	}
-	spec, err := s.teamSpec(p.TeamID)
+	var spec TeamSpec
+	var err error
+	if resume != nil {
+		spec = resume.Spec
+		spec.Agents = append([]AgentSpec(nil), spec.Agents...)
+	} else {
+		spec, err = s.teamSpec(p.TeamID)
+	}
 	if err != nil {
 		return TeamRun{}, err
 	}
 	if err = validateTeam(spec); err != nil {
 		return TeamRun{}, err
+	}
+	if spec.Continuous && !p.ApproveContinuous {
+		return TeamRun{}, errors.New("explicit continuous-run approval required")
+	}
+	if spec.RequireEvidence && (len(p.ApprovedFiles) == 0 || spec.ToolCalls == 0) {
+		return TeamRun{}, errors.New("select real project source files and enable read tools, or switch off require-source mode for a new-project brainstorming run")
 	}
 	var tools *projectTools
 	if len(p.ApprovedFiles) > 0 {
@@ -200,6 +215,9 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 		if err != nil {
 			return TeamRun{}, err
 		}
+	}
+	if resume != nil && sourceFingerprint(tools) != resume.SourceHash {
+		return TeamRun{}, errors.New("Approved source changed since checkpoint. Start a new run instead; no saved changes were applied.")
 	}
 	providers := []Provider{}
 	keys := []string{}
@@ -212,6 +230,13 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 		if _, e = approvedEndpoint(v.Endpoint); e != nil {
 			return TeamRun{}, e
 		}
+		if spec.Continuous && spec.CycleLimit == 0 && !strings.HasPrefix(v.Endpoint, "http://") {
+			return TeamRun{}, errors.New("until-stopped campaigns require loopback HTTP profiles; set a finite cycle count for external APIs or CLI")
+		}
+		if resume != nil && (i >= len(resume.Providers) || v != resume.Providers[i]) {
+			return TeamRun{}, errors.New("A provider profile changed; resume requires original provider configuration")
+		}
+		spec.Agents[i].lane = inferenceLane(v.Endpoint)
 		if v.Endpoint == "codex://local" && !p.ApproveCLI {
 			return TeamRun{}, errors.New("explicit Codex CLI approval is required; usage and read-only sandbox limitations apply")
 		}
@@ -222,12 +247,12 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 		providers = append(providers, v)
 		keys = append(keys, key)
 		role := a.Role
-		if i == 0 {
+		if i < leaderCount(spec) {
 			role = "Lead"
 		} else if role == "" {
 			role = "Auto"
 		}
-		views = append(views, AgentView{Name: a.Name, Provider: v.Name, Model: v.Model, Role: role, Status: "queued"})
+		views = append(views, AgentView{Name: a.Name, Provider: v.Name, ProviderID: v.ID, Model: v.Model, Role: role, Status: "queued", IsLead: i < leaderCount(spec)})
 	}
 	s.chat.mu.Lock()
 	defer s.chat.mu.Unlock()
@@ -240,7 +265,7 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 	maxCalls := 0
 	for i, p := range providers {
 		phases := spec.Rounds
-		if i == 0 {
+		if i < leaderCount(spec) {
 			phases = 2
 		}
 		perPhase := 1
@@ -252,9 +277,89 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 		}
 		maxCalls += phases * perPhase
 	}
-	v := TeamRun{ID: newID(), TeamName: spec.Name, ProjectID: p.ProjectID, Goal: redact(p.Goal), Status: "running", StartedAt: time.Now().UTC().Format(time.RFC3339Nano), Agents: views, Events: []TeamEvent{}, MaxCalls: maxCalls, MaxTokens: spec.MaxTokens}
+	if spec.TaskMode {
+		maxCalls = taskCalls(spec)
+	}
+	cycleMaxCalls := maxCalls
+	if spec.Continuous {
+		if spec.CycleLimit == 0 {
+			maxCalls = 0
+		} else {
+			maxCalls *= spec.CycleLimit
+		}
+	}
+	v := TeamRun{ID: newID(), TeamName: spec.Name, ProjectID: p.ProjectID, Goal: redact(p.Goal), Status: "running", StartedAt: time.Now().UTC().Format(time.RFC3339Nano), Agents: views, Events: []TeamEvent{}, MaxCalls: maxCalls, MaxTokens: spec.MaxTokens, CycleMaxCalls: cycleMaxCalls, Cycle: 1, Continuous: spec.Continuous, CycleLimit: spec.CycleLimit, Parallelism: spec.Parallelism, LocalSlots: spec.LocalSlots, Adaptive: spec.Adaptive, StageEdits: spec.StageEdits}
+	var state *TaskCheckpoint
+	if spec.TaskMode {
+		// The checkpoint contains approved source paths and candidate text, not provider credentials.
+		v.TaskMode = true
+		v.TaskLimit = taskLimit(spec)
+		v.ResumeAvailable = true
+		if resume != nil {
+			state = copyCheckpoint(resume)
+			if len(state.Roster) < len(spec.Agents) || len(state.Roster) > 8 || len(prior.Agents) != len(state.Roster) || prior.Calls >= maxCalls {
+				return TeamRun{}, errors.New("invalid or exhausted checkpoint")
+			}
+			for i, a := range state.Roster {
+				found := false
+				for j, pv := range providers {
+					if a.ProviderID == pv.ID {
+						state.Roster[i].lane = spec.Agents[j].lane
+						found = true
+						break
+					}
+				}
+				if !found {
+					return TeamRun{}, errors.New("checkpoint uses an unapproved provider")
+				}
+			}
+			if e := validateTaskRecords(prior.Tasks, len(state.Roster), taskLimit(spec)); e != nil {
+				return TeamRun{}, e
+			}
+			// Resume with the original call budget, not a fresh paid allowance.
+			id, started := v.ID, v.StartedAt
+			v = prior
+			v.ID = id
+			v.StartedAt = started
+			v.FinishedAt = ""
+			v.ResumedFrom = prior.ID
+			v.Status = "running"
+			v.Error = ""
+			v.Report = ""
+			v.CandidatePath = ""
+			v.CandidateError = ""
+			v.ActiveCalls = 0
+			v.ResumeAvailable = true
+			v.CheckpointError = false
+			v.CycleMaxCalls = maxCalls
+			v.MaxCalls = maxCalls
+			v.CycleCalls = v.Calls
+			v.Events = nil
+			v.EventsDropped = 0
+			v.Agents = append([]AgentView(nil), prior.Agents...)
+			v.Tasks = copyTaskRecords(prior.Tasks)
+		} else {
+			savedParams := p
+			savedParams.ApproveEgress = false
+			savedParams.ApproveCLI = false
+			savedParams.ApproveContinuous = false
+			savedParams.Goal = redact(p.Goal)
+			savedParams.Context = redact(p.Context)
+			// Never persist a literal provider key supplied in the input or custom instructions.
+			b, _ := json.Marshal(spec)
+			if redact(string(b)) != string(b) || savedParams.Goal != p.Goal || savedParams.Context != p.Context {
+				return TeamRun{}, errors.New("remove provider keys from goals, context and custom instructions before starting task mode")
+			}
+			state = &TaskCheckpoint{Params: savedParams, Spec: spec, Providers: append([]Provider(nil), providers...), SourceHash: sourceFingerprint(tools), Roster: append([]AgentSpec(nil), spec.Agents...), Draft: map[string]string{}}
+		}
+	}
 	raw, _ := json.Marshal(v)
-	if _, err = s.db.Exec("INSERT INTO team_runs(id,created_at,snapshot) VALUES(?,?,?)", v.ID, v.StartedAt, string(raw)); err != nil {
+	if state == nil {
+		_, err = s.db.Exec("INSERT INTO team_runs(id,created_at,snapshot) VALUES(?,?,?)", v.ID, v.StartedAt, string(raw))
+	} else {
+		err = s.insertTaskRun(v, state, prior)
+	}
+	if err != nil {
 		return TeamRun{}, err
 	}
 	maxTimeout := time.Duration(0)
@@ -263,12 +368,20 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 			maxTimeout = t
 		}
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(v.MaxCalls)*maxTimeout+time.Minute)
+	var ctx context.Context
+	var cancel context.CancelFunc
+	if spec.Continuous {
+		ctx, cancel = context.WithCancel(context.Background())
+	} else {
+		ctx, cancel = context.WithTimeout(context.Background(), time.Duration(v.MaxCalls)*maxTimeout+time.Minute)
+	}
 	ctx = s.tracedRequest(ctx, "team", v.ID, "")
 	trace(ctx, "run.started", fmt.Sprintf("agents=%d rounds=%d max_calls=%d output_limit=%d approved_files=%d", len(spec.Agents), spec.Rounds, maxCalls, spec.MaxTokens, len(p.ApprovedFiles)))
 	s.team.run = v
+	s.team.taskState = state
 	// The initial IPC response must not share mutable backing arrays with the run.
 	v.Agents = append([]AgentView(nil), v.Agents...)
+	v.Tasks = copyTaskRecords(v.Tasks)
 	s.team.cancel = cancel
 	done := make(chan struct{})
 	s.team.done = done
@@ -276,43 +389,111 @@ func (s *Store) StartTeam(p TeamRunParams) (TeamRun, error) {
 		defer cancel()
 		defer func() { s.team.mu.Lock(); s.team.done = nil; s.team.cancel = nil; close(done); s.team.mu.Unlock() }()
 		s.team.perform(ctx, spec, p.Goal, "Project: "+projectName+"\n"+p.Context, func(parent context.Context, i int, prompt string, progress func(string)) (string, error) {
-			callCtx, stop := context.WithTimeout(parent, providerTimeout(providers[i]))
+			providerIndex := i
+			if spec.TaskMode {
+				s.team.mu.Lock()
+				id := s.team.run.Agents[i].ProviderID
+				s.team.mu.Unlock()
+				providerIndex = -1
+				for j, pv := range providers {
+					if pv.ID == id {
+						providerIndex = j
+						break
+					}
+				}
+				if providerIndex < 0 {
+					return "", errors.New("runtime agent has no approved provider")
+				}
+			}
+			callCtx, stop := context.WithTimeout(parent, providerTimeout(providers[providerIndex]))
 			defer stop()
 			callCtx = s.tracedRequest(callCtx, fmt.Sprintf("agent-%d", i), v.ID, newID())
 			start := time.Now()
+			doneProvider := s.providerMonitor.begin(providers[providerIndex])
 			callCtx, stats := collectMetrics(callCtx, start)
 			stats.update = func(m InferenceMetrics) { s.team.mu.Lock(); s.team.run.Agents[i].Metrics = m; s.team.mu.Unlock() }
-			trace(callCtx, "request", fmt.Sprintf("output_limit=%d", spec.MaxTokens))
-			text, e := teamCompletion(callCtx, providers[i], keys[i], redact(prompt), spec.MaxTokens, func(text string) { progress(redactKeys(text, keys, true)) }, redact)
+			trace(callCtx, "request", fmt.Sprintf("output_limit=%d task=%d", spec.MaxTokens, currentTask(parent)))
+			text, e := teamCompletion(callCtx, providers[providerIndex], keys[providerIndex], redact(prompt), spec.MaxTokens, func(text string) { progress(redactKeys(text, keys, true)) }, redact)
+			if parent.Err() != nil {
+				e = parent.Err()
+			}
+			doneProvider(e, time.Since(start))
 			trace(callCtx, "finished", fmt.Sprintf("elapsed_ms=%d success=%t error_class=%s", time.Since(start).Milliseconds(), e == nil, failureClass(e)))
 			s.team.mu.Lock()
 			s.team.run.Agents[i].Metrics = stats.value
 			if stats.value.UsageReported {
 				s.team.run.UsageCalls++
 				s.team.run.ReportedTokens += int64(stats.value.TotalTokens)
+				s.team.run.CompletionTokens += int64(stats.value.CompletionTokens)
+				s.team.run.PromptTokens += int64(stats.value.PromptTokens)
+				s.team.run.MeasuredCallMS += time.Since(start).Milliseconds()
 			}
 			s.team.mu.Unlock()
-			if e != nil && strings.HasPrefix(providers[i].Endpoint, "http://") && errors.Is(callCtx.Err(), context.DeadlineExceeded) && parent.Err() == nil {
+			if e != nil && strings.HasPrefix(providers[providerIndex].Endpoint, "http://") && errors.Is(callCtx.Err(), context.DeadlineExceeded) && parent.Err() == nil {
 				return "", &retryError{"local request timed out; retry within approved budget"}
 			}
-			if e != nil && !strings.HasPrefix(providers[i].Endpoint, "http://") {
+			if e != nil && !strings.HasPrefix(providers[providerIndex].Endpoint, "http://") {
 				return "", errors.New(e.Error())
 			}
 			return text, e
 		}, func() { s.persistTeamSnapshot() }, tools)
-		s.persistTeamSnapshot()
+		// Stage-edit mode writes only validated candidate files into a fresh
+		// private local folder, never into the registered project itself.
 		final := s.team.snapshot()
+		if final.StageEdits && final.Status == "completed" {
+			proposal, e := parseProposal(final.Report)
+			var path string
+			if e == nil {
+				path, e = materializeCandidate(filepath.Dir(s.lock.Name()), proposal)
+			}
+			s.team.mu.Lock()
+			if e != nil {
+				s.team.run.CandidateError = "Could not save local candidate folder; source ZIP export is still available."
+				s.team.event(-1, -1, "candidate.folder.failed", "Local candidate folder could not be saved")
+				trace(ctx, "candidate.folder", "success=false")
+			} else {
+				s.team.run.CandidatePath = path
+				s.team.event(-1, -1, "candidate.folder.saved", "Changed files saved in a new local data folder; original untouched")
+				trace(ctx, "candidate.folder", "success=true")
+			}
+			s.team.mu.Unlock()
+		}
+		s.persistTeamSnapshot()
+		final = s.team.snapshot()
 		trace(ctx, "run.finished", fmt.Sprintf("status=%s calls=%d tool_actions=%d failed_phases=%d usage_calls=%d reported_tokens=%d", final.Status, final.Calls, final.ToolActions, final.FailedPhases, final.UsageCalls, final.ReportedTokens))
 		_, _ = s.db.Exec("DELETE FROM team_runs WHERE id NOT IN (SELECT id FROM team_runs ORDER BY created_at DESC LIMIT 30)")
 	}()
 	return v, nil
 }
 func (s *Store) persistTeamSnapshot() {
-	snapshot := s.team.snapshot()
+	s.team.mu.Lock()
+	snapshot := s.team.run
+	snapshot.Agents = append([]AgentView(nil), snapshot.Agents...)
+	snapshot.Events = append([]TeamEvent(nil), snapshot.Events...)
+	snapshot.Tasks = copyTaskRecords(snapshot.Tasks)
+	cp := copyCheckpoint(s.team.taskState)
+	if cp != nil && snapshot.Status != "running" {
+		snapshot.ResumeAvailable = snapshot.Status != "completed" && !snapshot.CheckpointError && snapshot.Calls < snapshot.MaxCalls && hasUnfinishedTasks(snapshot.Tasks)
+		s.team.run.ResumeAvailable = snapshot.ResumeAvailable
+	}
+	s.team.mu.Unlock()
 	data, _ := json.Marshal(snapshot)
-	if _, err := s.db.Exec("UPDATE team_runs SET snapshot=? WHERE id=?", string(data), snapshot.ID); err != nil {
+	var err error
+	if cp == nil {
+		_, err = s.db.Exec("UPDATE team_runs SET snapshot=? WHERE id=?", string(data), snapshot.ID)
+	} else {
+		err = s.writeTaskCheckpoint(snapshot, string(data), cp)
+	}
+	if err != nil {
 		s.team.mu.Lock()
 		s.team.run.Error = "Could not persist run snapshot"
+		if cp != nil {
+			s.team.run.CheckpointError = true
+			s.team.run.ResumeAvailable = false
+			if s.team.cancel != nil {
+				s.team.cancel()
+			}
+		}
 		s.debug.addFor("storage", "snapshot.failed", "team run persistence failed", snapshot.ID, "")
 		s.team.mu.Unlock()
 	}

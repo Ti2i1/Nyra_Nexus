@@ -5,8 +5,11 @@
   import Chat from './Chat.svelte';
   import TeamWorkspace from './TeamWorkspace.svelte';
  import DebugCenter from './DebugCenter.svelte';
+ import Settings from './Settings.svelte';
+ import mark from '../../assets/nyra-mark.svg?no-inline';
+ import {applyAppearance,loadSettings,saveSettings,repeat} from './settings';
 
-  let page = $state<'dashboard' | 'projects' | 'providers' | 'chat' | 'team' | 'debug'>('dashboard');
+  let page = $state<'dashboard' | 'projects' | 'providers' | 'chat' | 'team' | 'debug' | 'settings'>('dashboard');
   let selectedProvider = $state('');
   let requestedProject = $state('');
   let projectMode=$state('folder');
@@ -20,12 +23,9 @@
   let eventCursor = 0;
   let name = $state('');
   let root = $state('');
-  let dark = $state(localStorage.getItem('theme') === 'dark');
-
-  $effect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-  });
+  let dark = $state(loadSettings().theme === 'dark');
+  function appearance(){applyAppearance();dark=document.documentElement.dataset.theme==='dark';}
+  function toggleTheme(){const p=loadSettings();p.theme=dark?'light':'dark';saveSettings(p);}
 
   function report(cause: unknown) {
     error = cause instanceof Error ? cause.message : String(cause);
@@ -107,18 +107,20 @@
   }
 
   onMount(() => {
+    appearance(); window.addEventListener('nyra-settings',appearance);
+    const mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener('change',appearance);
     void connect();
-    const timer = window.setInterval(() => void poll(), 2000);
-    return () => window.clearInterval(timer);
+    const stop = repeat('projectPollMs',()=>void poll());
+    return () => {stop();window.removeEventListener('nyra-settings',appearance);mq.removeEventListener('change',appearance);};
   });
 </script>
 
 <header class="topbar">
-  <div class="brand"><span class="mark" aria-hidden="true">N</span><span>Nyra_Nexus <small> / DEVELOPMENT WORKSPACE</small></span></div>
+  <div class="brand"><img class="app-mark" src={mark} alt=""/><span>Nyra_Nexus <small> / DEVELOPMENT WORKSPACE</small></span></div>
   <div class="connection">
     <span class:online={health} class="connection-dot" aria-hidden="true"></span>
     {health ? 'Core connected' : busy ? 'Connecting' : 'Core disconnected'}
-    <button class="quiet" onclick={() => (dark = !dark)}>{dark ? 'Light theme' : 'Dark theme'}</button>
+    <button class="quiet" onclick={toggleTheme}>{dark ? 'Light theme' : 'Dark theme'}</button>
   </div>
 </header>
 
@@ -133,6 +135,7 @@
     <button class:active={page === 'chat'} aria-current={page === 'chat' ? 'page' : undefined} onclick={() => { selectedProvider = ''; page = 'chat'; }}><span aria-hidden="true">▤</span> Chat</button>
     <button class:active={page === 'team'} aria-current={page === 'team' ? 'page' : undefined} onclick={() => (page = 'team')}><span aria-hidden="true">⌘</span> Agent workspace</button>
     <button class:active={page==='debug'} onclick={()=>page='debug'}><span aria-hidden="true">&gt;_</span> Debug center</button>
+    <button class:active={page==='settings'} onclick={()=>page='settings'}><span aria-hidden="true">⚙</span> Settings</button>
     <div class="nav-note">LOCAL WORKSPACE<br/><span>Model collaboration · no shell</span></div>
   </nav>
 
@@ -208,6 +211,8 @@
           </form>
         </section>
       </div>
+    {:else if page==='settings'}
+      <Settings/>
     {:else if page==='debug'}
       <DebugCenter connected={!!health}/>
     {:else if page === 'providers'}

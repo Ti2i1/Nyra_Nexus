@@ -228,8 +228,18 @@ func readCompletionStream(ctx context.Context, body io.Reader, progress func(str
 			last = time.Now()
 		}
 	}
-	if scan.Err() != nil || lr.N <= 0 || !done {
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
+	terminal := reason == "stop" || reason == "length" || reason == "max_tokens" || reason == "end_turn" || reason == "stop_sequence" || reason == "content_filter" || reason == "tool_calls"
+	if scan.Err() != nil || lr.N <= 0 || (!done && !terminal) {
+		updateMetrics(ctx, out.Len(), reasoning)
+		recordUsage(ctx, usage)
+		trace(ctx, "stream.incomplete", fmt.Sprintf("done=%t terminal_reason_present=%t visible_bytes=%d", done, reason != "", out.Len()))
 		return "", &retryError{"model stream ended without completion"}
+	}
+	if !done {
+		trace(ctx, "stream.terminal_eof", "clean EOF after explicit finish_reason; provider omitted DONE")
 	}
 	if err := checkAnswer(ctx, out.String(), reason, reasoning, usage); err != nil {
 		return "", err

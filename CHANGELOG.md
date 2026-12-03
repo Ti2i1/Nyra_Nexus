@@ -1,5 +1,19 @@
 # Changelog
 
+## Update 08 — Settings, direct peer messages and Windows resources (source candidate)
+
+- Local preferences with Auto/Minimum/Custom numeric controls, palette overrides, saved defaults, density, font/console sizing, reduced motion and preference import/export.
+- Task-mode direct peer inboxes, `list_agents`, configurable message and runtime roster limits, persistent attribution and real communication edges.
+- Filtered request-duration diagnostics, embedded Windows icon resources and optional verified Authenticode signing in the build.
+- Windows build, true model runs and certificate-backed signing remain pending; no host command execution added. See `docs/settings-and-signing.md`.
+
+## Update 07 — persistent task control plane (source candidate)
+
+- Optional event-driven task queue: leads and workers delegate concrete assignments with dependencies, and ready work starts as provider slots become available. Dynamic worker cloning/retirement stays within the approved roster and budget.
+- Record source-read, staged-edit, delegation and syntax-check receipts; reject unsupported completion claims, expose candidate diffs and repair actual Go/JSON syntax errors within the task allowance.
+- Registry schema 5: persist candidate changes, task state and original request allowance; explicitly reauthorize and resume unfinished tasks after a stop/restart, if approved source and provider settings are unchanged.
+- Task dependency graph, receipt inspector, checkpoint review and task-correlated diagnostics. No native command execution, runtime test verification, or unattended service. See `docs/task-engine-pilot.md`.
+
 ## 1.0 development
 
 - Added the Windows desktop project registry, local provider profiles and schema 2 migration with rollback evidence.
@@ -46,3 +60,19 @@ The Python package and console names carry forward from development. Live provid
 - Extend the approved snapshot tools with literal case-insensitive search and line-range reads. No arbitrary filesystem operations, writes or shell.
 - Correlate debug events with run/request IDs, ordered sequence numbers, HTTP response-header latency and start/finish metadata. Add live pause, filters, request inspection, visible event/failure/retry counts and a versioned metadata-only JSON report.
 - Add an eight-request deterministic HTTP fixture reproducing the operator's 1024-token reasoning-only failure, retry, four worker contributions, snapshot search, and synthesis. No real model or native sandbox acceptance is claimed.
+
+## Update 05 — adaptive scheduling and observable campaigns (source candidate)
+
+- Allow a lead-only team and adaptive worker selection from the operator-approved pool. Unused workers remain idle. Independent provider lanes can overlap; configurable global/local slots, one local slot by default. Preserve sequential handoffs for single-lane teams. A malformed lead selection falls back to the approved pool.
+- Optional continuous proposal cycles with per-cycle call caps, cancellation and exact-repeat detection; no overall cycle limit is available only for explicitly approved loopback HTTP profiles. External API/CLI campaigns require a finite number of cycles. No background service or resume after closing the core; no source writes or test execution.
+- Add source catalog, reviewable source selection, larger read-only snapshots, actual source excerpts and explicit evidence labels. Do not equate model assertions with independently verified results.
+- Add asynchronous local provider metadata checks, separate real inference counters, VRAM and active-call/request/output-rate charts, and concrete disabled-start reasons.
+- Accept clean SSE EOF after an explicit valid terminal finish reason; still reject incomplete and length-truncated answers. Preserve diagnostic metrics for incomplete streams. Full native and live-model validation pending.
+
+## Update 06 — co-leads and source-grounded candidate editing (source candidate)
+
+- Allow multiple configurable co-leads. They plan independently within the provider-lane concurrency limits; the first lead integrates the result. Shared worker requests are deduplicated and unneeded workers stay idle.
+- Automatically discover eligible files in a registered project and suggest a reviewable selection based on the goal. The core automatically supplies task-relevant snippets in candidate-edit mode. Model-requested tools run without individual user confirmations inside the approved snapshot.
+- Add `stage_replace`, `stage_create` and `check_candidate` to an explicit single-cycle candidate mode. Edits use a current-file read receipt, unique exact-match replacement, revision checks and size/path validation. Only actual tool-produced edits may be exported. Valid completed candidates are materialized as changed files in a new local application-data folder; the registered project is not overwritten.
+- Add measured read/edit/automatic-context counts, multi-lead graph nodes and trace events. Go/JSON syntax checks are not compilation or runtime test results. No general shell, native execution sandbox or automatic source integration is provided.
+- See `docs/local-team-pilot.md` for limits and acceptance requirements.

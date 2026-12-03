@@ -111,6 +111,9 @@ func (s *Store) SaveProvider(item Provider) (Provider, error) {
 	if previous.Endpoint != item.Endpoint {
 		s.forgetCredential(item.ID)
 	}
+	if previous.Endpoint != item.Endpoint || previous.Model != item.Model || previous.Enabled != item.Enabled {
+		s.providerMonitor.invalidate(item.ID)
+	}
 	return item, nil
 }
 
@@ -120,6 +123,7 @@ func (s *Store) RemoveProvider(id string) error {
 		return err
 	}
 	s.forgetCredential(id)
+	s.providerMonitor.invalidate(id)
 	return nil
 }
 

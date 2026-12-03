@@ -50,5 +50,9 @@ func (s *Store) configureCredential(p CredentialSettings) error {
 			return e
 		}
 	}
-	return s.setSessionCredential(ProviderCredential{p.ID, p.Key})
+	if err := s.setSessionCredential(ProviderCredential{p.ID, p.Key}); err != nil {
+		return err
+	}
+	s.providerMonitor.invalidate(p.ID)
+	return nil
 }

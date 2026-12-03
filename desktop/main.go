@@ -198,6 +198,16 @@ func (d *Desktop) TeamStatus() (core.TeamRun, error) {
 	err := d.call("team.status", nil, &result)
 	return result, err
 }
+func (d *Desktop) ResumeInfo(id string) (core.ResumeInfo, error) {
+	var result core.ResumeInfo
+	err := d.call("team.resumeInfo", id, &result)
+	return result, err
+}
+func (d *Desktop) ResumeTeam(p core.ResumeRequest) (core.TeamRun, error) {
+	var result core.TeamRun
+	err := d.call("team.resume", p, &result)
+	return result, err
+}
 func (d *Desktop) CancelTeam() error { return d.call("team.cancel", nil, &struct{}{}) }
 
 func (d *Desktop) CredentialStatus(id string) (core.CredentialStatus, error) {
@@ -213,6 +223,17 @@ func (d *Desktop) FolderProject(name, root string, create bool) (core.Project, e
 	e := d.call("projects.folder", map[string]any{"name": name, "root": root, "create": create}, &v)
 	return v, e
 }
+func (d *Desktop) SourceCatalog(id string) (core.SourceCatalog, error) {
+	var result core.SourceCatalog
+	err := d.call("projects.catalog", id, &result)
+	return result, err
+}
+func (d *Desktop) ProviderStatuses(ids []string) ([]core.ProviderStatus, error) {
+	var result []core.ProviderStatus
+	err := d.call("providers.statuses", ids, &result)
+	return result, err
+}
+
 func (d *Desktop) DebugEntries() ([]core.DebugEntry, error) {
 	var v []core.DebugEntry
 	e := d.call("debug.list", nil, &v)

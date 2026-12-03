@@ -85,6 +85,18 @@ func (s *Store) dispatch(request wire.Request) (any, error) {
 			return nil, errors.New("invalid credential settings")
 		}
 		return struct{}{}, s.configureCredential(p)
+	case "projects.catalog":
+		var id string
+		if wire.Decode(request.Params, &id) != nil {
+			return nil, errors.New("invalid project ID")
+		}
+		return s.SourceCatalog(id)
+	case "providers.statuses":
+		var ids []string
+		if wire.Decode(request.Params, &ids) != nil {
+			return nil, errors.New("invalid provider IDs")
+		}
+		return s.ProviderStatuses(ids)
 	case "projects.folder":
 		var p struct {
 			Name   string `json:"name"`
@@ -129,6 +141,18 @@ func (s *Store) dispatch(request wire.Request) (any, error) {
 			return nil, errors.New("invalid team run")
 		}
 		return s.StartTeam(p)
+	case "team.resumeInfo":
+		var id string
+		if wire.Decode(request.Params, &id) != nil {
+			return nil, errors.New("invalid checkpoint ID")
+		}
+		return s.ResumeInfo(id)
+	case "team.resume":
+		var p ResumeRequest
+		if wire.Decode(request.Params, &p) != nil {
+			return nil, errors.New("invalid resume request")
+		}
+		return s.ResumeTeam(p)
 	case "team.history":
 		return s.RunHistory()
 	case "team.get":

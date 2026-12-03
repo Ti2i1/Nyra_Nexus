@@ -18,7 +18,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-const SchemaVersion = 4
+const SchemaVersion = 5
 const pageSize = 50
 
 type Project struct {
@@ -36,12 +36,13 @@ type Event struct {
 }
 
 type Store struct {
-	db    *sql.DB
-	lock  *os.File
-	chat  chatRuntime
-	team  teamRuntime
-	meter systemMeter
-	debug debugLog
+	db              *sql.DB
+	lock            *os.File
+	chat            chatRuntime
+	team            teamRuntime
+	meter           systemMeter
+	debug           debugLog
+	providerMonitor providerMonitor
 }
 
 // Open keeps the native registry separate from the legacy project and task files.
@@ -128,6 +129,8 @@ var registryMigrations = [...]string{
  ALTER TABLE providers ADD COLUMN report_usage INTEGER NOT NULL DEFAULT 0 CHECK(report_usage IN (0,1));
  ALTER TABLE providers ADD COLUMN timeout_seconds INTEGER NOT NULL DEFAULT 600;
  PRAGMA user_version = 4;`,
+	`CREATE TABLE task_checkpoints (run_id TEXT PRIMARY KEY REFERENCES team_runs(id) ON DELETE CASCADE, data TEXT NOT NULL);
+ PRAGMA user_version = 5;`,
 }
 
 func (s *Store) Close() error {

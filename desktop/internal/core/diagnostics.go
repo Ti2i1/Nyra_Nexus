@@ -13,6 +13,7 @@ import (
 // Metadata only: no prompts, response text, HTTP headers, raw provider errors or keys.
 type DebugEntry struct {
 	Sequence  uint64 `json:"sequence"`
+	TaskID    int    `json:"taskId,omitempty"`
 	RunID     string `json:"runId,omitempty"`
 	RequestID string `json:"requestId,omitempty"`
 	At        string `json:"at"`
@@ -31,10 +32,13 @@ func (d *debugLog) add(scope, kind, detail string) {
 }
 
 func (d *debugLog) addFor(scope, kind, detail, runID, requestID string) {
+	d.addTask(scope, kind, detail, runID, requestID, 0)
+}
+func (d *debugLog) addTask(scope, kind, detail, runID, requestID string, taskID int) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.next++
-	d.entries = append(d.entries, DebugEntry{Sequence: d.next, At: time.Now().UTC().Format(time.RFC3339Nano), Scope: scope, Kind: kind, Detail: detail, RunID: runID, RequestID: requestID})
+	d.entries = append(d.entries, DebugEntry{Sequence: d.next, TaskID: taskID, At: time.Now().UTC().Format(time.RFC3339Nano), Scope: scope, Kind: kind, Detail: detail, RunID: runID, RequestID: requestID})
 	if len(d.entries) > 300 {
 		d.entries = append([]DebugEntry(nil), d.entries[len(d.entries)-300:]...)
 	}
@@ -56,7 +60,7 @@ func (s *Store) traced(ctx context.Context, scope string) context.Context {
 	return s.tracedRequest(ctx, scope, "", "")
 }
 func (s *Store) tracedRequest(ctx context.Context, scope, runID, requestID string) context.Context {
-	return context.WithValue(ctx, traceKey{}, func(k, d string) { s.debug.addFor(scope, k, d, runID, requestID) })
+	return context.WithValue(ctx, traceKey{}, func(k, d string) { s.debug.addTask(scope, k, d, runID, requestID, currentTask(ctx)) })
 }
 
 type InferenceMetrics struct {

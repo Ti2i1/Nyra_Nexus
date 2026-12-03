@@ -94,13 +94,24 @@ func (s *Store) Discover(p DiscoveryParams) (ProviderCheck, error) {
 	if key == "" {
 		key = s.keyFor(p.ID, endpoint)
 	}
+	record := func(out ProviderCheck, e error, start time.Time) {
+		if len(p.ID) == 32 && p.Key == "" {
+			if saved, err := s.provider(p.ID); err == nil && saved.Endpoint == endpoint {
+				s.providerMonitor.record(saved, out, e, time.Since(start))
+			}
+		}
+	}
 	if endpoint == "codex://local" {
-		return checkCodex()
+		start := time.Now()
+		out, e := checkCodex()
+		record(out, e, start)
+		return out, e
 	}
 	start := time.Now()
 	ctx := s.tracedRequest(context.Background(), "discovery", "", newID())
 	trace(ctx, "request", "model discovery")
 	out, e := checkProviderTraced(ctx, endpoint, key)
+	record(out, e, start)
 	trace(ctx, "finished", fmt.Sprintf("success=%t elapsed_ms=%d error_class=%s", e == nil, time.Since(start).Milliseconds(), failureClass(e)))
 	return out, e
 }
@@ -132,6 +143,7 @@ func (s *Store) StartChat(p ChatParams) (ChatState, error) {
 	go func() {
 		defer cancel()
 		start := time.Now()
+		doneProvider := s.providerMonitor.begin(provider)
 		ctx = s.tracedRequest(ctx, "chat", job.ID, newID())
 		ctx, stats := collectMetrics(ctx, start)
 		stats.update = func(m InferenceMetrics) {
@@ -149,6 +161,7 @@ func (s *Store) StartChat(p ChatParams) (ChatState, error) {
 				s.chat.job.Content = redactKeys(partial, []string{key}, true)
 			}
 		})
+		doneProvider(err, time.Since(start))
 		trace(ctx, "finished", fmt.Sprintf("elapsed_ms=%d success=%t error_class=%s", time.Since(start).Milliseconds(), err == nil, failureClass(err)))
 		s.chat.mu.Lock()
 		defer s.chat.mu.Unlock()

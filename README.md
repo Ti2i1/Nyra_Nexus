@@ -14,7 +14,7 @@
 
 Nyra_Nexus is a local-first workbench for collaborative software development. Its Arctic Bloom desktop connects to a private Go core that stores registered folder/Git projects and provider profiles in SQLite.
 
-> **Development candidate: runtime reliability and read-only tools (Update 03).** See [local team pilot](docs/local-team-pilot.md) for the actual scope, build instructions and limitations. The source adds streaming chat, optional DPAPI credentials, folder projects, bounded local retries, metadata diagnostics, experimental Codex CLI mentor integration and opt-in read-only file snapshots. Native agent code execution is not yet accepted.
+> **Development candidate: personalization and peer communication (Update 08).** See [settings and signing](docs/settings-and-signing.md). The settings page controls recommended or custom limits and Arctic Bloom appearance; task agents can send direct messages and inspect the roster. The native desktop now offers multiple leads, adaptive workers, source-grounded candidate edits, a dependency queue, dynamic runtime worker lifecycle and resumable SQLite checkpoints. See [task engine pilot](docs/task-engine-pilot.md) for the actual scope and limitations. Native agent code execution and production Windows acceptance are still open.
 
 ## Try the Windows development build
 
@@ -85,3 +85,7 @@ The next priority is a reproducible path from local development through a narrow
 ### Update 04 source candidate
 
 The collaboration pilot now includes request-correlated Debug center diagnostics, optional recovery from exhausted local retryable worker failures, a hard model-call budget guard, and literal search / line-range tools over explicitly approved source snapshots. See [the current gate inventory](docs/IMPLEMENTATION_STATUS.md) and [the pilot instructions](docs/local-team-pilot.md). Native execution and full release acceptance are still open.
+
+### Adaptive runtime pilot (Update 05)
+
+See [adaptive-campaign-pilot.md](docs/adaptive-campaign-pilot.md) for the current source candidate, optional worker selection, parallel provider lanes, continuous proposal cycles, provider health and source selection. Native execution and full release verification remain open.

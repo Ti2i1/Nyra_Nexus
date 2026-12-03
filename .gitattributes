@@ -4,3 +4,6 @@
 *.toml text eol=lf
 *.yml text eol=lf
 *.svg text eol=lf
+*.ico binary
+*.syso binary
+*.png binary
