@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0-dev.86692d8",
+  "commit": "86692d81977629a9946993d26c0fa4141e1cef9d",
+  "sha256": "e36415872a2bd142ce426998f2be489c39c95ae5a3e433ec9e49bd85f66375f2",
+  "signatureStatus": "NotSigned",
+  "signerThumbprint": null,
+  "icon": "Embedded Windows amd64 multi-resolution resource",
+  "platform": "Windows amd64 with WebView2",
+  "capabilities": [
+    "Project creation and registry",
+    "Authenticated local and approved remote provider profiles",
+    "Optional DPAPI-protected Windows credentials",
+    "Streaming local chat and request diagnostics",
+    "Folder projects without Git",
+    "Bounded local retries and configurable inference options",
+    "Experimental Codex CLI mentor adapter",
+    "One to eight configurable agents, multiple leads and adaptive scheduling",
+    "Optional persistent dependency task engine, direct peer messages and runtime worker lifecycle",
+    "Local Auto/Custom settings and Arctic Bloom appearance",
+    "Source-grounded candidate changes, static checks and checkpoint resume",
+    "Agent consoles and actual handoff graph",
+    "Opt-in snapshot list_files/read_file/search_files/read_lines tools",
+    "Optional continuation after retryable worker failure",
+    "Request-correlated metadata-only Debug center and export",
+    "Run history and unverified source proposal ZIP export",
+    "Host CPU/RAM and optional NVIDIA telemetry",
+    "SQLite migration and backup"
+  ],
+  "tests": [
+    "settings preference tests",
+    "svelte-check",
+    "vite build",
+    "embedded icon resource validation",
+    "window launch and duplicate-instance smoke",
+    "go test -count=1 -tags production ./..."
+  ],
+  "limitations": [
+    "Native shell/candidate execution and independent runtime verification unavailable; tools operate on operator-approved text snapshots and separate candidates",
+    "Live provider and UI workflow pending operator test",
+    "Local team streaming only when endpoint supports SSE",
+    "No persistent direct chat history or full cost accounting",
+    "Codex CLI and DPAPI require live Windows verification; CLI quota not governed by HTTP token cap",
+    "Linux credentials session-only; external API cost ledger incomplete",
+    "Linux release packages pending"
+  ]
+}
