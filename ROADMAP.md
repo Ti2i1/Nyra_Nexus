@@ -1,5 +1,7 @@
 # Roadmap
 
+The [current delivery sequence](docs/implementation-1.0/docs/06_ROADMAP.md) governs the three editions. The table below records the earlier research roadmap.
+
 Nyra_Nexus advances through measured, reproducible milestones. The current preview works on small operator-prepared projects. Each milestone has an observable outcome.
 
 | Milestone | Work | Evidence required |

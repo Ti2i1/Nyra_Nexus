@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Nyra_Nexus monogram</title>
+  <desc id="desc">Two interlocking routes form an N with a shared handoff node.</desc>
+  <defs>
+    <linearGradient id="frame" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#7EE6FF"/>
+      <stop offset="1" stop-color="#C9A6FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="26" fill="#101a30" stroke="#304462" stroke-width="2"/>
+  <path d="M25 92V38h12l47 54h19V38" fill="none" stroke="url(#frame)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 91V63m40 2V38" fill="none" stroke="#697a9e" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="64" cy="69" r="6" fill="#101a30" stroke="#E6FBFF" stroke-width="2.5"/>
+  <circle cx="25" cy="92" r="4" fill="#7EE6FF"/>
+  <circle cx="103" cy="38" r="4" fill="#C9A6FF"/>
+</svg>

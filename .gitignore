@@ -11,6 +11,7 @@ htmlcov/
 venv/
 build/
 dist/
+desktop/frontend/node_modules/
 
 # Workspaces, experiment output and durable operator state
 .nexus-demo/

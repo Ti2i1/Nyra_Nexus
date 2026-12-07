@@ -1,0 +1,17 @@
+{
+  "name": "nyra-nexus-desktop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "build": "vite build",
+    "test:settings": "node tests/settings.test.cjs"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "svelte": "5.60.0",
+    "svelte-check": "4.4.4",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}

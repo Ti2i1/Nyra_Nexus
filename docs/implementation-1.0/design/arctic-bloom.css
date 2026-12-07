@@ -1,0 +1,37 @@
+/* Seed tokens only; integrate into existing application styles. */
+:root {
+  --arctic-ice: #E6FBFF;
+  --arctic-cyan: #7EE6FF;
+  --arctic-blue: #2861FF;
+  --arctic-lilac: #C9A6FF;
+  --canvas: #F5F7FC;
+  --surface: #FFFFFF;
+  --ink: #16243B;
+  --muted: #53647D;
+  --border: #D8E1ED;
+  --success: #087A55;
+  --warning: #935400;
+  --error: #B42318;
+  --focus: var(--arctic-blue);
+  --brand-gradient: linear-gradient(125deg, var(--arctic-ice), var(--arctic-cyan), var(--arctic-blue), var(--arctic-lilac));
+  --subtle-gradient: linear-gradient(125deg, #E6FBFF 0%, #E8F4FF 48%, #F0E8FF 100%);
+  --font-ui: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+  --radius: 8px;
+  --space: 8px;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --canvas: #101522;
+  --surface: #182131;
+  --ink: #E9EFFA;
+  --muted: #A6B4C9;
+  --border: #34445A;
+  --success: #65D6A6;
+  --warning: #FFCA75;
+  --error: #FFA5A5;
+  --focus: var(--arctic-cyan);
+  --subtle-gradient: linear-gradient(125deg, #162B37, #1B2945, #30283F);
+  color-scheme: dark;
+}
+/* Use full gradient sparingly, not behind dense text/logs. Check contrast for each state. */

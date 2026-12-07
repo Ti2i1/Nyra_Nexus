@@ -1,0 +1,51 @@
+{
+  "name": "Arctic Bloom",
+  "revision": "1.0",
+  "source": {
+    "ice": "#E6FBFF",
+    "cyan": "#7EE6FF",
+    "blue": "#2861FF",
+    "lilac": "#C9A6FF"
+  },
+  "light": {
+    "canvas": "#F5F7FC",
+    "surface": "#FFFFFF",
+    "ink": "#16243B",
+    "muted": "#53647D",
+    "border": "#D8E1ED",
+    "success": "#087A55",
+    "warning": "#935400",
+    "error": "#B42318"
+  },
+  "dark": {
+    "canvas": "#101522",
+    "surface": "#182131",
+    "ink": "#E9EFFA",
+    "muted": "#A6B4C9",
+    "border": "#34445A",
+    "success": "#65D6A6",
+    "warning": "#FFCA75",
+    "error": "#FFA5A5"
+  },
+  "layout": {
+    "spacingPx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "radiusPx": [
+      6,
+      8,
+      10
+    ],
+    "baseFontPx": 14,
+    "titleFontPx": 22,
+    "terminalFontPx": 12,
+    "fontFamily": "Inter, system-ui, sans-serif",
+    "monoFontFamily": "JetBrains Mono, Consolas, monospace"
+  },
+  "notes": "Supporting colors are selected defaults; test WCAG contrast in actual UI. No external font downloads required at runtime."
+}

@@ -1,4 +1,4 @@
-name: Build portable desktop packages
+name: Build legacy Python console packages
 
 on:
   workflow_dispatch:
